@@ -40,37 +40,24 @@ export default function Register() {
 
   const age = useMemo(() => {
     if (!data.birthDate) return null
-    const b = new Date(data.birthDate)
-    const t = new Date()
+    const b = new Date(data.birthDate),
+      t = new Date()
     let a = t.getFullYear() - b.getFullYear()
-    if (
-      t.getMonth() < b.getMonth() ||
-      (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())
-    ) {
+    if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate()))
       a--
-    }
     return a
   }, [data.birthDate])
 
-  const isMinor = age !== null && age < 18
-
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!data.name || !data.email || !data.password || !data.role) {
+    if (!data.name || !data.email || !data.password || !data.role)
       return setError('Preencha os campos obrigatórios básicos.')
-    }
-
     if (data.role === 'student') {
-      if (!data.birthDate || !data.cpf || !data.phone || !data.belt) {
-        return setError(
-          'Preencha os dados obrigatórios do aluno (Nascimento, CPF, Telefone, Graduação).',
-        )
-      }
-      if (isMinor && !data.responsibleCpf) {
-        return setError('O CPF do responsável é obrigatório para menores de 18 anos.')
-      }
+      if (!data.birthDate || !data.cpf || !data.phone || !data.belt)
+        return setError('Preencha os dados obrigatórios do aluno.')
+      if (age !== null && age < 18 && !data.responsibleCpf)
+        return setError('CPF do responsável é obrigatório para menores.')
     }
-
     const ok = registerUser({
       ...data,
       name: data.name,
@@ -85,27 +72,14 @@ export default function Register() {
             ? 'Preta'
             : undefined,
     } as any)
-
     if (!ok) return setError('Este e-mail já está em uso.')
     if (data.role === 'admin') {
       setSuccessMsg('Cadastro realizado! Acesso Administrativo requer aprovação manual.')
       setTimeout(() => navigate('/'), 6000)
-    } else {
-      navigate('/dashboard')
-    }
+    } else navigate('/dashboard')
   }
 
-  const InputRow = ({
-    f,
-    l,
-    t = 'text',
-    r = false,
-  }: {
-    f: string
-    l: string
-    t?: string
-    r?: boolean
-  }) => (
+  const InputRow = ({ f, l, t = 'text', r = false }: any) => (
     <div className="space-y-1">
       <Label>
         {l}
@@ -221,12 +195,42 @@ export default function Register() {
                     Informações Adicionais e Familiares
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <InputRow f="healthInfo" l="Alergias/Limitações/Medicamentos" />
+                    <InputRow f="healthInfo" l="Alergias/Limitações/Medicamentos Contínuos" />
                     <InputRow f="emergencyContactName" l="Contato de Emergência (Nome)" />
                     <InputRow f="emergencyContactPhone" l="Contato de Emergência (Tel)" />
                     <InputRow f="fathersName" l="Nome do Pai" />
                     <InputRow f="mothersName" l="Nome da Mãe" />
-                    <InputRow f="responsibleCpf" l="CPF do Responsável" r={isMinor} />
+                    <InputRow
+                      f="responsibleCpf"
+                      l="CPF do Responsável"
+                      r={age !== null && age < 18}
+                    />
+                  </div>
+
+                  <h3 className="font-semibold text-md mt-4 text-slate-800">
+                    Documentos Obrigatórios
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label>RG/CPF (Frente e Verso)</Label>
+                      <Input
+                        type="file"
+                        accept="image/*,.pdf"
+                        onChange={(e) =>
+                          update('documentRgCpfUrl', e.target.files?.[0]?.name || '')
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Atestado Médico</Label>
+                      <Input
+                        type="file"
+                        accept="image/*,.pdf"
+                        onChange={(e) =>
+                          update('medicalCertificateUrl', e.target.files?.[0]?.name || '')
+                        }
+                      />
+                    </div>
                   </div>
                 </div>
               )}

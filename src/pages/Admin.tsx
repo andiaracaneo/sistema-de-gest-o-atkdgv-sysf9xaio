@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
 import { ShieldAlert } from 'lucide-react'
+import { StudentList } from '@/components/StudentList'
 
 const chartData = [
   { faixa: 'Branca', alunos: 40 },
@@ -29,10 +30,6 @@ const chartData = [
   { faixa: 'Preta', alunos: 8 },
 ]
 
-const chartConfig = {
-  alunos: { label: 'Alunos', color: 'hsl(var(--primary))' },
-}
-
 const pieData = [
   { name: 'Estudantes Rede Pública', value: 65, color: 'hsl(var(--chart-1))' },
   { name: 'Estudantes Rede Privada', value: 35, color: 'hsl(var(--chart-4))' },
@@ -41,13 +38,13 @@ const pieData = [
 export default function Admin() {
   const { user, users, approveAdmin, rejectAdmin } = useAppStore()
 
-  // Protect Admin route
   if (user?.role !== 'admin') {
     return <Navigate to="/dashboard" replace />
   }
 
   const pendingAdmins = users.filter((u) => u.role === 'admin' && u.status === 'pending')
   const isSuperAdmin = user?.email === 'andiaracaneo10@gmail.com'
+  const students = users.filter((u) => u.role === 'student')
 
   return (
     <div className="space-y-6">
@@ -57,11 +54,10 @@ export default function Admin() {
         <Card className="border-amber-200 shadow-sm animate-fade-in-down">
           <CardHeader className="bg-amber-50/50 pb-4 border-b border-amber-100">
             <CardTitle className="text-amber-800 flex items-center gap-2 text-lg">
-              <ShieldAlert className="w-5 h-5" />
-              Aprovações de Administradores Pendentes
+              <ShieldAlert className="w-5 h-5" /> Aprovações de Administradores Pendentes
             </CardTitle>
             <CardDescription className="text-amber-700/80">
-              Usuários aguardando liberação para acessar os recursos administrativos do sistema.
+              Usuários aguardando liberação para acessar os recursos.
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
@@ -111,7 +107,10 @@ export default function Admin() {
             <CardTitle>Distribuição por Faixa</CardTitle>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={chartConfig} className="min-h-[250px] w-full">
+            <ChartContainer
+              config={{ alunos: { label: 'Alunos', color: 'hsl(var(--primary))' } }}
+              className="min-h-[250px] w-full"
+            >
               <BarChart accessibilityLayer data={chartData}>
                 <CartesianGrid vertical={false} strokeDasharray="3 3" />
                 <XAxis dataKey="faixa" tickLine={false} tickMargin={10} axisLine={false} />
@@ -150,16 +149,7 @@ export default function Admin() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Configurações do Sistema</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            Módulo de edição do Banco de Questões em desenvolvimento.
-          </p>
-        </CardContent>
-      </Card>
+      <StudentList students={students} title="Gestão Geral de Alunos e Saúde" />
     </div>
   )
 }

@@ -15,6 +15,7 @@ interface AppState {
   login: (email: string, password?: string) => LoginResult
   logout: () => void
   registerUser: (data: Omit<User, 'id' | 'affiliateCode'>) => boolean
+  updateUser: (id: string, updates: Partial<User>) => void
   updateExamStatus: (
     id: string,
     status: ExamRecord['status'],
@@ -45,6 +46,12 @@ const mockUsers: User[] = [
     team: 'Equipe Centro',
     affiliateCode: 'ATK-2023-001',
     status: 'active',
+    birthDate: '2010-05-15',
+    healthInfo: 'Asma crônica. Faz uso de bombinha antes de treinos intensos.',
+    emergencyContactName: 'Maria Silva (Mãe)',
+    emergencyContactPhone: '(27) 99999-1111',
+    documentRgCpfUrl: 'joao_rg_cpf_frente_verso.pdf',
+    medicalCertificateUrl: 'joao_atestado_2023.pdf',
   },
   {
     id: '2',
@@ -132,15 +139,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const login = (email: string, password?: string): LoginResult => {
     const found = users.find((u) => u.email === email && (!password || u.password === password))
     if (found) {
-      if (found.status === 'pending') {
+      if (found.status === 'pending')
         return {
           success: false,
-          error: 'Sua conta administrativa ainda aguarda aprovação manual do gestor.',
+          error: 'Sua conta administrativa aguarda aprovação manual do gestor.',
         }
-      }
-      if (found.status === 'rejected') {
+      if (found.status === 'rejected')
         return { success: false, error: 'Sua solicitação de conta foi recusada pelo gestor.' }
-      }
       setUser(found)
       return { success: true }
     }
@@ -151,14 +156,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const registerUser = (data: Omit<User, 'id' | 'affiliateCode'>) => {
     if (users.find((u) => u.email === data.email)) return false
-
     const newId = String(Date.now())
     const year = new Date().getFullYear()
-    const seq = String(users.length + 1).padStart(3, '0')
-    const affiliateCode = `ATK-${year}-${seq}`
-
+    const affiliateCode = `ATK-${year}-${String(users.length + 1).padStart(3, '0')}`
     const isPendingAdmin = data.role === 'admin'
-
     const newUser: User = {
       ...data,
       id: newId,
@@ -167,7 +168,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
 
     setUsers((prev) => [...prev, newUser])
-
     if (isPendingAdmin) {
       toast({
         title: 'Notificação do Sistema',
@@ -177,9 +177,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       })
       return true
     }
-
     setUser(newUser)
     return true
+  }
+
+  const updateUser = (id: string, updates: Partial<User>) => {
+    setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, ...updates } : u)))
+    setUser((prev) => (prev?.id === id ? { ...prev, ...updates } : prev))
   }
 
   const updateExamStatus = (
@@ -224,38 +228,35 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     })
   }
 
-  const submitTheory = (examId: string, score: number) => {
+  const submitTheory = (examId: string, score: number) =>
     updateExamStatus(examId, 'theory_done', { theoreticalScore: score })
-  }
-
   const evaluateExam = (
     examId: string,
     practicalScore: number,
     observations: string,
     approved: boolean,
-  ) => {
+  ) =>
     updateExamStatus(examId, approved ? 'approved' : 'rejected', { practicalScore, observations })
-  }
 
   const inviteExam = (studentId: string, targetBelt: Belt) => {
     const student = users.find((u) => u.id === studentId)
     if (!student) return
-
-    const newExam: ExamRecord = {
-      id: `e${Date.now()}`,
-      studentId,
-      studentName: student.name,
-      currentBelt: student.belt || 'Branca',
-      targetBelt,
-      status: 'invited',
-      date: new Date().toISOString(),
-    }
-
-    setExams((prev) => [...prev, newExam])
+    setExams((prev) => [
+      ...prev,
+      {
+        id: `e${Date.now()}`,
+        studentId,
+        studentName: student.name,
+        currentBelt: student.belt || 'Branca',
+        targetBelt,
+        status: 'invited',
+        date: new Date().toISOString(),
+      },
+    ])
   }
 
   const approveAdmin = (userId: string) => {
-    setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, status: 'active' } : u)))
+    updateUser(userId, { status: 'active' })
     toast({
       title: 'Acesso Liberado',
       description: 'O usuário administrativo agora tem acesso à plataforma.',
@@ -263,7 +264,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const rejectAdmin = (userId: string) => {
-    setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, status: 'rejected' } : u)))
+    updateUser(userId, { status: 'rejected' })
     toast({
       title: 'Acesso Recusado',
       description: 'A solicitação foi rejeitada.',
@@ -282,6 +283,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         login,
         logout,
         registerUser,
+        updateUser,
         updateExamStatus,
         registerPayment,
         verifyPayment,

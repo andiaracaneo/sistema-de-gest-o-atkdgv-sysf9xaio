@@ -1,0 +1,76 @@
+import { useAppStore } from '@/stores/useAppStore'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Calendar, Medal, Users } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { AffiliateBadge } from './DashboardUtils'
+import { StudentList } from '../StudentList'
+
+export function TeacherDashboard() {
+  const { user, users, exams } = useAppStore()
+  const navigate = useNavigate()
+
+  if (!user) return null
+
+  const myStudents = users.filter((u) => u.role === 'student' && u.team === user.team)
+  const myStudentsIds = myStudents.map((s) => s.id)
+  const relevantExams = exams.filter((e) => myStudentsIds.includes(e.studentId))
+  const studentsReady = relevantExams.filter((e) => e.status === 'theory_done').length
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight">Painel do Professor</h2>
+        <AffiliateBadge code={user.affiliateCode} />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Meus Alunos</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{myStudents.length}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Exames em Andamento</CardTitle>
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {
+                relevantExams.filter((e) => e.status !== 'approved' && e.status !== 'rejected')
+                  .length
+              }
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className={studentsReady > 0 ? 'border-primary' : ''}>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Para Avaliar</CardTitle>
+            <Medal className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-primary">{studentsReady}</div>
+            {studentsReady > 0 && (
+              <Button
+                variant="link"
+                className="p-0 h-auto text-xs mt-1"
+                onClick={() => navigate('/exames')}
+              >
+                Avaliar agora
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <StudentList students={myStudents} title="Meus Alunos (Saúde e Documentos)" />
+    </div>
+  )
+}

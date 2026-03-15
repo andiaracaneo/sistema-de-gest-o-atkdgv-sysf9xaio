@@ -55,6 +55,8 @@ export interface User {
   fathersName?: string
   mothersName?: string
   responsibleCpf?: string
+  documentRgCpfUrl?: string
+  medicalCertificateUrl?: string
 }
 
 export interface ExamRecord {
