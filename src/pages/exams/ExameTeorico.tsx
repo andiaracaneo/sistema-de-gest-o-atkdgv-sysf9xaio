@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { useAppStore } from '@/stores/useAppStore'
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -35,11 +35,19 @@ const mockQuestions = [
 export default function ExameTeorico() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { submitTheory } = useAppStore()
+  const { exams, user, submitTheory } = useAppStore()
 
   const [currentQ, setCurrentQ] = useState(0)
   const [answers, setAnswers] = useState<Record<number, any>>({})
   const [finished, setFinished] = useState(false)
+
+  if (!user) return null
+  const exam = exams.find((e) => e.id === id)
+
+  // Scoping: student can only take their own exam
+  if (user.role === 'student' && exam?.studentId !== user.id) {
+    return <Navigate to="/exames" replace />
+  }
 
   const handleNext = () => {
     if (currentQ < mockQuestions.length - 1) {
@@ -50,7 +58,6 @@ export default function ExameTeorico() {
   }
 
   const handleFinish = () => {
-    // Mock calculation
     submitTheory(id as string, 85)
     toast({ title: 'Prova enviada!', description: 'Aguarde a avaliação prática do seu professor.' })
     navigate('/exames')

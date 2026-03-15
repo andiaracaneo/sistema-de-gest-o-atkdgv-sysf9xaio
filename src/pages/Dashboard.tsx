@@ -1,13 +1,14 @@
 import { useAppStore } from '@/stores/useAppStore'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useNavigate } from 'react-router-dom'
-import { AlertCircle, Calendar, Medal, TrendingUp, Users } from 'lucide-react'
+import { AlertCircle, Calendar, Medal, Users } from 'lucide-react'
 
 export default function Dashboard() {
-  const { user, exams } = useAppStore()
+  const { user, users, exams } = useAppStore()
   const navigate = useNavigate()
+
+  if (!user) return null
 
   const myExams = exams.filter((e) => e.studentId === user?.id)
   const pendingInvites = myExams.filter((e) => e.status === 'invited')
@@ -21,10 +22,20 @@ export default function Dashboard() {
     Preta: 'belt-preta',
   }
 
+  const AffiliateBadge = () => (
+    <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-md font-mono text-sm border border-primary/20 mt-2 mb-6">
+      <span className="font-semibold uppercase text-xs tracking-wider">Cód. Filiado:</span>
+      {user.affiliateCode}
+    </div>
+  )
+
   if (user?.role === 'student') {
     return (
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold tracking-tight">Olá, {user.name}</h2>
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Olá, {user.name}</h2>
+          <AffiliateBadge />
+        </div>
 
         {pendingInvites.length > 0 && (
           <Card className="border-l-4 border-l-primary bg-blue-50/50">
@@ -89,10 +100,17 @@ export default function Dashboard() {
   }
 
   if (user?.role === 'teacher') {
-    const studentsReady = exams.filter((e) => e.status === 'theory_done').length
+    const myStudents = users.filter((u) => u.role === 'student' && u.team === user.team)
+    const myStudentsIds = myStudents.map((s) => s.id)
+    const relevantExams = exams.filter((e) => myStudentsIds.includes(e.studentId))
+    const studentsReady = relevantExams.filter((e) => e.status === 'theory_done').length
+
     return (
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold tracking-tight">Painel do Professor</h2>
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Painel do Professor</h2>
+          <AffiliateBadge />
+        </div>
         <div className="grid gap-4 md:grid-cols-3">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -100,16 +118,21 @@ export default function Dashboard() {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">24</div>
+              <div className="text-2xl font-bold">{myStudents.length}</div>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Exames Pendentes</CardTitle>
+              <CardTitle className="text-sm font-medium">Exames em Andamento</CardTitle>
               <Calendar className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">3</div>
+              <div className="text-2xl font-bold">
+                {
+                  relevantExams.filter((e) => e.status !== 'approved' && e.status !== 'rejected')
+                    .length
+                }
+              </div>
             </CardContent>
           </Card>
           <Card className={studentsReady > 0 ? 'border-primary' : ''}>
@@ -137,14 +160,19 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold tracking-tight">Visão Geral da Associação</h2>
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight">Visão Geral da Associação</h2>
+        <AffiliateBadge />
+      </div>
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Total de Alunos</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">128</div>
+            <div className="text-2xl font-bold">
+              {users.filter((u) => u.role === 'student').length}
+            </div>
           </CardContent>
         </Card>
         <Card>
@@ -152,7 +180,7 @@ export default function Dashboard() {
             <CardTitle className="text-sm font-medium">Exames no Ano</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">4</div>
+            <div className="text-2xl font-bold">{exams.length}</div>
           </CardContent>
         </Card>
         <Card>
@@ -165,10 +193,12 @@ export default function Dashboard() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Receita Pendente</CardTitle>
+            <CardTitle className="text-sm font-medium">Equipes Ativas</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-600">R$ 450</div>
+            <div className="text-2xl font-bold text-amber-600">
+              {new Set(users.map((u) => u.team).filter(Boolean)).size}
+            </div>
           </CardContent>
         </Card>
       </div>

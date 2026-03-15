@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { useAppStore } from '@/stores/useAppStore'
 import {
   Card,
@@ -24,9 +24,13 @@ export default function ExameInscricao() {
 
   if (!exam || !user) return <div>Exame não encontrado</div>
 
+  // Scoping protection: only the student can enroll
+  if (user.role === 'student' && exam.studentId !== user.id) {
+    return <Navigate to="/exames" replace />
+  }
+
   const handleCopyPix = () => {
     navigator.clipboard.writeText('00.000.000/0001-00')
-    // could add a toast here
   }
 
   const handleFinish = () => {
@@ -60,7 +64,7 @@ export default function ExameInscricao() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label>Nome Completo</Label>
-                <Input defaultValue={user.name} />
+                <Input defaultValue={exam.studentName} disabled />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -69,7 +73,7 @@ export default function ExameInscricao() {
                 </div>
                 <div className="space-y-2">
                   <Label>Equipe</Label>
-                  <Input defaultValue={user.team} disabled />
+                  <Input defaultValue={user.team || 'N/A'} disabled />
                 </div>
               </div>
               <div className="space-y-2">

@@ -18,11 +18,13 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useNavigate } from 'react-router-dom'
-import { ClipboardEdit, FileText, CheckCircle, Upload, PlayCircle } from 'lucide-react'
+import { CheckCircle, PlayCircle } from 'lucide-react'
 
 export default function Exames() {
-  const { user, exams } = useAppStore()
+  const { user, users, exams } = useAppStore()
   const navigate = useNavigate()
+
+  if (!user) return null
 
   const getStatusBadge = (status: string) => {
     const map: Record<
@@ -41,7 +43,7 @@ export default function Exames() {
     return <Badge variant={mapped.variant}>{mapped.label}</Badge>
   }
 
-  if (user?.role === 'student') {
+  if (user.role === 'student') {
     const myExams = exams.filter((e) => e.studentId === user.id)
 
     return (
@@ -113,7 +115,15 @@ export default function Exames() {
     )
   }
 
-  // Teacher View
+  // Teacher or Admin View: Scoped data
+  const relevantExams =
+    user.role === 'admin'
+      ? exams
+      : exams.filter((e) => {
+          const student = users.find((u) => u.id === e.studentId)
+          return student?.team === user.team
+        })
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -124,6 +134,9 @@ export default function Exames() {
       <Card>
         <CardHeader>
           <CardTitle>Alunos em Processo de Exame</CardTitle>
+          {user.role === 'teacher' && (
+            <CardDescription>Mostrando alunos da equipe: {user.team}</CardDescription>
+          )}
         </CardHeader>
         <CardContent>
           <Table>
@@ -136,7 +149,7 @@ export default function Exames() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {exams.map((exam) => (
+              {relevantExams.map((exam) => (
                 <TableRow key={exam.id}>
                   <TableCell className="font-medium">{exam.studentName}</TableCell>
                   <TableCell>{exam.targetBelt}</TableCell>
@@ -155,6 +168,13 @@ export default function Exames() {
                   </TableCell>
                 </TableRow>
               ))}
+              {relevantExams.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center py-6 text-muted-foreground">
+                    Nenhum aluno em processo de exame na sua equipe.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>

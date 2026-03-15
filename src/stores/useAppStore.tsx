@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react'
-import { User, ExamRecord, PaymentRecord, Role } from '../types'
+import { User, ExamRecord, PaymentRecord } from '../types'
 import { toast } from '@/hooks/use-toast'
 
 interface AppState {
@@ -7,8 +7,9 @@ interface AppState {
   users: User[]
   exams: ExamRecord[]
   payments: PaymentRecord[]
-  login: (email: string) => boolean
+  login: (email: string, password?: string) => boolean
   logout: () => void
+  registerUser: (data: Omit<User, 'id' | 'affiliateCode'>) => boolean
   updateExamStatus: (
     id: string,
     status: ExamRecord['status'],
@@ -30,20 +31,40 @@ const mockUsers: User[] = [
     id: '1',
     name: 'João Silva',
     email: 'aluno@atkdgv.com',
+    password: '123',
     role: 'student',
     belt: 'Amarela',
     team: 'Equipe Centro',
+    affiliateCode: 'ATK-2023-001',
   },
   {
     id: '2',
     name: 'Maria Souza',
     email: 'aluno2@atkdgv.com',
+    password: '123',
     role: 'student',
     belt: 'Branca',
     team: 'Equipe Norte',
+    affiliateCode: 'ATK-2023-002',
   },
-  { id: '3', name: 'Mestre Carlos', email: 'professor@atkdgv.com', role: 'teacher', belt: 'Preta' },
-  { id: '4', name: 'Gestão ATKDGV', email: 'admin@atkdgv.com', role: 'admin' },
+  {
+    id: '3',
+    name: 'Mestre Carlos',
+    email: 'professor@atkdgv.com',
+    password: '123',
+    role: 'teacher',
+    belt: 'Preta',
+    team: 'Equipe Centro',
+    affiliateCode: 'ATK-2015-001',
+  },
+  {
+    id: '4',
+    name: 'Gestão ATKDGV',
+    email: 'admin@atkdgv.com',
+    password: '123',
+    role: 'admin',
+    affiliateCode: 'ATK-0000-001',
+  },
 ]
 
 const mockExams: ExamRecord[] = [
@@ -83,12 +104,12 @@ const AppContext = createContext<AppState | undefined>(undefined)
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
-  const [users] = useState<User[]>(mockUsers)
+  const [users, setUsers] = useState<User[]>(mockUsers)
   const [exams, setExams] = useState<ExamRecord[]>(mockExams)
   const [payments, setPayments] = useState<PaymentRecord[]>(mockPayments)
 
-  const login = (email: string) => {
-    const found = users.find((u) => u.email === email)
+  const login = (email: string, password?: string) => {
+    const found = users.find((u) => u.email === email && (!password || u.password === password))
     if (found) {
       setUser(found)
       return true
@@ -97,6 +118,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const logout = () => setUser(null)
+
+  const registerUser = (data: Omit<User, 'id' | 'affiliateCode'>) => {
+    if (users.find((u) => u.email === data.email)) return false
+
+    const newId = String(Date.now())
+    const year = new Date().getFullYear()
+    const seq = String(users.length + 1).padStart(3, '0')
+    const affiliateCode = `ATK-${year}-${seq}`
+
+    const newUser: User = { ...data, id: newId, affiliateCode }
+    setUsers((prev) => [...prev, newUser])
+    setUser(newUser)
+    return true
+  }
 
   const updateExamStatus = (
     id: string,
@@ -116,7 +151,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         id: `p${Date.now()}`,
         examId,
         studentName: exam.studentName,
-        amount: 150, // Mock amount
+        amount: 150,
         status: 'pending',
         date: new Date().toISOString(),
       },
@@ -163,6 +198,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         payments,
         login,
         logout,
+        registerUser,
         updateExamStatus,
         registerPayment,
         verifyPayment,

@@ -13,10 +13,12 @@ export interface User {
   id: string
   name: string
   email: string
+  password?: string
   role: Role
   belt?: Belt
   team?: string
   avatar?: string
+  affiliateCode?: string
 }
 
 export interface ExamRecord {

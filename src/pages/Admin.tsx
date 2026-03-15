@@ -1,3 +1,5 @@
+import { useAppStore } from '@/stores/useAppStore'
+import { Navigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   ChartContainer,
@@ -27,6 +29,13 @@ const pieData = [
 ]
 
 export default function Admin() {
+  const { user } = useAppStore()
+
+  // Protect Admin route
+  if (user?.role !== 'admin') {
+    return <Navigate to="/dashboard" replace />
+  }
+
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-bold tracking-tight">Painel Administrativo</h2>

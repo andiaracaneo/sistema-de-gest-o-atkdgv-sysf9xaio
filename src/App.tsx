@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -6,6 +6,7 @@ import { AppProvider } from './stores/useAppStore'
 
 import Layout from './components/Layout'
 import Index from './pages/Index'
+import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import Exames from './pages/Exames'
 import ExameInscricao from './pages/exams/ExameInscricao'
@@ -23,6 +24,7 @@ const App = () => (
         <Sonner />
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/register" element={<Register />} />
 
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<Dashboard />} />

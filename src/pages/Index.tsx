@@ -1,33 +1,31 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAppStore } from '@/stores/useAppStore'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
+import { AlertCircle } from 'lucide-react'
 
 export default function Index() {
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState(false)
   const { login } = useAppStore()
   const navigate = useNavigate()
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
-    if (login(email)) {
+    if (login(email, password)) {
       navigate('/dashboard')
     } else {
       setError(true)
-      setTimeout(() => setError(false), 500)
+      setTimeout(() => setError(false), 3000)
     }
   }
 
-  const fillDemo = (demoEmail: string) => setEmail(demoEmail)
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-100 relative overflow-hidden">
-      {/* Background pattern */}
       <div className="absolute inset-0 z-0 opacity-10 bg-[url('https://img.usecurling.com/p/1200/800?q=martial%20arts&color=blue')] bg-cover bg-center mix-blend-multiply"></div>
 
       <div className="z-10 w-full max-w-md p-4 animate-fade-in-up">
@@ -53,6 +51,12 @@ export default function Index() {
             <CardDescription>Insira suas credenciais para continuar</CardDescription>
           </CardHeader>
           <CardContent>
+            {error && (
+              <div className="mb-4 flex items-center gap-2 text-sm text-red-600 bg-red-50 p-3 rounded-md">
+                <AlertCircle className="h-4 w-4" />
+                Credenciais inválidas. Tente novamente.
+              </div>
+            )}
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">E-mail</Label>
@@ -69,16 +73,15 @@ export default function Index() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">Senha</Label>
-                  <a href="#" className="text-sm text-primary hover:underline">
-                    Esqueci minha senha
-                  </a>
                 </div>
                 <Input
                   id="password"
                   type="password"
                   placeholder="••••••••"
                   className="h-12"
-                  defaultValue="123456"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
                 />
               </div>
               <Button
@@ -89,33 +92,11 @@ export default function Index() {
               </Button>
             </form>
 
-            <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col gap-2">
-              <p className="text-xs text-muted-foreground text-center mb-2">
-                Acesso Rápido (Demonstração):
-              </p>
-              <div className="flex flex-wrap justify-center gap-2">
-                <Badge
-                  variant="outline"
-                  className="cursor-pointer hover:bg-slate-100"
-                  onClick={() => fillDemo('aluno@atkdgv.com')}
-                >
-                  Aluno
-                </Badge>
-                <Badge
-                  variant="outline"
-                  className="cursor-pointer hover:bg-slate-100"
-                  onClick={() => fillDemo('professor@atkdgv.com')}
-                >
-                  Professor
-                </Badge>
-                <Badge
-                  variant="outline"
-                  className="cursor-pointer hover:bg-slate-100"
-                  onClick={() => fillDemo('admin@atkdgv.com')}
-                >
-                  Admin
-                </Badge>
-              </div>
+            <div className="mt-6 text-center text-sm text-slate-600">
+              Não tem uma conta?{' '}
+              <Link to="/register" className="text-primary font-semibold hover:underline">
+                Registre-se agora
+              </Link>
             </div>
           </CardContent>
         </Card>

@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { useAppStore } from '@/stores/useAppStore'
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Slider } from '@/components/ui/slider'
@@ -12,13 +11,18 @@ import { toast } from '@/hooks/use-toast'
 export default function Avaliacao() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { exams, evaluateExam } = useAppStore()
+  const { exams, user, evaluateExam } = useAppStore()
   const exam = exams.find((e) => e.id === id)
 
   const [score, setScore] = useState(80)
   const [obs, setObs] = useState('')
 
-  if (!exam) return <div>Exame não encontrado</div>
+  if (!exam || !user) return <div>Exame não encontrado</div>
+
+  // Scoping protection: only teachers and admins can evaluate
+  if (user.role === 'student') {
+    return <Navigate to="/exames" replace />
+  }
 
   const handleSave = (approved: boolean) => {
     evaluateExam(exam.id, score, obs, approved)

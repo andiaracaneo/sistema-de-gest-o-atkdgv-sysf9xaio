@@ -1,4 +1,4 @@
-import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
+import { Outlet, useNavigate, Link, useLocation, Navigate } from 'react-router-dom'
 import { useAppStore } from '@/stores/useAppStore'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,7 +12,7 @@ import {
   SidebarFooter,
   SidebarTrigger,
 } from '@/components/ui/sidebar'
-import { Home, ClipboardList, Wallet, FileBarChart, LogOut, Settings, Award } from 'lucide-react'
+import { Home, ClipboardList, Wallet, FileBarChart, LogOut, Settings } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -29,7 +29,7 @@ export default function Layout() {
   const location = useLocation()
 
   if (!user) {
-    return <Outlet />
+    return <Navigate to="/" replace />
   }
 
   const handleLogout = () => {

@@ -1,4 +1,5 @@
 import { useAppStore } from '@/stores/useAppStore'
+import { Navigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Table,
@@ -13,7 +14,12 @@ import { Button } from '@/components/ui/button'
 import { Check, Clock } from 'lucide-react'
 
 export default function Financeiro() {
-  const { payments, verifyPayment } = useAppStore()
+  const { user, payments, verifyPayment } = useAppStore()
+
+  // Protect Admin route
+  if (user?.role !== 'admin') {
+    return <Navigate to="/dashboard" replace />
+  }
 
   return (
     <div className="space-y-6">
