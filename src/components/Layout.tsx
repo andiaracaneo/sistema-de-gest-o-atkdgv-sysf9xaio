@@ -1,13 +1,153 @@
-/* Layout Component - A component that wraps the main content of the app
-   - Use this file to add a header, footer, or other elements that should be present on every page
-   - This component is used in the App.tsx file to wrap the main content of the app */
-
-import { Outlet } from 'react-router-dom'
+import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
+import { useAppStore } from '@/stores/useAppStore'
+import { Button } from '@/components/ui/button'
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+  SidebarTrigger,
+} from '@/components/ui/sidebar'
+import { Home, ClipboardList, Wallet, FileBarChart, LogOut, Settings, Award } from 'lucide-react'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 export default function Layout() {
+  const { user, logout } = useAppStore()
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  if (!user) {
+    return <Outlet />
+  }
+
+  const handleLogout = () => {
+    logout()
+    navigate('/')
+  }
+
+  const navItems = [
+    { title: 'Início', icon: Home, path: '/dashboard', roles: ['student', 'teacher', 'admin'] },
+    { title: 'Exames', icon: ClipboardList, path: '/exames', roles: ['student', 'teacher'] },
+    { title: 'Financeiro', icon: Wallet, path: '/financeiro', roles: ['admin'] },
+    { title: 'Gestão', icon: FileBarChart, path: '/admin', roles: ['admin'] },
+  ]
+
+  const filteredNav = navItems.filter((item) => item.roles.includes(user.role))
+
   return (
-    <main className="flex flex-col min-h-screen">
-      <Outlet />
-    </main>
+    <SidebarProvider>
+      <div className="flex min-h-screen w-full bg-slate-50">
+        <Sidebar className="border-r border-slate-200">
+          <SidebarHeader className="p-4 flex flex-row items-center gap-2">
+            <img
+              src="https://storage.googleapis.com/mixo-files/public/img/projects/sistema-de-gestao-atkdgv-9986a/1742073693240-a3e9c.png"
+              alt="ATKDGV"
+              className="h-10 w-10 object-contain"
+            />
+            <div className="flex flex-col">
+              <span className="font-bold text-primary leading-tight">ATKDGV</span>
+              <span className="text-[10px] text-muted-foreground leading-tight">
+                Portal do Aluno
+              </span>
+            </div>
+          </SidebarHeader>
+          <SidebarContent className="px-2 py-4">
+            <SidebarMenu>
+              {filteredNav.map((item) => (
+                <SidebarMenuItem key={item.path}>
+                  <SidebarMenuButton asChild isActive={location.pathname.startsWith(item.path)}>
+                    <Link
+                      to={item.path}
+                      className="flex items-center gap-3 px-3 py-2 rounded-md transition-colors hover:bg-slate-100"
+                    >
+                      <item.icon className="h-5 w-5 text-slate-500" />
+                      <span className="font-medium">{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarContent>
+          <SidebarFooter className="p-4 border-t border-slate-200">
+            <div className="flex items-center gap-3">
+              <Avatar className="h-9 w-9 border border-slate-200">
+                <AvatarFallback className="bg-primary text-primary-foreground">
+                  {user.name.substring(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col overflow-hidden">
+                <span className="text-sm font-semibold truncate">{user.name}</span>
+                <span className="text-xs text-slate-500 capitalize">
+                  {user.role === 'student'
+                    ? 'Aluno'
+                    : user.role === 'teacher'
+                      ? 'Professor'
+                      : 'Gestor'}
+                </span>
+              </div>
+            </div>
+          </SidebarFooter>
+        </Sidebar>
+
+        <div className="flex flex-col flex-1 w-full overflow-hidden">
+          <header className="h-16 flex items-center justify-between px-6 bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger />
+              <h1 className="text-lg font-semibold text-slate-800 hidden sm:block">
+                {filteredNav.find((n) => location.pathname.startsWith(n.path))?.title || 'Painel'}
+              </h1>
+            </div>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                  <Avatar className="h-10 w-10 border border-slate-200">
+                    <AvatarFallback className="bg-primary text-primary-foreground">
+                      {user.name.substring(0, 2).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">{user.name}</p>
+                    <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Configurações</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={handleLogout}
+                  className="text-red-600 focus:text-red-600"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Sair do sistema</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </header>
+
+          <main className="flex-1 overflow-y-auto p-4 md:p-8 animate-fade-in-up">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
   )
 }
