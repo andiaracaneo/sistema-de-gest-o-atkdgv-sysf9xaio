@@ -1,13 +1,18 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react'
-import { User, ExamRecord, PaymentRecord } from '../types'
+import { User, ExamRecord, PaymentRecord, Belt } from '../types'
 import { toast } from '@/hooks/use-toast'
+
+interface LoginResult {
+  success: boolean
+  error?: string
+}
 
 interface AppState {
   user: User | null
   users: User[]
   exams: ExamRecord[]
   payments: PaymentRecord[]
-  login: (email: string, password?: string) => boolean
+  login: (email: string, password?: string) => LoginResult
   logout: () => void
   registerUser: (data: Omit<User, 'id' | 'affiliateCode'>) => boolean
   updateExamStatus: (
@@ -24,6 +29,9 @@ interface AppState {
     observations: string,
     approved: boolean,
   ) => void
+  inviteExam: (studentId: string, targetBelt: Belt) => void
+  approveAdmin: (userId: string) => void
+  rejectAdmin: (userId: string) => void
 }
 
 const mockUsers: User[] = [
@@ -36,6 +44,7 @@ const mockUsers: User[] = [
     belt: 'Amarela',
     team: 'Equipe Centro',
     affiliateCode: 'ATK-2023-001',
+    status: 'active',
   },
   {
     id: '2',
@@ -46,6 +55,7 @@ const mockUsers: User[] = [
     belt: 'Branca',
     team: 'Equipe Norte',
     affiliateCode: 'ATK-2023-002',
+    status: 'active',
   },
   {
     id: '3',
@@ -56,6 +66,7 @@ const mockUsers: User[] = [
     belt: 'Preta',
     team: 'Equipe Centro',
     affiliateCode: 'ATK-2015-001',
+    status: 'active',
   },
   {
     id: '4',
@@ -64,6 +75,16 @@ const mockUsers: User[] = [
     password: '123',
     role: 'admin',
     affiliateCode: 'ATK-0000-001',
+    status: 'active',
+  },
+  {
+    id: '5',
+    name: 'Andiara Caneo',
+    email: 'andiaracaneo10@gmail.com',
+    password: '123',
+    role: 'admin',
+    affiliateCode: 'ATK-0000-002',
+    status: 'active',
   },
 ]
 
@@ -73,7 +94,7 @@ const mockExams: ExamRecord[] = [
     studentId: '1',
     studentName: 'João Silva',
     currentBelt: 'Amarela',
-    targetBelt: 'Verde',
+    targetBelt: 'Amarela Ponta Verde',
     status: 'invited',
     date: '2023-11-15',
   },
@@ -108,13 +129,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [exams, setExams] = useState<ExamRecord[]>(mockExams)
   const [payments, setPayments] = useState<PaymentRecord[]>(mockPayments)
 
-  const login = (email: string, password?: string) => {
+  const login = (email: string, password?: string): LoginResult => {
     const found = users.find((u) => u.email === email && (!password || u.password === password))
     if (found) {
+      if (found.status === 'pending') {
+        return {
+          success: false,
+          error: 'Sua conta administrativa ainda aguarda aprovação manual do gestor.',
+        }
+      }
+      if (found.status === 'rejected') {
+        return { success: false, error: 'Sua solicitação de conta foi recusada pelo gestor.' }
+      }
       setUser(found)
-      return true
+      return { success: true }
     }
-    return false
+    return { success: false, error: 'Credenciais inválidas.' }
   }
 
   const logout = () => setUser(null)
@@ -127,8 +157,27 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const seq = String(users.length + 1).padStart(3, '0')
     const affiliateCode = `ATK-${year}-${seq}`
 
-    const newUser: User = { ...data, id: newId, affiliateCode }
+    const isPendingAdmin = data.role === 'admin'
+
+    const newUser: User = {
+      ...data,
+      id: newId,
+      affiliateCode,
+      status: isPendingAdmin ? 'pending' : 'active',
+    }
+
     setUsers((prev) => [...prev, newUser])
+
+    if (isPendingAdmin) {
+      toast({
+        title: 'Notificação do Sistema',
+        description:
+          'E-mail de notificação enviado para andiaracaneo10@gmail.com. Aguarde a aprovação.',
+        duration: 6000,
+      })
+      return true
+    }
+
     setUser(newUser)
     return true
   }
@@ -188,6 +237,40 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updateExamStatus(examId, approved ? 'approved' : 'rejected', { practicalScore, observations })
   }
 
+  const inviteExam = (studentId: string, targetBelt: Belt) => {
+    const student = users.find((u) => u.id === studentId)
+    if (!student) return
+
+    const newExam: ExamRecord = {
+      id: `e${Date.now()}`,
+      studentId,
+      studentName: student.name,
+      currentBelt: student.belt || 'Branca',
+      targetBelt,
+      status: 'invited',
+      date: new Date().toISOString(),
+    }
+
+    setExams((prev) => [...prev, newExam])
+  }
+
+  const approveAdmin = (userId: string) => {
+    setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, status: 'active' } : u)))
+    toast({
+      title: 'Acesso Liberado',
+      description: 'O usuário administrativo agora tem acesso à plataforma.',
+    })
+  }
+
+  const rejectAdmin = (userId: string) => {
+    setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, status: 'rejected' } : u)))
+    toast({
+      title: 'Acesso Recusado',
+      description: 'A solicitação foi rejeitada.',
+      variant: 'destructive',
+    })
+  }
+
   return React.createElement(
     AppContext.Provider,
     {
@@ -204,6 +287,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         verifyPayment,
         submitTheory,
         evaluateExam,
+        inviteExam,
+        approveAdmin,
+        rejectAdmin,
       },
     },
     children,

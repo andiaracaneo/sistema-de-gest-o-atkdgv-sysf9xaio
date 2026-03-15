@@ -10,17 +10,18 @@ import { AlertCircle } from 'lucide-react'
 export default function Index() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
   const { login } = useAppStore()
   const navigate = useNavigate()
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
-    if (login(email, password)) {
+    const res = login(email, password)
+    if (res.success) {
       navigate('/dashboard')
     } else {
-      setError(true)
-      setTimeout(() => setError(false), 3000)
+      setErrorMsg(res.error || 'Credenciais inválidas.')
+      setTimeout(() => setErrorMsg(''), 4000)
     }
   }
 
@@ -45,16 +46,16 @@ export default function Index() {
           <p className="text-slate-600 text-center mt-2">Sistema Integrado de Gestão</p>
         </div>
 
-        <Card className={`border-0 shadow-xl ${error ? 'shake border-2 border-red-500' : ''}`}>
+        <Card className={`border-0 shadow-xl ${errorMsg ? 'shake border-2 border-red-500' : ''}`}>
           <CardHeader>
             <CardTitle>Acesso ao Sistema</CardTitle>
             <CardDescription>Insira suas credenciais para continuar</CardDescription>
           </CardHeader>
           <CardContent>
-            {error && (
-              <div className="mb-4 flex items-center gap-2 text-sm text-red-600 bg-red-50 p-3 rounded-md">
-                <AlertCircle className="h-4 w-4" />
-                Credenciais inválidas. Tente novamente.
+            {errorMsg && (
+              <div className="mb-4 flex items-start gap-2 text-sm text-red-600 bg-red-50 p-3 rounded-md">
+                <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+                <span className="leading-tight">{errorMsg}</span>
               </div>
             )}
             <form onSubmit={handleLogin} className="space-y-4">

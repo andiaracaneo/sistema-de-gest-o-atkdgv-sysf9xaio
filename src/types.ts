@@ -1,5 +1,21 @@
 export type Role = 'student' | 'teacher' | 'admin'
-export type Belt = 'Branca' | 'Amarela' | 'Verde' | 'Azul' | 'Vermelha' | 'Preta'
+export type Belt =
+  | 'Kids Branca'
+  | 'Kids Amarela'
+  | 'Kids Azul'
+  | 'Kids Vermelha'
+  | 'Branca'
+  | 'Amarela'
+  | 'Amarela Ponta Verde'
+  | 'Verde'
+  | 'Verde Ponta Azul'
+  | 'Azul'
+  | 'Azul Ponta Vermelha'
+  | 'Vermelha'
+  | 'Vermelha Ponta Preta'
+  | 'Candidato a Faixa Preta'
+  | 'Preta'
+
 export type ExamStatus =
   | 'invited'
   | 'pending_payment'
@@ -8,6 +24,8 @@ export type ExamStatus =
   | 'evaluated'
   | 'approved'
   | 'rejected'
+
+export type UserStatus = 'active' | 'pending' | 'rejected'
 
 export interface User {
   id: string
@@ -19,6 +37,7 @@ export interface User {
   team?: string
   avatar?: string
   affiliateCode?: string
+  status?: UserStatus
 }
 
 export interface ExamRecord {

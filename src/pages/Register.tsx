@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import {
   Select,
   SelectContent,
@@ -21,6 +21,7 @@ export default function Register() {
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<Role | ''>('')
   const [error, setError] = useState('')
+  const [successMsg, setSuccessMsg] = useState('')
   const { registerUser } = useAppStore()
   const navigate = useNavigate()
 
@@ -41,7 +42,14 @@ export default function Register() {
     })
 
     if (success) {
-      navigate('/dashboard')
+      if (role === 'admin') {
+        setSuccessMsg(
+          'Cadastro realizado com sucesso! O acesso Administrativo requer aprovação manual. Um alerta foi enviado ao gestor. Aguarde.',
+        )
+        setTimeout(() => navigate('/'), 6000)
+      } else {
+        navigate('/dashboard')
+      }
     } else {
       setError('Este e-mail já está em uso.')
     }
@@ -62,11 +70,20 @@ export default function Register() {
           <CardContent>
             {error && (
               <div className="mb-4 flex items-center gap-2 text-sm text-red-600 bg-red-50 p-3 rounded-md">
-                <AlertCircle className="h-4 w-4" />
+                <AlertCircle className="h-4 w-4 shrink-0" />
                 {error}
               </div>
             )}
-            <form onSubmit={handleRegister} className="space-y-4">
+            {successMsg && (
+              <div className="mb-4 flex items-start gap-2 text-sm text-green-700 bg-green-50 p-3 rounded-md border border-green-200">
+                <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+                <p className="leading-relaxed">{successMsg}</p>
+              </div>
+            )}
+            <form
+              onSubmit={handleRegister}
+              className={`space-y-4 ${successMsg ? 'opacity-50 pointer-events-none' : ''}`}
+            >
               <div className="space-y-2">
                 <Label htmlFor="name">Nome Completo</Label>
                 <Input
@@ -116,7 +133,11 @@ export default function Register() {
                 </Select>
               </div>
 
-              <Button type="submit" className="w-full h-12 text-lg font-medium mt-6">
+              <Button
+                type="submit"
+                className="w-full h-12 text-lg font-medium mt-6"
+                disabled={!!successMsg}
+              >
                 Concluir Cadastro
               </Button>
             </form>

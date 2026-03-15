@@ -13,14 +13,34 @@ export default function Dashboard() {
   const myExams = exams.filter((e) => e.studentId === user?.id)
   const pendingInvites = myExams.filter((e) => e.status === 'invited')
 
-  const beltColors: Record<string, string> = {
-    Branca: 'belt-branca',
-    Amarela: 'belt-amarela',
-    Verde: 'belt-verde',
-    Azul: 'belt-azul',
-    Vermelha: 'belt-vermelha',
-    Preta: 'belt-preta',
+  const getBeltClass = (belt?: string) => {
+    if (!belt) return 'bg-white border-2 border-slate-200 text-slate-800'
+    const b = belt.toLowerCase()
+    if (b.includes('preta')) return 'bg-slate-900 text-white'
+    if (b.includes('vermelha')) return 'bg-red-600 text-white'
+    if (b.includes('azul')) return 'bg-blue-600 text-white'
+    if (b.includes('verde')) return 'bg-green-600 text-white'
+    if (b.includes('amarela')) return 'bg-yellow-400 text-yellow-900'
+    return 'bg-white border-2 border-slate-200 text-slate-800'
   }
+
+  const orderedBelts = [
+    'Kids Branca',
+    'Kids Amarela',
+    'Kids Azul',
+    'Kids Vermelha',
+    'Branca',
+    'Amarela',
+    'Amarela Ponta Verde',
+    'Verde',
+    'Verde Ponta Azul',
+    'Azul',
+    'Azul Ponta Vermelha',
+    'Vermelha',
+    'Vermelha Ponta Preta',
+    'Candidato a Faixa Preta',
+    'Preta',
+  ]
 
   const AffiliateBadge = () => (
     <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-md font-mono text-sm border border-primary/20 mt-2 mb-6">
@@ -60,9 +80,9 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent className="flex flex-col items-center justify-center py-6">
               <div
-                className={`w-full max-w-[200px] h-16 rounded-md shadow-inner flex items-center justify-center font-bold text-xl mb-4 ${beltColors[user.belt || 'Branca']}`}
+                className={`w-full max-w-[200px] h-16 rounded-md shadow-sm flex items-center justify-center font-bold text-xl mb-4 ${getBeltClass(user.belt)}`}
               >
-                Faixa {user.belt}
+                {user.belt}
               </div>
               <p className="text-muted-foreground text-sm">Equipe: {user.team}</p>
             </CardContent>
@@ -71,13 +91,15 @@ export default function Dashboard() {
           <Card>
             <CardHeader>
               <CardTitle>Trilha de Evolução</CardTitle>
-              <CardDescription>Seu progresso no Taekwondo</CardDescription>
+              <CardDescription>Seu progresso nas graduações oficiais</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="relative border-l-2 border-slate-200 ml-3 mt-2 space-y-6">
-                {Object.keys(beltColors).map((belt, idx) => {
-                  const isAchieved = Object.keys(beltColors).indexOf(user.belt || 'Branca') >= idx
+                {orderedBelts.map((belt, idx) => {
+                  const currentIdx = orderedBelts.indexOf(user.belt || 'Branca')
+                  const isAchieved = currentIdx >= idx
                   const isCurrent = user.belt === belt
+
                   return (
                     <div key={belt} className="relative pl-6">
                       <div
@@ -86,7 +108,7 @@ export default function Dashboard() {
                       <p
                         className={`font-medium ${isAchieved ? 'text-slate-900' : 'text-slate-400'}`}
                       >
-                        Faixa {belt}
+                        {belt}
                       </p>
                     </div>
                   )

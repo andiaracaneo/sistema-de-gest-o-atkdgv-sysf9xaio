@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useAppStore } from '@/stores/useAppStore'
 import {
   Card,
@@ -17,14 +18,65 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle, PlayCircle } from 'lucide-react'
+import { CheckCircle, PlayCircle, Plus } from 'lucide-react'
+import { Belt } from '@/types'
+import { toast } from '@/hooks/use-toast'
+
+export const BELT_SEQUENCE: Belt[] = [
+  'Kids Branca',
+  'Kids Amarela',
+  'Kids Azul',
+  'Kids Vermelha',
+  'Amarela',
+  'Amarela Ponta Verde',
+  'Verde',
+  'Verde Ponta Azul',
+  'Azul',
+  'Azul Ponta Vermelha',
+  'Vermelha',
+  'Vermelha Ponta Preta',
+  'Candidato a Faixa Preta',
+]
 
 export default function Exames() {
-  const { user, users, exams } = useAppStore()
+  const { user, users, exams, inviteExam } = useAppStore()
   const navigate = useNavigate()
 
+  const [inviteOpen, setInviteOpen] = useState(false)
+  const [selectedStudent, setSelectedStudent] = useState('')
+  const [selectedBelt, setSelectedBelt] = useState('')
+
   if (!user) return null
+
+  const handleInvite = () => {
+    if (!selectedStudent || !selectedBelt) return
+    inviteExam(selectedStudent, selectedBelt as Belt)
+    setInviteOpen(false)
+    setSelectedStudent('')
+    setSelectedBelt('')
+    toast({
+      title: 'Convite enviado!',
+      description: 'O aluno foi notificado com sucesso no sistema.',
+    })
+  }
 
   const getStatusBadge = (status: string) => {
     const map: Record<
@@ -124,11 +176,80 @@ export default function Exames() {
           return student?.team === user.team
         })
 
+  const availableStudents =
+    user.role === 'admin'
+      ? users.filter((u) => u.role === 'student')
+      : users.filter((u) => u.role === 'student' && u.team === user.team)
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold tracking-tight">Gestão de Exames</h2>
-        <Button>+ Novo Convite</Button>
+        <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
+          <DialogTrigger asChild>
+            <Button className="gap-2">
+              <Plus className="w-4 h-4" /> Novo Convite
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Convidar para Exame</DialogTitle>
+              <DialogDescription>
+                Selecione o aluno registrado e a próxima graduação seguindo a sequência oficial.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="student">Aluno Registrado</Label>
+                <Select value={selectedStudent} onValueChange={setSelectedStudent}>
+                  <SelectTrigger id="student">
+                    <SelectValue placeholder="Selecione o aluno" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableStudents.length === 0 ? (
+                      <div className="p-4 text-sm text-center text-slate-500">
+                        Nenhum aluno encontrado em sua equipe.
+                      </div>
+                    ) : (
+                      availableStudents.map((student) => (
+                        <SelectItem key={student.id} value={student.id}>
+                          {student.name} ({student.belt || 'Branca'})
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="belt">Faixa Pretendida</Label>
+                <Select
+                  value={selectedBelt}
+                  onValueChange={setSelectedBelt}
+                  disabled={!selectedStudent}
+                >
+                  <SelectTrigger id="belt">
+                    <SelectValue placeholder="Selecione a graduação alvo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {BELT_SEQUENCE.map((belt) => (
+                      <SelectItem key={belt} value={belt}>
+                        {belt}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setInviteOpen(false)}>
+                Cancelar
+              </Button>
+              <Button onClick={handleInvite} disabled={!selectedStudent || !selectedBelt}>
+                Enviar Convite
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <Card>
