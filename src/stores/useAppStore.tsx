@@ -1,5 +1,15 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react'
-import { User, ExamRecord, PaymentRecord, Belt, Message, ChatContext } from '../types'
+import {
+  User,
+  ExamRecord,
+  PaymentRecord,
+  Belt,
+  Message,
+  ChatContext,
+  Announcement,
+  EvaluationArea,
+  GamificationData,
+} from '../types'
 import { toast } from '@/hooks/use-toast'
 
 interface LoginResult {
@@ -13,6 +23,7 @@ interface AppState {
   exams: ExamRecord[]
   payments: PaymentRecord[]
   messages: Message[]
+  announcements: Announcement[]
   login: (email: string, password?: string) => LoginResult
   logout: () => void
   registerUser: (data: Omit<User, 'id' | 'affiliateCode'>) => boolean
@@ -36,6 +47,9 @@ interface AppState {
   rejectAdmin: (userId: string) => void
   sendMessage: (senderId: string, receiverId: string, content: string, context: ChatContext) => void
   markMessagesAsRead: (senderId: string, receiverId: string) => void
+  recordAttendance: (userId: string) => void
+  completeEvaluation: (userId: string, area: EvaluationArea) => void
+  answerQuiz: (userId: string, correct: boolean) => void
 }
 
 const mockUsers: User[] = [
@@ -54,6 +68,14 @@ const mockUsers: User[] = [
     medicalCertificateUrl: 'joao_atestado_2023.pdf',
     medicalCertificateExpirationDate: new Date(Date.now() + 15 * 86400000).toISOString(),
     termsAccepted: true,
+    gamification: {
+      points: 150,
+      level: 1,
+      badges: ['Iniciante'],
+      evaluations: { Poomsae: true },
+      attendanceCount: 5,
+      quizStreak: 0,
+    },
   },
   {
     id: '2',
@@ -68,6 +90,14 @@ const mockUsers: User[] = [
     medicalCertificateUrl: 'maria_atestado_2022.pdf',
     medicalCertificateExpirationDate: new Date(Date.now() - 5 * 86400000).toISOString(),
     termsAccepted: true,
+    gamification: {
+      points: 50,
+      level: 1,
+      badges: [],
+      evaluations: {},
+      attendanceCount: 2,
+      quizStreak: 0,
+    },
   },
   {
     id: '3',
@@ -91,18 +121,6 @@ const mockUsers: User[] = [
   },
 ]
 
-const mockMessages: Message[] = [
-  {
-    id: 'm1',
-    senderId: '1',
-    receiverId: '3',
-    content: 'Professor, o exame será no próximo sábado?',
-    timestamp: new Date(Date.now() - 3600000).toISOString(),
-    context: 'Exames de Faixa',
-    read: false,
-  },
-]
-
 const AppContext = createContext<AppState | undefined>(undefined)
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
@@ -110,7 +128,30 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [users, setUsers] = useState<User[]>(mockUsers)
   const [exams, setExams] = useState<ExamRecord[]>([])
   const [payments, setPayments] = useState<PaymentRecord[]>([])
-  const [messages, setMessages] = useState<Message[]>(mockMessages)
+  const [messages, setMessages] = useState<Message[]>([])
+  const [announcements] = useState<Announcement[]>([
+    {
+      id: '1',
+      title: 'Copa Estadual de Taekwondo',
+      description: 'Inscrições abertas para o campeonato estadual que ocorrerá no próximo mês.',
+      category: 'Event',
+      date: new Date().toISOString(),
+    },
+    {
+      id: '2',
+      title: 'Feriado Prolongado',
+      description: 'Não haverá treino nesta sexta-feira devido ao feriado nacional.',
+      category: 'Holiday',
+      date: new Date(Date.now() - 86400000).toISOString(),
+    },
+    {
+      id: '3',
+      title: 'Mudança de Horário',
+      description: 'As turmas de terça e quinta terão um acréscimo de 15 minutos.',
+      category: 'Schedule Change',
+      date: new Date(Date.now() - 2 * 86400000).toISOString(),
+    },
+  ])
 
   const login = (email: string, password?: string): LoginResult => {
     const found = users.find((u) => u.email === email && (!password || u.password === password))
@@ -130,6 +171,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       id: String(Date.now()),
       affiliateCode,
       status: isPendingAdmin ? 'pending' : 'active',
+      gamification: {
+        points: 0,
+        level: 1,
+        badges: [],
+        evaluations: {},
+        attendanceCount: 0,
+        quizStreak: 0,
+      },
     }
     setUsers((prev) => [...prev, newUser])
     if (isPendingAdmin)
@@ -143,17 +192,85 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setUser((prev) => (prev?.id === id ? { ...prev, ...updates } : prev))
   }
 
+  const updateGamification = (userId: string, cb: (g: GamificationData) => GamificationData) => {
+    setUsers((prev) => {
+      let me: User | undefined
+      const next = prev.map((u) => {
+        if (u.id === userId) {
+          const currentG = u.gamification || {
+            points: 0,
+            level: 1,
+            badges: [],
+            evaluations: {},
+            attendanceCount: 0,
+            quizStreak: 0,
+          }
+          const updated = { ...u, gamification: cb({ ...currentG }) }
+          me = updated
+          return updated
+        }
+        return u
+      })
+      setUser((curr) => (curr?.id === userId && me ? me : curr))
+      return next
+    })
+  }
+
+  const recordAttendance = (userId: string) =>
+    updateGamification(userId, (g) => {
+      g.attendanceCount += 1
+      g.points += 10
+      if (g.attendanceCount % 5 === 0 && !g.badges.includes('Assíduo'))
+        g.badges = [...g.badges, 'Assíduo']
+      g.level = Math.floor(g.points / 300) + 1
+      return g
+    })
+
+  const completeEvaluation = (userId: string, area: EvaluationArea) =>
+    updateGamification(userId, (g) => {
+      if (g.evaluations[area]) return g
+      g.evaluations[area] = true
+      g.points += 100
+      const allAreas: EvaluationArea[] = [
+        'Poomsae',
+        'Kicks',
+        'Self-defense',
+        'Sambo',
+        'General Knowledge',
+      ]
+      if (
+        allAreas.every((a) => g.evaluations[a]) &&
+        !g.badges.includes('Special Achievement Badge')
+      ) {
+        g.badges = [...g.badges, 'Special Achievement Badge']
+      }
+      g.level = Math.floor(g.points / 300) + 1
+      return g
+    })
+
+  const answerQuiz = (userId: string, correct: boolean) =>
+    updateGamification(userId, (g) => {
+      if (correct) {
+        g.points += 10
+        g.quizStreak += 1
+        if (g.quizStreak === 5) {
+          g.points += 30
+          g.quizStreak = 0
+          if (!g.badges.includes('Mestre do Quiz')) g.badges = [...g.badges, 'Mestre do Quiz']
+        }
+      } else g.quizStreak = 0
+      g.level = Math.floor(g.points / 300) + 1
+      return g
+    })
+
+  // Simple mocks
   const updateExamStatus = (
     id: string,
     status: ExamRecord['status'],
     updates?: Partial<ExamRecord>,
   ) => setExams((prev) => prev.map((e) => (e.id === id ? { ...e, status, ...updates } : e)))
-  const registerPayment = (examId: string) => {
-    /* simplified */
-  }
-  const verifyPayment = (paymentId: string) => {
-    /* simplified */
-  }
+  const registerPayment = () => {}
+  const verifyPayment = () => {}
   const submitTheory = (examId: string, score: number) =>
     updateExamStatus(examId, 'theory_done', { theoreticalScore: score })
   const evaluateExam = (examId: string, practicalScore: number, obs: string, approved: boolean) =>
@@ -161,18 +278,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       practicalScore,
       observations: obs,
     })
-  const inviteExam = (studentId: string, targetBelt: Belt) => {
-    /* simplified */
-  }
+  const inviteExam = () => {}
   const approveAdmin = (userId: string) => updateUser(userId, { status: 'active' })
   const rejectAdmin = (userId: string) => updateUser(userId, { status: 'rejected' })
-
   const sendMessage = (
     senderId: string,
     receiverId: string,
     content: string,
     context: ChatContext,
-  ) => {
+  ) =>
     setMessages((prev) => [
       ...prev,
       {
@@ -185,15 +299,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         read: false,
       },
     ])
-  }
-
-  const markMessagesAsRead = (senderId: string, receiverId: string) => {
+  const markMessagesAsRead = (senderId: string, receiverId: string) =>
     setMessages((prev) =>
       prev.map((m) =>
         m.senderId === senderId && m.receiverId === receiverId ? { ...m, read: true } : m,
       ),
     )
-  }
 
   return React.createElement(
     AppContext.Provider,
@@ -204,6 +315,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         exams,
         payments,
         messages,
+        announcements,
         login,
         logout: () => setUser(null),
         registerUser,
@@ -218,6 +330,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         rejectAdmin,
         sendMessage,
         markMessagesAsRead,
+        recordAttendance,
+        completeEvaluation,
+        answerQuiz,
       },
     },
     children,

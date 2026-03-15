@@ -109,9 +109,25 @@ export default function Layout() {
           <header className="h-16 flex items-center justify-between px-6 bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
             <div className="flex items-center gap-4">
               <SidebarTrigger />
-              <h1 className="text-lg font-semibold text-slate-800 hidden sm:block">
-                {filteredNav.find((n) => location.pathname.startsWith(n.path))?.title || 'Painel'}
-              </h1>
+              <div className="flex items-center gap-3">
+                <img
+                  src="https://img.usecurling.com/i?q=taekwondo&color=blue"
+                  alt="ATKDGV"
+                  className="h-8 w-8 object-contain"
+                  crossOrigin="anonymous"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none'
+                  }}
+                />
+                <h1 className="text-lg font-bold text-primary hidden sm:block leading-none">
+                  ATKDGV{' '}
+                  <span className="font-normal text-slate-500 text-sm ml-2">
+                    {filteredNav.find((n) => location.pathname.startsWith(n.path))?.title ||
+                      'Painel'}
+                  </span>
+                </h1>
+                <h1 className="text-lg font-bold text-primary sm:hidden leading-none">ATKDGV</h1>
+              </div>
             </div>
 
             <DropdownMenu>

@@ -29,6 +29,25 @@ export type UserStatus = 'active' | 'pending' | 'rejected'
 
 export type ChatContext = 'Dúvidas sobre Treinos' | 'Exames de Faixa' | 'Geral'
 
+export type EvaluationArea = 'Poomsae' | 'Kicks' | 'Self-defense' | 'Sambo' | 'General Knowledge'
+
+export interface Announcement {
+  id: string
+  title: string
+  description: string
+  category: 'Event' | 'Holiday' | 'Schedule Change' | 'General'
+  date: string
+}
+
+export interface GamificationData {
+  points: number
+  level: number
+  badges: string[]
+  evaluations: Partial<Record<EvaluationArea, boolean>>
+  attendanceCount: number
+  quizStreak: number
+}
+
 export interface Message {
   id: string
   senderId: string
@@ -71,6 +90,7 @@ export interface User {
   medicalCertificateUrl?: string
   medicalCertificateExpirationDate?: string
   termsAccepted?: boolean
+  gamification?: GamificationData
 }
 
 export interface ExamRecord {

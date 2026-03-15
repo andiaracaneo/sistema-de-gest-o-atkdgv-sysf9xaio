@@ -4,16 +4,24 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { AlertCircle, CheckCircle2, MessageSquare } from 'lucide-react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { AlertCircle, MessageSquare, CheckCircle2 } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { useNavigate } from 'react-router-dom'
-import { AffiliateBadge, getBeltClass, orderedBelts, getCertificateStatus } from './DashboardUtils'
-import { toast } from '@/hooks/use-toast'
+import { AffiliateBadge, getBeltClass, getCertificateStatus } from './DashboardUtils'
 import { ChatDialog } from '../ChatDialog'
 import { Badge } from '@/components/ui/badge'
+import { toast } from '@/hooks/use-toast'
+
+import { GamificationOverview } from './GamificationOverview'
+import { AnnouncementBoard } from './AnnouncementBoard'
+import { AttendanceGamification } from './AttendanceGamification'
+import { EvaluationAreas } from './EvaluationAreas'
+import { TaekwondoQuiz } from './TaekwondoQuiz'
+import { Ranking } from './Ranking'
 
 export function StudentDashboard() {
-  const { user, users, exams, updateUser, messages } = useAppStore()
+  const { user, users, exams, messages, updateUser } = useAppStore()
   const navigate = useNavigate()
   const [certFile, setCertFile] = useState<File | null>(null)
   const [certDate, setCertDate] = useState(
@@ -45,19 +53,38 @@ export function StudentDashboard() {
       medicalCertificateUrl: certFile ? certFile.name : user.medicalCertificateUrl,
       medicalCertificateExpirationDate: new Date(certDate).toISOString(),
     })
-    toast({ title: 'Documento salvo', description: 'Atestado médico atualizado.' })
+    toast({ title: 'Documento salvo', description: 'Atestado médico atualizado com sucesso.' })
     setCertFile(null)
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">Olá, {user.name}</h2>
-        <AffiliateBadge code={user.affiliateCode} />
+    <div className="space-y-6 max-w-5xl mx-auto pb-10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-800">Olá, {user.name}</h2>
+          <AffiliateBadge code={user.affiliateCode} />
+        </div>
+        {teacher && (
+          <Button
+            onClick={() => setChatOpen(true)}
+            className="relative shrink-0 shadow-sm"
+            variant="outline"
+          >
+            <MessageSquare className="w-4 h-4 mr-2" /> Falar com Professor
+            {unreadCount > 0 && (
+              <Badge
+                variant="destructive"
+                className="absolute -top-2 -right-2 px-1.5 min-w-[20px] h-5 rounded-full border-2 border-white"
+              >
+                {unreadCount}
+              </Badge>
+            )}
+          </Button>
+        )}
       </div>
 
       {certStatus.status === 'expired' && (
-        <Alert variant="destructive" className="mb-4">
+        <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Atestado Vencido</AlertTitle>
           <AlertDescription>
@@ -65,19 +92,12 @@ export function StudentDashboard() {
           </AlertDescription>
         </Alert>
       )}
-      {certStatus.status === 'expiring' && (
-        <Alert className="mb-4 bg-amber-50 border-amber-200 text-amber-800">
-          <AlertCircle className="h-4 w-4 text-amber-600" />
-          <AlertTitle>Atestado Vencendo</AlertTitle>
-          <AlertDescription>Seu atestado médico vencerá em menos de 30 dias.</AlertDescription>
-        </Alert>
-      )}
 
       {pendingInvites.length > 0 && (
-        <Card className="border-l-4 border-l-primary bg-blue-50/50">
+        <Card className="border-l-4 border-l-primary bg-blue-50/50 shadow-sm animate-in fade-in slide-in-from-top-2">
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-primary">
-              <AlertCircle className="h-5 w-5" /> Novo Convite!
+            <CardTitle className="flex items-center gap-2 text-primary text-lg">
+              <AlertCircle className="h-5 w-5" /> Novo Convite de Exame!
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -86,86 +106,119 @@ export function StudentDashboard() {
         </Card>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Sua Graduação</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center justify-center py-6">
-            <div
-              className={`w-full max-w-[200px] h-16 rounded-md shadow-sm flex items-center justify-center font-bold text-xl mb-4 ${getBeltClass(user.belt)}`}
-            >
-              {user.belt}
-            </div>
-            <p className="text-muted-foreground text-sm">Equipe: {user.team}</p>
-          </CardContent>
-        </Card>
+      <Tabs defaultValue="gamification" className="w-full">
+        <TabsList className="grid w-full grid-cols-3 mb-6 bg-slate-200/50 p-1">
+          <TabsTrigger value="gamification" className="rounded-md">
+            Gamificação
+          </TabsTrigger>
+          <TabsTrigger value="academic" className="rounded-md">
+            Acadêmico
+          </TabsTrigger>
+          <TabsTrigger value="ranking" className="rounded-md">
+            Ranking
+          </TabsTrigger>
+        </TabsList>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Meus Documentos</CardTitle>
-            <CardDescription>Envie seu Atestado Médico para o Professor.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label>Atestado Médico</Label>
-              {user.medicalCertificateUrl && (
-                <div
-                  className={`flex items-center justify-between text-sm p-2 rounded-md ${certStatus.bg} ${certStatus.color}`}
-                >
-                  <span className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4" /> {user.medicalCertificateUrl} (
-                    {certStatus.label})
-                  </span>
-                </div>
-              )}
-              <div className="flex gap-2 items-end mt-2">
-                <div className="space-y-1 flex-1">
-                  <Input
-                    type="file"
-                    accept=".pdf,image/*"
-                    onChange={(e) => setCertFile(e.target.files?.[0] || null)}
-                  />
-                </div>
-                <div className="space-y-1 w-32">
-                  <Label className="text-xs">Validade</Label>
-                  <Input
-                    type="date"
-                    value={certDate}
-                    onChange={(e) => setCertDate(e.target.value)}
-                  />
-                </div>
-                <Button onClick={handleSaveCert} disabled={!certDate}>
-                  Salvar
-                </Button>
+        <TabsContent value="gamification" className="space-y-6 mt-0">
+          <div className="grid gap-6 md:grid-cols-12">
+            <div className="md:col-span-8 space-y-6">
+              <GamificationOverview />
+              <div className="grid gap-6 md:grid-cols-2">
+                <EvaluationAreas />
+                <TaekwondoQuiz />
               </div>
             </div>
-          </CardContent>
-        </Card>
+            <div className="md:col-span-4 space-y-6">
+              <AnnouncementBoard />
+              <AttendanceGamification />
+            </div>
+          </div>
+        </TabsContent>
 
-        {teacher && (
-          <Card className="md:col-span-2">
-            <CardHeader>
-              <CardTitle>Comunicação</CardTitle>
-              <CardDescription>Fale diretamente com seu professor responsável.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button onClick={() => setChatOpen(true)} className="relative">
-                <MessageSquare className="w-4 h-4 mr-2" /> Falar com Professor
-                {unreadCount > 0 && (
-                  <Badge
-                    variant="destructive"
-                    className="absolute -top-2 -right-2 px-1.5 min-w-[20px] h-5 rounded-full"
-                  >
-                    {unreadCount}
-                  </Badge>
-                )}
-              </Button>
-              <ChatDialog open={chatOpen} onOpenChange={setChatOpen} otherUser={teacher} />
-            </CardContent>
-          </Card>
-        )}
-      </div>
+        <TabsContent value="academic" className="space-y-6 mt-0">
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Sua Graduação</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col items-center justify-center py-6">
+                <div
+                  className={`w-full max-w-[240px] h-16 rounded-md shadow-md flex items-center justify-center font-bold text-xl mb-4 ${getBeltClass(user.belt)}`}
+                >
+                  {user.belt}
+                </div>
+                <p className="text-muted-foreground font-medium">Equipe: {user.team}</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Meus Documentos</CardTitle>
+                <CardDescription>Status e envio do seu Atestado Médico.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Atestado Médico Atual</Label>
+                  {user.medicalCertificateUrl ? (
+                    <div
+                      className={`flex items-center justify-between text-sm p-3 rounded-md border ${certStatus.bg} ${certStatus.color} border-current border-opacity-20`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span className="truncate max-w-[180px]">{user.medicalCertificateUrl}</span>
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className={`${certStatus.bg} ${certStatus.color} border-current border-opacity-30 shrink-0`}
+                      >
+                        {certStatus.label}
+                      </Badge>
+                    </div>
+                  ) : (
+                    <div className="text-sm p-3 rounded-md bg-slate-100 text-slate-500 border border-slate-200">
+                      Nenhum documento enviado.
+                    </div>
+                  )}
+
+                  <div className="flex flex-col sm:flex-row gap-3 items-end mt-4 pt-5 border-t border-slate-100">
+                    <div className="space-y-1 flex-1 w-full">
+                      <Label className="text-xs text-slate-500">Novo Arquivo</Label>
+                      <Input
+                        type="file"
+                        accept=".pdf,image/*"
+                        onChange={(e) => setCertFile(e.target.files?.[0] || null)}
+                      />
+                    </div>
+                    <div className="space-y-1 w-full sm:w-32">
+                      <Label className="text-xs text-slate-500">Validade</Label>
+                      <Input
+                        type="date"
+                        value={certDate}
+                        onChange={(e) => setCertDate(e.target.value)}
+                      />
+                    </div>
+                    <Button
+                      onClick={handleSaveCert}
+                      disabled={!certDate}
+                      className="w-full sm:w-auto"
+                    >
+                      Salvar
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="ranking" className="mt-0">
+          <div className="max-w-2xl mx-auto">
+            <Ranking />
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      {teacher && <ChatDialog open={chatOpen} onOpenChange={setChatOpen} otherUser={teacher} />}
     </div>
   )
 }
