@@ -30,6 +30,30 @@ const STANDARD_BELTS = [
   'Candidato a Faixa Preta',
 ]
 
+interface InputRowProps {
+  f: string
+  l: string
+  t?: string
+  r?: boolean
+  value: any
+  onChange: (f: string, v: any) => void
+}
+
+const InputRow = ({ f, l, t = 'text', r = false, value, onChange }: InputRowProps) => (
+  <div className="space-y-1">
+    <Label>
+      {l}
+      {r && ' *'}
+    </Label>
+    <Input
+      type={t}
+      value={value || ''}
+      onChange={(e) => onChange(f, e.target.value)}
+      required={r}
+    />
+  </div>
+)
+
 export default function Register() {
   const [data, setData] = useState<Record<string, any>>({ role: '' })
   const [error, setError] = useState('')
@@ -79,21 +103,6 @@ export default function Register() {
     } else navigate('/dashboard')
   }
 
-  const InputRow = ({ f, l, t = 'text', r = false }: any) => (
-    <div className="space-y-1">
-      <Label>
-        {l}
-        {r && ' *'}
-      </Label>
-      <Input
-        type={t}
-        value={data[f] || ''}
-        onChange={(e) => update(f, e.target.value)}
-        required={r}
-      />
-    </div>
-  )
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-100 relative py-10">
       <div className="absolute inset-0 z-0 opacity-10 bg-[url('https://img.usecurling.com/p/1200/800?q=martial%20arts&color=blue')] bg-cover bg-center mix-blend-multiply" />
@@ -122,9 +131,16 @@ export default function Register() {
               className={`space-y-6 ${successMsg ? 'opacity-50 pointer-events-none' : ''}`}
             >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <InputRow f="name" l="Nome Completo" r />
-                <InputRow f="email" l="E-mail" t="email" r />
-                <InputRow f="password" l="Senha" t="password" r />
+                <InputRow f="name" l="Nome Completo" r value={data.name} onChange={update} />
+                <InputRow f="email" l="E-mail" t="email" r value={data.email} onChange={update} />
+                <InputRow
+                  f="password"
+                  l="Senha"
+                  t="password"
+                  r
+                  value={data.password}
+                  onChange={update}
+                />
                 <div className="space-y-1">
                   <Label>Perfil de Acesso *</Label>
                   <Select
@@ -150,9 +166,22 @@ export default function Register() {
                 <div className="space-y-4 border-t pt-4">
                   <h3 className="font-semibold text-lg text-slate-800">Dados do Aluno</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <InputRow f="birthDate" l="Data de Nascimento" t="date" r />
-                    <InputRow f="cpf" l="CPF" r />
-                    <InputRow f="phone" l="Telefone/WhatsApp" r />
+                    <InputRow
+                      f="birthDate"
+                      l="Data de Nascimento"
+                      t="date"
+                      r
+                      value={data.birthDate}
+                      onChange={update}
+                    />
+                    <InputRow f="cpf" l="CPF" r value={data.cpf} onChange={update} />
+                    <InputRow
+                      f="phone"
+                      l="Telefone/WhatsApp"
+                      r
+                      value={data.phone}
+                      onChange={update}
+                    />
                     <div className="space-y-1">
                       <Label>Graduação *</Label>
                       <Select
