@@ -29862,222 +29862,430 @@ var SelectSeparator = import_react.forwardRef(({ className, ...props }, ref) => 
 SelectSeparator.displayName = Separator.displayName;
 //#endregion
 //#region src/pages/Register.tsx
+var KIDS_BELTS = [
+	"Kids Branca",
+	"Kids Amarela",
+	"Kids Azul",
+	"Kids Vermelha"
+];
+var STANDARD_BELTS = [
+	"Branca",
+	"Amarela",
+	"Amarela Ponta Verde",
+	"Verde",
+	"Verde Ponta Azul",
+	"Azul",
+	"Azul Ponta Vermelha",
+	"Vermelha",
+	"Vermelha Ponta Preta",
+	"Candidato a Faixa Preta"
+];
 function Register() {
-	const [name, setName] = (0, import_react.useState)("");
-	const [email, setEmail] = (0, import_react.useState)("");
-	const [password, setPassword] = (0, import_react.useState)("");
-	const [role, setRole] = (0, import_react.useState)("");
+	const [data, setData] = (0, import_react.useState)({ role: "" });
 	const [error, setError] = (0, import_react.useState)("");
 	const [successMsg, setSuccessMsg] = (0, import_react.useState)("");
 	const { registerUser } = useAppStore();
 	const navigate = useNavigate();
-	const handleRegister = (e) => {
+	const update = (f, v) => setData((p) => ({
+		...p,
+		[f]: v
+	}));
+	const age = (0, import_react.useMemo)(() => {
+		if (!data.birthDate) return null;
+		const b = new Date(data.birthDate);
+		const t = /* @__PURE__ */ new Date();
+		let a = t.getFullYear() - b.getFullYear();
+		if (t.getMonth() < b.getMonth() || t.getMonth() === b.getMonth() && t.getDate() < b.getDate()) a--;
+		return a;
+	}, [data.birthDate]);
+	const isMinor = age !== null && age < 18;
+	const onSubmit = (e) => {
 		e.preventDefault();
-		if (!name || !email || !password || !role) {
-			setError("Por favor, preencha todos os campos.");
-			return;
+		if (!data.name || !data.email || !data.password || !data.role) return setError("Preencha os campos obrigatórios básicos.");
+		if (data.role === "student") {
+			if (!data.birthDate || !data.cpf || !data.phone || !data.belt) return setError("Preencha os dados obrigatórios do aluno (Nascimento, CPF, Telefone, Graduação).");
+			if (isMinor && !data.responsibleCpf) return setError("O CPF do responsável é obrigatório para menores de 18 anos.");
 		}
-		if (registerUser({
-			name,
-			email,
-			password,
-			role,
-			team: role !== "admin" ? "Equipe Padrão" : void 0,
-			belt: role === "student" ? "Branca" : role === "teacher" ? "Preta" : void 0
-		})) if (role === "admin") {
-			setSuccessMsg("Cadastro realizado com sucesso! O acesso Administrativo requer aprovação manual. Um alerta foi enviado ao gestor. Aguarde.");
+		if (!registerUser({
+			...data,
+			name: data.name,
+			email: data.email,
+			password: data.password,
+			role: data.role,
+			team: data.role !== "admin" ? "Equipe Padrão" : void 0,
+			belt: data.role === "student" ? data.belt : data.role === "teacher" ? "Preta" : void 0
+		})) return setError("Este e-mail já está em uso.");
+		if (data.role === "admin") {
+			setSuccessMsg("Cadastro realizado! Acesso Administrativo requer aprovação manual.");
 			setTimeout(() => navigate("/"), 6e3);
 		} else navigate("/dashboard");
-		else setError("Este e-mail já está em uso.");
 	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/Register.tsx:59:5",
+	const InputRow = ({ f, l, t = "text", r = false }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/pages/Register.tsx:109:5",
 		"data-prohibitions": "[editContent]",
-		className: "min-h-screen flex items-center justify-center bg-slate-100 relative overflow-hidden py-10",
+		className: "space-y-1",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Label$2, {
+			"data-uid": "src/pages/Register.tsx:110:7",
+			"data-prohibitions": "[editContent]",
+			children: [l, r && " *"]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+			"data-uid": "src/pages/Register.tsx:114:7",
+			"data-prohibitions": "[editContent]",
+			type: t,
+			value: data[f] || "",
+			onChange: (e) => update(f, e.target.value),
+			required: r
+		})]
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/pages/Register.tsx:124:5",
+		"data-prohibitions": "[editContent]",
+		className: "min-h-screen flex items-center justify-center bg-slate-100 relative py-10",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-uid": "src/pages/Register.tsx:60:7",
-			"data-prohibitions": "[]",
+			"data-uid": "src/pages/Register.tsx:125:7",
+			"data-prohibitions": "[editContent]",
 			className: "absolute inset-0 z-0 opacity-10 bg-[url('https://img.usecurling.com/p/1200/800?q=martial%20arts&color=blue')] bg-cover bg-center mix-blend-multiply"
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-uid": "src/pages/Register.tsx:62:7",
+			"data-uid": "src/pages/Register.tsx:126:7",
 			"data-prohibitions": "[editContent]",
-			className: "z-10 w-full max-w-md p-4 animate-fade-in-up",
+			className: "z-10 w-full max-w-4xl p-4 animate-fade-in-up",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-				"data-uid": "src/pages/Register.tsx:63:9",
+				"data-uid": "src/pages/Register.tsx:127:9",
 				"data-prohibitions": "[editContent]",
 				className: "border-0 shadow-xl",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-					"data-uid": "src/pages/Register.tsx:64:11",
+					"data-uid": "src/pages/Register.tsx:128:11",
 					"data-prohibitions": "[]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/pages/Register.tsx:65:13",
+						"data-uid": "src/pages/Register.tsx:129:13",
 						"data-prohibitions": "[]",
 						children: "Crie sua Conta"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-						"data-uid": "src/pages/Register.tsx:66:13",
+						"data-uid": "src/pages/Register.tsx:130:13",
 						"data-prohibitions": "[]",
-						children: "Cadastre-se para obter seu Código de Filiado e acessar o sistema."
+						children: "Cadastre-se para obter seu Código de Filiado."
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-					"data-uid": "src/pages/Register.tsx:70:11",
+					"data-uid": "src/pages/Register.tsx:132:11",
 					"data-prohibitions": "[editContent]",
 					children: [
 						error && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Register.tsx:72:15",
+							"data-uid": "src/pages/Register.tsx:134:15",
 							"data-prohibitions": "[editContent]",
-							className: "mb-4 flex items-center gap-2 text-sm text-red-600 bg-red-50 p-3 rounded-md",
+							className: "mb-4 flex gap-2 text-sm text-red-600 bg-red-50 p-3 rounded-md",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, {
-								"data-uid": "src/pages/Register.tsx:73:17",
+								"data-uid": "src/pages/Register.tsx:135:17",
 								"data-prohibitions": "[editContent]",
-								className: "h-4 w-4 shrink-0"
+								className: "w-4 h-4 shrink-0"
 							}), error]
 						}),
 						successMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Register.tsx:78:15",
+							"data-uid": "src/pages/Register.tsx:140:15",
 							"data-prohibitions": "[editContent]",
-							className: "mb-4 flex items-start gap-2 text-sm text-green-700 bg-green-50 p-3 rounded-md border border-green-200",
+							className: "mb-4 flex gap-2 text-sm text-green-700 bg-green-50 p-3 rounded-md",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, {
-								"data-uid": "src/pages/Register.tsx:79:17",
+								"data-uid": "src/pages/Register.tsx:141:17",
 								"data-prohibitions": "[editContent]",
-								className: "h-5 w-5 shrink-0 mt-0.5"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								"data-uid": "src/pages/Register.tsx:80:17",
-								"data-prohibitions": "[editContent]",
-								className: "leading-relaxed",
-								children: successMsg
-							})]
+								className: "w-5 h-5 shrink-0"
+							}), successMsg]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-							"data-uid": "src/pages/Register.tsx:83:13",
+							"data-uid": "src/pages/Register.tsx:146:13",
 							"data-prohibitions": "[editContent]",
-							onSubmit: handleRegister,
-							className: `space-y-4 ${successMsg ? "opacity-50 pointer-events-none" : ""}`,
+							onSubmit,
+							className: `space-y-6 ${successMsg ? "opacity-50 pointer-events-none" : ""}`,
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/pages/Register.tsx:87:15",
+									"data-uid": "src/pages/Register.tsx:150:15",
 									"data-prohibitions": "[]",
-									className: "space-y-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-										"data-uid": "src/pages/Register.tsx:88:17",
-										"data-prohibitions": "[]",
-										htmlFor: "name",
-										children: "Nome Completo"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-										"data-uid": "src/pages/Register.tsx:89:17",
-										"data-prohibitions": "[editContent]",
-										id: "name",
-										placeholder: "João da Silva",
-										value: name,
-										onChange: (e) => setName(e.target.value),
-										required: true
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/pages/Register.tsx:98:15",
-									"data-prohibitions": "[]",
-									className: "space-y-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-										"data-uid": "src/pages/Register.tsx:99:17",
-										"data-prohibitions": "[]",
-										htmlFor: "email",
-										children: "E-mail"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-										"data-uid": "src/pages/Register.tsx:100:17",
-										"data-prohibitions": "[editContent]",
-										id: "email",
-										type: "email",
-										placeholder: "seu@email.com",
-										value: email,
-										onChange: (e) => setEmail(e.target.value),
-										required: true
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/pages/Register.tsx:110:15",
-									"data-prohibitions": "[]",
-									className: "space-y-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-										"data-uid": "src/pages/Register.tsx:111:17",
-										"data-prohibitions": "[]",
-										htmlFor: "password",
-										children: "Senha"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-										"data-uid": "src/pages/Register.tsx:112:17",
-										"data-prohibitions": "[editContent]",
-										id: "password",
-										type: "password",
-										placeholder: "••••••••",
-										value: password,
-										onChange: (e) => setPassword(e.target.value),
-										required: true
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/pages/Register.tsx:122:15",
-									"data-prohibitions": "[]",
-									className: "space-y-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-										"data-uid": "src/pages/Register.tsx:123:17",
-										"data-prohibitions": "[]",
-										children: "Perfil de Acesso"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select, {
-										"data-uid": "src/pages/Register.tsx:124:17",
-										"data-prohibitions": "[]",
-										onValueChange: (val) => setRole(val),
-										required: true,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-											"data-uid": "src/pages/Register.tsx:125:19",
+									className: "grid grid-cols-1 md:grid-cols-2 gap-4",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+											"data-uid": "src/pages/Register.tsx:151:17",
+											"data-prohibitions": "[editContent]",
+											f: "name",
+											l: "Nome Completo",
+											r: true
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+											"data-uid": "src/pages/Register.tsx:152:17",
+											"data-prohibitions": "[editContent]",
+											f: "email",
+											l: "E-mail",
+											t: "email",
+											r: true
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+											"data-uid": "src/pages/Register.tsx:153:17",
+											"data-prohibitions": "[editContent]",
+											f: "password",
+											l: "Senha",
+											t: "password",
+											r: true
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											"data-uid": "src/pages/Register.tsx:154:17",
 											"data-prohibitions": "[]",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-												"data-uid": "src/pages/Register.tsx:126:21",
-												"data-prohibitions": "[editContent]",
-												placeholder: "Selecione seu perfil"
-											})
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SelectContent, {
-											"data-uid": "src/pages/Register.tsx:128:19",
+											className: "space-y-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
+												"data-uid": "src/pages/Register.tsx:155:19",
+												"data-prohibitions": "[]",
+												children: "Perfil de Acesso *"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select, {
+												"data-uid": "src/pages/Register.tsx:156:19",
+												"data-prohibitions": "[]",
+												onValueChange: (v) => {
+													update("role", v);
+													update("belt", "");
+												},
+												required: true,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
+													"data-uid": "src/pages/Register.tsx:163:21",
+													"data-prohibitions": "[]",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
+														"data-uid": "src/pages/Register.tsx:164:23",
+														"data-prohibitions": "[editContent]",
+														placeholder: "Selecione..."
+													})
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SelectContent, {
+													"data-uid": "src/pages/Register.tsx:166:21",
+													"data-prohibitions": "[]",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+															"data-uid": "src/pages/Register.tsx:167:23",
+															"data-prohibitions": "[]",
+															value: "student",
+															children: "Aluno"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+															"data-uid": "src/pages/Register.tsx:168:23",
+															"data-prohibitions": "[]",
+															value: "teacher",
+															children: "Professor"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+															"data-uid": "src/pages/Register.tsx:169:23",
+															"data-prohibitions": "[]",
+															value: "admin",
+															children: "Administrativo"
+														})
+													]
+												})]
+											})]
+										})
+									]
+								}),
+								data.role === "student" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									"data-uid": "src/pages/Register.tsx:176:17",
+									"data-prohibitions": "[editContent]",
+									className: "space-y-4 border-t pt-4",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											"data-uid": "src/pages/Register.tsx:177:19",
 											"data-prohibitions": "[]",
+											className: "font-semibold text-lg text-slate-800",
+											children: "Dados do Aluno"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											"data-uid": "src/pages/Register.tsx:178:19",
+											"data-prohibitions": "[editContent]",
+											className: "grid grid-cols-1 md:grid-cols-3 gap-4",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-													"data-uid": "src/pages/Register.tsx:129:21",
-													"data-prohibitions": "[]",
-													value: "student",
-													children: "Aluno"
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:179:21",
+													"data-prohibitions": "[editContent]",
+													f: "birthDate",
+													l: "Data de Nascimento",
+													t: "date",
+													r: true
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-													"data-uid": "src/pages/Register.tsx:130:21",
-													"data-prohibitions": "[]",
-													value: "teacher",
-													children: "Professor"
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:180:21",
+													"data-prohibitions": "[editContent]",
+													f: "cpf",
+													l: "CPF",
+													r: true
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-													"data-uid": "src/pages/Register.tsx:131:21",
-													"data-prohibitions": "[]",
-													value: "admin",
-													children: "Administrativo"
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:181:21",
+													"data-prohibitions": "[editContent]",
+													f: "rg",
+													l: "RG"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:182:21",
+													"data-prohibitions": "[editContent]",
+													f: "gender",
+													l: "Gênero"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:183:21",
+													"data-prohibitions": "[editContent]",
+													f: "phone",
+													l: "Telefone/WhatsApp",
+													r: true
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													"data-uid": "src/pages/Register.tsx:184:21",
+													"data-prohibitions": "[editContent]",
+													className: "space-y-1",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
+														"data-uid": "src/pages/Register.tsx:185:23",
+														"data-prohibitions": "[]",
+														children: "Graduação *"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select, {
+														"data-uid": "src/pages/Register.tsx:186:23",
+														"data-prohibitions": "[editContent]",
+														disabled: age === null,
+														onValueChange: (v) => update("belt", v),
+														value: data.belt || "",
+														required: true,
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
+															"data-uid": "src/pages/Register.tsx:192:25",
+															"data-prohibitions": "[]",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
+																"data-uid": "src/pages/Register.tsx:193:27",
+																"data-prohibitions": "[editContent]",
+																placeholder: age === null ? "Informe nascimento" : "Selecione..."
+															})
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectContent, {
+															"data-uid": "src/pages/Register.tsx:197:25",
+															"data-prohibitions": "[editContent]",
+															children: (age !== null && age <= 6 ? KIDS_BELTS : STANDARD_BELTS).map((b) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+																"data-uid": "src/pages/Register.tsx:199:29",
+																"data-prohibitions": "[editContent]",
+																value: b,
+																children: b
+															}, b))
+														})]
+													})]
 												})
 											]
-										})]
-									})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											"data-uid": "src/pages/Register.tsx:208:19",
+											"data-prohibitions": "[]",
+											className: "font-semibold text-md mt-4 text-slate-800",
+											children: "Endereço"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											"data-uid": "src/pages/Register.tsx:209:19",
+											"data-prohibitions": "[]",
+											className: "grid grid-cols-1 md:grid-cols-3 gap-4",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:210:21",
+													"data-prohibitions": "[editContent]",
+													f: "zipCode",
+													l: "CEP"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													"data-uid": "src/pages/Register.tsx:211:21",
+													"data-prohibitions": "[]",
+													className: "md:col-span-2",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+														"data-uid": "src/pages/Register.tsx:212:23",
+														"data-prohibitions": "[editContent]",
+														f: "address",
+														l: "Endereço"
+													})
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:214:21",
+													"data-prohibitions": "[editContent]",
+													f: "addressNumber",
+													l: "Número"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:215:21",
+													"data-prohibitions": "[editContent]",
+													f: "neighborhood",
+													l: "Bairro"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:216:21",
+													"data-prohibitions": "[editContent]",
+													f: "city",
+													l: "Cidade"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:217:21",
+													"data-prohibitions": "[editContent]",
+													f: "state",
+													l: "Estado"
+												})
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											"data-uid": "src/pages/Register.tsx:220:19",
+											"data-prohibitions": "[]",
+											className: "font-semibold text-md mt-4 text-slate-800",
+											children: "Informações Adicionais e Familiares"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											"data-uid": "src/pages/Register.tsx:223:19",
+											"data-prohibitions": "[]",
+											className: "grid grid-cols-1 md:grid-cols-2 gap-4",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:224:21",
+													"data-prohibitions": "[editContent]",
+													f: "healthInfo",
+													l: "Alergias/Limitações/Medicamentos"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:225:21",
+													"data-prohibitions": "[editContent]",
+													f: "emergencyContactName",
+													l: "Contato de Emergência (Nome)"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:226:21",
+													"data-prohibitions": "[editContent]",
+													f: "emergencyContactPhone",
+													l: "Contato de Emergência (Tel)"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:227:21",
+													"data-prohibitions": "[editContent]",
+													f: "fathersName",
+													l: "Nome do Pai"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:228:21",
+													"data-prohibitions": "[editContent]",
+													f: "mothersName",
+													l: "Nome da Mãe"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:229:21",
+													"data-prohibitions": "[editContent]",
+													f: "responsibleCpf",
+													l: "CPF do Responsável",
+													r: isMinor
+												})
+											]
+										})
+									]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-									"data-uid": "src/pages/Register.tsx:136:15",
+									"data-uid": "src/pages/Register.tsx:234:15",
 									"data-prohibitions": "[]",
 									type: "submit",
-									className: "w-full h-12 text-lg font-medium mt-6",
-									disabled: !!successMsg,
+									className: "w-full h-12 text-lg font-medium mt-4",
 									children: "Concluir Cadastro"
 								})
 							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Register.tsx:145:13",
+							"data-uid": "src/pages/Register.tsx:238:13",
 							"data-prohibitions": "[]",
 							className: "mt-6 text-center text-sm text-slate-600",
 							children: [
 								"Já possui conta?",
 								" ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-									"data-uid": "src/pages/Register.tsx:147:15",
+									"data-uid": "src/pages/Register.tsx:240:15",
 									"data-prohibitions": "[]",
 									to: "/",
 									className: "text-primary font-semibold hover:underline",
@@ -59332,4 +59540,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppProvider, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-Bavt63-T.js.map
+//# sourceMappingURL=index-D6VzPNBb.js.map

@@ -38,6 +38,23 @@ export interface User {
   avatar?: string
   affiliateCode?: string
   status?: UserStatus
+  birthDate?: string
+  cpf?: string
+  rg?: string
+  gender?: string
+  address?: string
+  addressNumber?: string
+  neighborhood?: string
+  city?: string
+  state?: string
+  zipCode?: string
+  phone?: string
+  healthInfo?: string
+  emergencyContactName?: string
+  emergencyContactPhone?: string
+  fathersName?: string
+  mothersName?: string
+  responsibleCpf?: string
 }
 
 export interface ExamRecord {
