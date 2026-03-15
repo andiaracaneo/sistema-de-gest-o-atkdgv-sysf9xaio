@@ -52,9 +52,13 @@ export default function Layout() {
         <Sidebar className="border-r border-slate-200">
           <SidebarHeader className="p-4 flex flex-row items-center gap-2">
             <img
-              src="https://storage.googleapis.com/mixo-files/public/img/projects/sistema-de-gestao-atkdgv-9986a/1742073693240-a3e9c.png"
+              src="https://img.usecurling.com/i?q=taekwondo&color=blue"
               alt="ATKDGV"
               className="h-10 w-10 object-contain"
+              crossOrigin="anonymous"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none'
+              }}
             />
             <div className="flex flex-col">
               <span className="font-bold text-primary leading-tight">ATKDGV</span>

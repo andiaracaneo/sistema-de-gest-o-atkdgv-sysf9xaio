@@ -33,9 +33,13 @@ export default function Index() {
       <div className="z-10 w-full max-w-md p-4 animate-fade-in-up">
         <div className="flex flex-col items-center mb-8">
           <img
-            src="https://storage.googleapis.com/mixo-files/public/img/projects/sistema-de-gestao-atkdgv-9986a/1742073693240-a3e9c.png"
+            src="https://img.usecurling.com/i?q=taekwondo&color=blue"
             alt="ATKDGV Logo"
             className="h-32 mb-4 drop-shadow-md"
+            crossOrigin="anonymous"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none'
+            }}
           />
           <h1 className="text-3xl font-bold text-center text-slate-800 tracking-tight">
             Portal ATKDGV

@@ -28148,20 +28148,24 @@ function Layout() {
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 							"data-uid": "src/components/Layout.tsx:54:13",
 							"data-prohibitions": "[editContent]",
-							src: "https://storage.googleapis.com/mixo-files/public/img/projects/sistema-de-gestao-atkdgv-9986a/1742073693240-a3e9c.png",
+							src: "https://img.usecurling.com/i?q=taekwondo&color=blue",
 							alt: "ATKDGV",
-							className: "h-10 w-10 object-contain"
+							className: "h-10 w-10 object-contain",
+							crossOrigin: "anonymous",
+							onError: (e) => {
+								e.currentTarget.style.display = "none";
+							}
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/Layout.tsx:59:13",
+							"data-uid": "src/components/Layout.tsx:63:13",
 							"data-prohibitions": "[]",
 							className: "flex flex-col",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/Layout.tsx:60:15",
+								"data-uid": "src/components/Layout.tsx:64:15",
 								"data-prohibitions": "[]",
 								className: "font-bold text-primary leading-tight",
 								children: "ATKDGV"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/Layout.tsx:61:15",
+								"data-uid": "src/components/Layout.tsx:65:15",
 								"data-prohibitions": "[]",
 								className: "text-[10px] text-muted-foreground leading-tight",
 								children: "Portal do Aluno"
@@ -28169,31 +28173,31 @@ function Layout() {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarContent, {
-						"data-uid": "src/components/Layout.tsx:66:11",
+						"data-uid": "src/components/Layout.tsx:70:11",
 						"data-prohibitions": "[editContent]",
 						className: "px-2 py-4",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenu, {
-							"data-uid": "src/components/Layout.tsx:67:13",
+							"data-uid": "src/components/Layout.tsx:71:13",
 							"data-prohibitions": "[editContent]",
 							children: filteredNav.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuItem, {
-								"data-uid": "src/components/Layout.tsx:69:17",
+								"data-uid": "src/components/Layout.tsx:73:17",
 								"data-prohibitions": "[editContent]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuButton, {
-									"data-uid": "src/components/Layout.tsx:70:19",
+									"data-uid": "src/components/Layout.tsx:74:19",
 									"data-prohibitions": "[editContent]",
 									asChild: true,
 									isActive: location.pathname.startsWith(item.path),
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-										"data-uid": "src/components/Layout.tsx:71:21",
+										"data-uid": "src/components/Layout.tsx:75:21",
 										"data-prohibitions": "[editContent]",
 										to: item.path,
 										className: "flex items-center gap-3 px-3 py-2 rounded-md transition-colors hover:bg-slate-100",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(item.icon, {
-											"data-uid": "src/components/Layout.tsx:75:23",
+											"data-uid": "src/components/Layout.tsx:79:23",
 											"data-prohibitions": "[editContent]",
 											className: "h-5 w-5 text-slate-500"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"data-uid": "src/components/Layout.tsx:76:23",
+											"data-uid": "src/components/Layout.tsx:80:23",
 											"data-prohibitions": "[editContent]",
 											className: "font-medium",
 											children: item.title
@@ -28204,34 +28208,34 @@ function Layout() {
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarFooter, {
-						"data-uid": "src/components/Layout.tsx:83:11",
+						"data-uid": "src/components/Layout.tsx:87:11",
 						"data-prohibitions": "[editContent]",
 						className: "p-4 border-t border-slate-200",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/Layout.tsx:84:13",
+							"data-uid": "src/components/Layout.tsx:88:13",
 							"data-prohibitions": "[editContent]",
 							className: "flex items-center gap-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Avatar, {
-								"data-uid": "src/components/Layout.tsx:85:15",
+								"data-uid": "src/components/Layout.tsx:89:15",
 								"data-prohibitions": "[editContent]",
 								className: "h-9 w-9 border border-slate-200",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarFallback, {
-									"data-uid": "src/components/Layout.tsx:86:17",
+									"data-uid": "src/components/Layout.tsx:90:17",
 									"data-prohibitions": "[editContent]",
 									className: "bg-primary text-primary-foreground",
 									children: user.name.substring(0, 2).toUpperCase()
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/Layout.tsx:90:15",
+								"data-uid": "src/components/Layout.tsx:94:15",
 								"data-prohibitions": "[editContent]",
 								className: "flex flex-col overflow-hidden",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									"data-uid": "src/components/Layout.tsx:91:17",
+									"data-uid": "src/components/Layout.tsx:95:17",
 									"data-prohibitions": "[editContent]",
 									className: "text-sm font-semibold truncate",
 									children: user.name
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									"data-uid": "src/components/Layout.tsx:92:17",
+									"data-uid": "src/components/Layout.tsx:96:17",
 									"data-prohibitions": "[editContent]",
 									className: "text-xs text-slate-500 capitalize",
 									children: user.role === "student" ? "Aluno" : user.role === "teacher" ? "Professor" : "Gestor"
@@ -28241,44 +28245,44 @@ function Layout() {
 					})
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/Layout.tsx:104:9",
+				"data-uid": "src/components/Layout.tsx:108:9",
 				"data-prohibitions": "[editContent]",
 				className: "flex flex-col flex-1 w-full overflow-hidden",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-					"data-uid": "src/components/Layout.tsx:105:11",
+					"data-uid": "src/components/Layout.tsx:109:11",
 					"data-prohibitions": "[editContent]",
 					className: "h-16 flex items-center justify-between px-6 bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/Layout.tsx:106:13",
+						"data-uid": "src/components/Layout.tsx:110:13",
 						"data-prohibitions": "[editContent]",
 						className: "flex items-center gap-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarTrigger, {
-							"data-uid": "src/components/Layout.tsx:107:15",
+							"data-uid": "src/components/Layout.tsx:111:15",
 							"data-prohibitions": "[editContent]"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-							"data-uid": "src/components/Layout.tsx:108:15",
+							"data-uid": "src/components/Layout.tsx:112:15",
 							"data-prohibitions": "[editContent]",
 							className: "text-lg font-semibold text-slate-800 hidden sm:block",
 							children: filteredNav.find((n) => location.pathname.startsWith(n.path))?.title || "Painel"
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DropdownMenu, {
-						"data-uid": "src/components/Layout.tsx:113:13",
+						"data-uid": "src/components/Layout.tsx:117:13",
 						"data-prohibitions": "[editContent]",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DropdownMenuTrigger, {
-							"data-uid": "src/components/Layout.tsx:114:15",
+							"data-uid": "src/components/Layout.tsx:118:15",
 							"data-prohibitions": "[editContent]",
 							asChild: true,
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-								"data-uid": "src/components/Layout.tsx:115:17",
+								"data-uid": "src/components/Layout.tsx:119:17",
 								"data-prohibitions": "[editContent]",
 								variant: "ghost",
 								className: "relative h-10 w-10 rounded-full",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Avatar, {
-									"data-uid": "src/components/Layout.tsx:116:19",
+									"data-uid": "src/components/Layout.tsx:120:19",
 									"data-prohibitions": "[editContent]",
 									className: "h-10 w-10 border border-slate-200",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarFallback, {
-										"data-uid": "src/components/Layout.tsx:117:21",
+										"data-uid": "src/components/Layout.tsx:121:21",
 										"data-prohibitions": "[editContent]",
 										className: "bg-primary text-primary-foreground",
 										children: user.name.substring(0, 2).toUpperCase()
@@ -28286,27 +28290,27 @@ function Layout() {
 								})
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DropdownMenuContent, {
-							"data-uid": "src/components/Layout.tsx:123:15",
+							"data-uid": "src/components/Layout.tsx:127:15",
 							"data-prohibitions": "[editContent]",
 							className: "w-56",
 							align: "end",
 							forceMount: true,
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DropdownMenuLabel, {
-									"data-uid": "src/components/Layout.tsx:124:17",
+									"data-uid": "src/components/Layout.tsx:128:17",
 									"data-prohibitions": "[editContent]",
 									className: "font-normal",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										"data-uid": "src/components/Layout.tsx:125:19",
+										"data-uid": "src/components/Layout.tsx:129:19",
 										"data-prohibitions": "[editContent]",
 										className: "flex flex-col space-y-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											"data-uid": "src/components/Layout.tsx:126:21",
+											"data-uid": "src/components/Layout.tsx:130:21",
 											"data-prohibitions": "[editContent]",
 											className: "text-sm font-medium leading-none",
 											children: user.name
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											"data-uid": "src/components/Layout.tsx:127:21",
+											"data-uid": "src/components/Layout.tsx:131:21",
 											"data-prohibitions": "[editContent]",
 											className: "text-xs leading-none text-muted-foreground",
 											children: user.email
@@ -28314,33 +28318,33 @@ function Layout() {
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DropdownMenuSeparator, {
-									"data-uid": "src/components/Layout.tsx:130:17",
+									"data-uid": "src/components/Layout.tsx:134:17",
 									"data-prohibitions": "[editContent]"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DropdownMenuItem, {
-									"data-uid": "src/components/Layout.tsx:131:17",
+									"data-uid": "src/components/Layout.tsx:135:17",
 									"data-prohibitions": "[]",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, {
-										"data-uid": "src/components/Layout.tsx:132:19",
+										"data-uid": "src/components/Layout.tsx:136:19",
 										"data-prohibitions": "[editContent]",
 										className: "mr-2 h-4 w-4"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/Layout.tsx:133:19",
+										"data-uid": "src/components/Layout.tsx:137:19",
 										"data-prohibitions": "[]",
 										children: "Configurações"
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DropdownMenuItem, {
-									"data-uid": "src/components/Layout.tsx:135:17",
+									"data-uid": "src/components/Layout.tsx:139:17",
 									"data-prohibitions": "[]",
 									onClick: handleLogout,
 									className: "text-red-600 focus:text-red-600",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, {
-										"data-uid": "src/components/Layout.tsx:139:19",
+										"data-uid": "src/components/Layout.tsx:143:19",
 										"data-prohibitions": "[editContent]",
 										className: "mr-2 h-4 w-4"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/Layout.tsx:140:19",
+										"data-uid": "src/components/Layout.tsx:144:19",
 										"data-prohibitions": "[]",
 										children: "Sair do sistema"
 									})]
@@ -28349,11 +28353,11 @@ function Layout() {
 						})]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-					"data-uid": "src/components/Layout.tsx:146:11",
+					"data-uid": "src/components/Layout.tsx:150:11",
 					"data-prohibitions": "[]",
 					className: "flex-1 overflow-y-auto p-4 md:p-8 animate-fade-in-up",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Outlet, {
-						"data-uid": "src/components/Layout.tsx:147:13",
+						"data-uid": "src/components/Layout.tsx:151:13",
 						"data-prohibitions": "[editContent]"
 					})
 				})]
@@ -28493,59 +28497,63 @@ function Index() {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 						"data-uid": "src/pages/Index.tsx:35:11",
 						"data-prohibitions": "[editContent]",
-						src: "https://storage.googleapis.com/mixo-files/public/img/projects/sistema-de-gestao-atkdgv-9986a/1742073693240-a3e9c.png",
+						src: "https://img.usecurling.com/i?q=taekwondo&color=blue",
 						alt: "ATKDGV Logo",
-						className: "h-32 mb-4 drop-shadow-md"
+						className: "h-32 mb-4 drop-shadow-md",
+						crossOrigin: "anonymous",
+						onError: (e) => {
+							e.currentTarget.style.display = "none";
+						}
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-						"data-uid": "src/pages/Index.tsx:40:11",
+						"data-uid": "src/pages/Index.tsx:44:11",
 						"data-prohibitions": "[]",
 						className: "text-3xl font-bold text-center text-slate-800 tracking-tight",
 						children: "Portal ATKDGV"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						"data-uid": "src/pages/Index.tsx:43:11",
+						"data-uid": "src/pages/Index.tsx:47:11",
 						"data-prohibitions": "[]",
 						className: "text-slate-600 text-center mt-2",
 						children: "Sistema Integrado de Gestão"
 					})
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-				"data-uid": "src/pages/Index.tsx:46:9",
+				"data-uid": "src/pages/Index.tsx:50:9",
 				"data-prohibitions": "[editContent]",
 				className: `border-0 shadow-xl ${error ? "shake border-2 border-red-500" : ""}`,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-					"data-uid": "src/pages/Index.tsx:47:11",
+					"data-uid": "src/pages/Index.tsx:51:11",
 					"data-prohibitions": "[]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/pages/Index.tsx:48:13",
+						"data-uid": "src/pages/Index.tsx:52:13",
 						"data-prohibitions": "[]",
 						children: "Acesso ao Sistema"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-						"data-uid": "src/pages/Index.tsx:49:13",
+						"data-uid": "src/pages/Index.tsx:53:13",
 						"data-prohibitions": "[]",
 						children: "Insira suas credenciais para continuar"
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-					"data-uid": "src/pages/Index.tsx:51:11",
+					"data-uid": "src/pages/Index.tsx:55:11",
 					"data-prohibitions": "[]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-						"data-uid": "src/pages/Index.tsx:52:13",
+						"data-uid": "src/pages/Index.tsx:56:13",
 						"data-prohibitions": "[]",
 						onSubmit: handleLogin,
 						className: "space-y-4",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/pages/Index.tsx:53:15",
+								"data-uid": "src/pages/Index.tsx:57:15",
 								"data-prohibitions": "[]",
 								className: "space-y-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-									"data-uid": "src/pages/Index.tsx:54:17",
+									"data-uid": "src/pages/Index.tsx:58:17",
 									"data-prohibitions": "[]",
 									htmlFor: "email",
 									children: "E-mail"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/pages/Index.tsx:55:17",
+									"data-uid": "src/pages/Index.tsx:59:17",
 									"data-prohibitions": "[editContent]",
 									id: "email",
 									type: "email",
@@ -28557,27 +28565,27 @@ function Index() {
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/pages/Index.tsx:65:15",
+								"data-uid": "src/pages/Index.tsx:69:15",
 								"data-prohibitions": "[]",
 								className: "space-y-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/pages/Index.tsx:66:17",
+									"data-uid": "src/pages/Index.tsx:70:17",
 									"data-prohibitions": "[]",
 									className: "flex items-center justify-between",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-										"data-uid": "src/pages/Index.tsx:67:19",
+										"data-uid": "src/pages/Index.tsx:71:19",
 										"data-prohibitions": "[]",
 										htmlFor: "password",
 										children: "Senha"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-										"data-uid": "src/pages/Index.tsx:68:19",
+										"data-uid": "src/pages/Index.tsx:72:19",
 										"data-prohibitions": "[]",
 										href: "#",
 										className: "text-sm text-primary hover:underline",
 										children: "Esqueci minha senha"
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/pages/Index.tsx:72:17",
+									"data-uid": "src/pages/Index.tsx:76:17",
 									"data-prohibitions": "[editContent]",
 									id: "password",
 									type: "password",
@@ -28587,7 +28595,7 @@ function Index() {
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-								"data-uid": "src/pages/Index.tsx:80:15",
+								"data-uid": "src/pages/Index.tsx:84:15",
 								"data-prohibitions": "[]",
 								type: "submit",
 								className: "w-full h-12 text-lg font-medium mt-4 transition-transform hover:scale-[1.02]",
@@ -28595,21 +28603,21 @@ function Index() {
 							})
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/pages/Index.tsx:88:13",
+						"data-uid": "src/pages/Index.tsx:92:13",
 						"data-prohibitions": "[]",
 						className: "mt-8 pt-6 border-t border-slate-100 flex flex-col gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							"data-uid": "src/pages/Index.tsx:89:15",
+							"data-uid": "src/pages/Index.tsx:93:15",
 							"data-prohibitions": "[]",
 							className: "text-xs text-muted-foreground text-center mb-2",
 							children: "Acesso Rápido (Demonstração):"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Index.tsx:92:15",
+							"data-uid": "src/pages/Index.tsx:96:15",
 							"data-prohibitions": "[]",
 							className: "flex flex-wrap justify-center gap-2",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-									"data-uid": "src/pages/Index.tsx:93:17",
+									"data-uid": "src/pages/Index.tsx:97:17",
 									"data-prohibitions": "[]",
 									variant: "outline",
 									className: "cursor-pointer hover:bg-slate-100",
@@ -28617,7 +28625,7 @@ function Index() {
 									children: "Aluno"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-									"data-uid": "src/pages/Index.tsx:100:17",
+									"data-uid": "src/pages/Index.tsx:104:17",
 									"data-prohibitions": "[]",
 									variant: "outline",
 									className: "cursor-pointer hover:bg-slate-100",
@@ -28625,7 +28633,7 @@ function Index() {
 									children: "Professor"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-									"data-uid": "src/pages/Index.tsx:107:17",
+									"data-uid": "src/pages/Index.tsx:111:17",
 									"data-prohibitions": "[]",
 									variant: "outline",
 									className: "cursor-pointer hover:bg-slate-100",
@@ -57412,4 +57420,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppProvider, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-CNKXoSuq.js.map
+//# sourceMappingURL=index-CeqUyFuV.js.map
