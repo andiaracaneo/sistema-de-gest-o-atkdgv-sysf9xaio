@@ -9,6 +9,7 @@ import {
   Announcement,
   EvaluationArea,
   GamificationData,
+  Battle,
 } from '../types'
 import { toast } from '@/hooks/use-toast'
 
@@ -24,6 +25,7 @@ interface AppState {
   payments: PaymentRecord[]
   messages: Message[]
   announcements: Announcement[]
+  battles: Battle[]
   login: (email: string, password?: string) => LoginResult
   logout: () => void
   registerUser: (data: Omit<User, 'id' | 'affiliateCode'>) => boolean
@@ -50,6 +52,9 @@ interface AppState {
   recordAttendance: (userId: string) => void
   completeEvaluation: (userId: string, area: EvaluationArea) => void
   answerQuiz: (userId: string, correct: boolean) => void
+  createBattle: (challengerId: string, opponentId: string) => void
+  acceptBattle: (battleId: string) => void
+  submitBattleScore: (battleId: string, userId: string, score: number) => void
 }
 
 const mockUsers: User[] = [
@@ -91,11 +96,31 @@ const mockUsers: User[] = [
     medicalCertificateExpirationDate: new Date(Date.now() - 5 * 86400000).toISOString(),
     termsAccepted: true,
     gamification: {
-      points: 50,
+      points: 250,
       level: 1,
-      badges: [],
+      badges: ['Estudiosa'],
       evaluations: {},
-      attendanceCount: 2,
+      attendanceCount: 8,
+      quizStreak: 2,
+    },
+  },
+  {
+    id: '5',
+    name: 'Pedro Costa',
+    email: 'aluno3@atkdgv.com',
+    password: '123',
+    role: 'student',
+    belt: 'Verde',
+    team: 'Equipe Sul',
+    affiliateCode: 'ATK-2022-015',
+    status: 'active',
+    termsAccepted: true,
+    gamification: {
+      points: 580,
+      level: 2,
+      badges: ['Mestre do Quiz', 'Veterano'],
+      evaluations: { Poomsae: true, Kicks: true },
+      attendanceCount: 20,
       quizStreak: 0,
     },
   },
@@ -129,6 +154,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [exams, setExams] = useState<ExamRecord[]>([])
   const [payments, setPayments] = useState<PaymentRecord[]>([])
   const [messages, setMessages] = useState<Message[]>([])
+  const [battles, setBattles] = useState<Battle[]>([
+    {
+      id: 'mock-b1',
+      challengerId: '2', // Maria
+      opponentId: '1', // João
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    },
+  ])
+
   const [announcements] = useState<Announcement[]>([
     {
       id: '1',
@@ -143,13 +178,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       description: 'Não haverá treino nesta sexta-feira devido ao feriado nacional.',
       category: 'Holiday',
       date: new Date(Date.now() - 86400000).toISOString(),
-    },
-    {
-      id: '3',
-      title: 'Mudança de Horário',
-      description: 'As turmas de terça e quinta terão um acréscimo de 15 minutos.',
-      category: 'Schedule Change',
-      date: new Date(Date.now() - 2 * 86400000).toISOString(),
     },
   ])
 
@@ -263,6 +291,82 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       return g
     })
 
+  // Battle Logic
+  const createBattle = (challengerId: string, opponentId: string) => {
+    const newBattle: Battle = {
+      id: `b${Date.now()}`,
+      challengerId,
+      opponentId,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    }
+    setBattles((prev) => [...prev, newBattle])
+    toast({ title: 'Desafio Enviado!', description: 'Aguarde o oponente aceitar a batalha.' })
+  }
+
+  const acceptBattle = (battleId: string) => {
+    setBattles((prev) => prev.map((b) => (b.id === battleId ? { ...b, status: 'accepted' } : b)))
+  }
+
+  const submitBattleScore = (battleId: string, userId: string, score: number) => {
+    setBattles((prev) => {
+      const next = [...prev]
+      const idx = next.findIndex((b) => b.id === battleId)
+      if (idx === -1) return next
+
+      const battle = { ...next[idx] }
+      const isChallenger = battle.challengerId === userId
+
+      if (isChallenger) battle.challengerScore = score
+      else battle.opponentScore = score
+
+      // Mock opponent auto-play feature for immediate feedback
+      if (battle.challengerScore !== undefined && battle.opponentScore === undefined) {
+        battle.opponentScore = Math.floor(Math.random() * 6) // Simulate score 0-5
+      } else if (battle.opponentScore !== undefined && battle.challengerScore === undefined) {
+        battle.challengerScore = Math.floor(Math.random() * 6)
+      }
+
+      if (battle.challengerScore !== undefined && battle.opponentScore !== undefined) {
+        battle.status = 'completed'
+        if (battle.challengerScore > battle.opponentScore) battle.winnerId = battle.challengerId
+        else if (battle.opponentScore > battle.challengerScore) battle.winnerId = battle.opponentId
+        else battle.winnerId = 'draw'
+
+        // Distribute Points asynchronously to avoid state tearing here
+        setTimeout(() => {
+          if (battle.winnerId === 'draw') {
+            updateGamification(battle.challengerId, (g) => ({
+              ...g,
+              points: g.points + 20,
+              level: Math.floor((g.points + 20) / 300) + 1,
+            }))
+            updateGamification(battle.opponentId, (g) => ({
+              ...g,
+              points: g.points + 20,
+              level: Math.floor((g.points + 20) / 300) + 1,
+            }))
+          } else if (battle.winnerId) {
+            updateGamification(battle.winnerId, (g) => {
+              const newPoints = g.points + 50
+              const newBadges = [...g.badges]
+              if (!newBadges.includes('Vencedor nato')) newBadges.push('Vencedor nato')
+              return {
+                ...g,
+                points: newPoints,
+                badges: newBadges,
+                level: Math.floor(newPoints / 300) + 1,
+              }
+            })
+          }
+        }, 100)
+      }
+
+      next[idx] = battle
+      return next
+    })
+  }
+
   // Simple mocks
   const updateExamStatus = (
     id: string,
@@ -316,6 +420,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         payments,
         messages,
         announcements,
+        battles,
         login,
         logout: () => setUser(null),
         registerUser,
@@ -333,6 +438,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         recordAttendance,
         completeEvaluation,
         answerQuiz,
+        createBattle,
+        acceptBattle,
+        submitBattleScore,
       },
     },
     children,

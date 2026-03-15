@@ -114,3 +114,16 @@ export interface PaymentRecord {
   status: 'pending' | 'verified'
   date: string
 }
+
+export type BattleStatus = 'pending' | 'accepted' | 'completed' | 'declined'
+
+export interface Battle {
+  id: string
+  challengerId: string
+  opponentId: string
+  status: BattleStatus
+  challengerScore?: number
+  opponentScore?: number
+  winnerId?: string | 'draw'
+  createdAt: string
+}

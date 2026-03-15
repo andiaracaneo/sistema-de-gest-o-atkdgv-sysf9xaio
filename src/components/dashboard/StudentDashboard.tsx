@@ -19,6 +19,7 @@ import { AttendanceGamification } from './AttendanceGamification'
 import { EvaluationAreas } from './EvaluationAreas'
 import { TaekwondoQuiz } from './TaekwondoQuiz'
 import { Ranking } from './Ranking'
+import { KnowledgeBattles } from './KnowledgeBattles'
 
 export function StudentDashboard() {
   const { user, users, exams, messages, updateUser } = useAppStore()
@@ -127,6 +128,7 @@ export function StudentDashboard() {
                 <EvaluationAreas />
                 <TaekwondoQuiz />
               </div>
+              <KnowledgeBattles />
             </div>
             <div className="md:col-span-4 space-y-6">
               <AnnouncementBoard />
