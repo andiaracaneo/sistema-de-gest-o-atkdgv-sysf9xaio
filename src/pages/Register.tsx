@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Select,
   SelectContent,
@@ -30,13 +31,13 @@ const STANDARD_BELTS = [
 ]
 
 export default function Register() {
-  const [data, setData] = useState<Record<string, string>>({ role: '' })
+  const [data, setData] = useState<Record<string, any>>({ role: '' })
   const [error, setError] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
   const { registerUser } = useAppStore()
   const navigate = useNavigate()
 
-  const update = (f: string, v: string) => setData((p) => ({ ...p, [f]: v }))
+  const update = (f: string, v: any) => setData((p) => ({ ...p, [f]: v }))
 
   const age = useMemo(() => {
     if (!data.birthDate) return null
@@ -57,12 +58,11 @@ export default function Register() {
         return setError('Preencha os dados obrigatórios do aluno.')
       if (age !== null && age < 18 && !data.responsibleCpf)
         return setError('CPF do responsável é obrigatório para menores.')
+      if (!data.termsAccepted)
+        return setError('Você deve ler e aceitar os Termos de Responsabilidade.')
     }
     const ok = registerUser({
       ...data,
-      name: data.name,
-      email: data.email,
-      password: data.password,
       role: data.role as Role,
       team: data.role !== 'admin' ? 'Equipe Padrão' : undefined,
       belt:
@@ -74,7 +74,7 @@ export default function Register() {
     } as any)
     if (!ok) return setError('Este e-mail já está em uso.')
     if (data.role === 'admin') {
-      setSuccessMsg('Cadastro realizado! Acesso Administrativo requer aprovação manual.')
+      setSuccessMsg('Cadastro realizado! Requer aprovação manual.')
       setTimeout(() => navigate('/'), 6000)
     } else navigate('/dashboard')
   }
@@ -152,8 +152,6 @@ export default function Register() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <InputRow f="birthDate" l="Data de Nascimento" t="date" r />
                     <InputRow f="cpf" l="CPF" r />
-                    <InputRow f="rg" l="RG" />
-                    <InputRow f="gender" l="Gênero" />
                     <InputRow f="phone" l="Telefone/WhatsApp" r />
                     <div className="space-y-1">
                       <Label>Graduação *</Label>
@@ -179,62 +177,35 @@ export default function Register() {
                     </div>
                   </div>
 
-                  <h3 className="font-semibold text-md mt-4 text-slate-800">Endereço</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <InputRow f="zipCode" l="CEP" />
-                    <div className="md:col-span-2">
-                      <InputRow f="address" l="Endereço" />
-                    </div>
-                    <InputRow f="addressNumber" l="Número" />
-                    <InputRow f="neighborhood" l="Bairro" />
-                    <InputRow f="city" l="Cidade" />
-                    <InputRow f="state" l="Estado" />
-                  </div>
-
                   <h3 className="font-semibold text-md mt-4 text-slate-800">
-                    Informações Adicionais e Familiares
+                    Termos de Responsabilidade
                   </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <InputRow f="healthInfo" l="Alergias/Limitações/Medicamentos Contínuos" />
-                    <InputRow f="emergencyContactName" l="Contato de Emergência (Nome)" />
-                    <InputRow f="emergencyContactPhone" l="Contato de Emergência (Tel)" />
-                    <InputRow f="fathersName" l="Nome do Pai" />
-                    <InputRow f="mothersName" l="Nome da Mãe" />
-                    <InputRow
-                      f="responsibleCpf"
-                      l="CPF do Responsável"
-                      r={age !== null && age < 18}
+                  <div className="bg-slate-50 p-4 rounded-md text-sm text-slate-600 h-24 overflow-y-auto border border-slate-200">
+                    <p className="font-semibold mb-1">
+                      TERMO DE RESPONSABILIDADE E ACEITE DE RISCOS
+                    </p>
+                    <p>
+                      Declaro estar apto para a prática de artes marciais. Isento a Associação de
+                      qualquer responsabilidade por eventuais lesões decorrentes da prática
+                      esportiva em treinamentos ou competições.
+                    </p>
+                  </div>
+                  <div className="flex items-start space-x-2 bg-white p-3 border rounded-md shadow-sm">
+                    <Checkbox
+                      id="terms"
+                      checked={!!data.termsAccepted}
+                      onCheckedChange={(c) => update('termsAccepted', c as boolean)}
                     />
-                  </div>
-
-                  <h3 className="font-semibold text-md mt-4 text-slate-800">
-                    Documentos Obrigatórios
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <Label>RG/CPF (Frente e Verso)</Label>
-                      <Input
-                        type="file"
-                        accept="image/*,.pdf"
-                        onChange={(e) =>
-                          update('documentRgCpfUrl', e.target.files?.[0]?.name || '')
-                        }
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <Label>Atestado Médico</Label>
-                      <Input
-                        type="file"
-                        accept="image/*,.pdf"
-                        onChange={(e) =>
-                          update('medicalCertificateUrl', e.target.files?.[0]?.name || '')
-                        }
-                      />
-                    </div>
+                    <label
+                      htmlFor="terms"
+                      className="text-sm font-medium leading-none cursor-pointer mt-0.5"
+                    >
+                      Li e aceito os termos de responsabilidade{' '}
+                      {age !== null && age < 18 ? '(como Responsável Legal)' : ''} *
+                    </label>
                   </div>
                 </div>
               )}
-
               <Button type="submit" className="w-full h-12 text-lg font-medium mt-4">
                 Concluir Cadastro
               </Button>

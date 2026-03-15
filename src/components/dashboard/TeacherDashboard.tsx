@@ -1,9 +1,9 @@
 import { useAppStore } from '@/stores/useAppStore'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Calendar, Medal, Users } from 'lucide-react'
+import { Calendar, HeartPulse, Medal, Users } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { AffiliateBadge } from './DashboardUtils'
+import { AffiliateBadge, getCertificateStatus } from './DashboardUtils'
 import { StudentList } from '../StudentList'
 
 export function TeacherDashboard() {
@@ -17,6 +17,11 @@ export function TeacherDashboard() {
   const relevantExams = exams.filter((e) => myStudentsIds.includes(e.studentId))
   const studentsReady = relevantExams.filter((e) => e.status === 'theory_done').length
 
+  const expiringCerts = myStudents.filter((s) => {
+    const st = getCertificateStatus(s.medicalCertificateExpirationDate).status
+    return st === 'expired' || st === 'expiring'
+  })
+
   return (
     <div className="space-y-6">
       <div>
@@ -24,7 +29,7 @@ export function TeacherDashboard() {
         <AffiliateBadge code={user.affiliateCode} />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Meus Alunos</CardTitle>
@@ -66,6 +71,22 @@ export function TeacherDashboard() {
                 Avaliar agora
               </Button>
             )}
+          </CardContent>
+        </Card>
+
+        <Card className={expiringCerts.length > 0 ? 'border-amber-500 bg-amber-50/50' : ''}>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Atestados Pendentes</CardTitle>
+            <HeartPulse
+              className={`h-4 w-4 ${expiringCerts.length > 0 ? 'text-amber-600' : 'text-muted-foreground'}`}
+            />
+          </CardHeader>
+          <CardContent>
+            <div
+              className={`text-2xl font-bold ${expiringCerts.length > 0 ? 'text-amber-600' : ''}`}
+            >
+              {expiringCerts.length}
+            </div>
           </CardContent>
         </Card>
       </div>

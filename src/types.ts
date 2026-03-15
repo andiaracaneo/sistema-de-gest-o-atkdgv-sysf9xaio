@@ -27,6 +27,18 @@ export type ExamStatus =
 
 export type UserStatus = 'active' | 'pending' | 'rejected'
 
+export type ChatContext = 'Dúvidas sobre Treinos' | 'Exames de Faixa' | 'Geral'
+
+export interface Message {
+  id: string
+  senderId: string
+  receiverId: string
+  content: string
+  timestamp: string
+  context: ChatContext
+  read: boolean
+}
+
 export interface User {
   id: string
   name: string
@@ -57,6 +69,8 @@ export interface User {
   responsibleCpf?: string
   documentRgCpfUrl?: string
   medicalCertificateUrl?: string
+  medicalCertificateExpirationDate?: string
+  termsAccepted?: boolean
 }
 
 export interface ExamRecord {

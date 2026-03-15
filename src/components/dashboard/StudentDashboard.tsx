@@ -1,34 +1,52 @@
+import { useState } from 'react'
 import { useAppStore } from '@/stores/useAppStore'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { AlertCircle, CheckCircle2 } from 'lucide-react'
+import { AlertCircle, CheckCircle2, MessageSquare } from 'lucide-react'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { useNavigate } from 'react-router-dom'
-import { AffiliateBadge, getBeltClass, orderedBelts } from './DashboardUtils'
+import { AffiliateBadge, getBeltClass, orderedBelts, getCertificateStatus } from './DashboardUtils'
 import { toast } from '@/hooks/use-toast'
+import { ChatDialog } from '../ChatDialog'
+import { Badge } from '@/components/ui/badge'
 
 export function StudentDashboard() {
-  const { user, exams, updateUser } = useAppStore()
+  const { user, users, exams, updateUser, messages } = useAppStore()
   const navigate = useNavigate()
+  const [certFile, setCertFile] = useState<File | null>(null)
+  const [certDate, setCertDate] = useState(
+    user?.medicalCertificateExpirationDate
+      ? new Date(user.medicalCertificateExpirationDate).toISOString().split('T')[0]
+      : '',
+  )
+  const [chatOpen, setChatOpen] = useState(false)
 
   if (!user) return null
 
   const myExams = exams.filter((e) => e.studentId === user.id)
   const pendingInvites = myExams.filter((e) => e.status === 'invited')
+  const teacher = users.find((u) => u.role === 'teacher' && u.team === user.team)
+  const unreadCount = teacher
+    ? messages.filter((m) => m.senderId === teacher.id && m.receiverId === user.id && !m.read)
+        .length
+    : 0
+  const certStatus = getCertificateStatus(user.medicalCertificateExpirationDate)
 
-  const handleUpload = (
-    field: 'documentRgCpfUrl' | 'medicalCertificateUrl',
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      updateUser(user.id, { [field]: file.name })
-      toast({
-        title: 'Documento atualizado',
-        description: 'O arquivo foi salvo com sucesso no seu perfil.',
+  const handleSaveCert = () => {
+    if (!certDate)
+      return toast({
+        title: 'Atenção',
+        description: 'Informe a validade do atestado.',
+        variant: 'destructive',
       })
-    }
+    updateUser(user.id, {
+      medicalCertificateUrl: certFile ? certFile.name : user.medicalCertificateUrl,
+      medicalCertificateExpirationDate: new Date(certDate).toISOString(),
+    })
+    toast({ title: 'Documento salvo', description: 'Atestado médico atualizado.' })
+    setCertFile(null)
   }
 
   return (
@@ -38,17 +56,31 @@ export function StudentDashboard() {
         <AffiliateBadge code={user.affiliateCode} />
       </div>
 
+      {certStatus.status === 'expired' && (
+        <Alert variant="destructive" className="mb-4">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Atestado Vencido</AlertTitle>
+          <AlertDescription>
+            Seu atestado médico venceu. Providencie um novo documento para continuar treinando.
+          </AlertDescription>
+        </Alert>
+      )}
+      {certStatus.status === 'expiring' && (
+        <Alert className="mb-4 bg-amber-50 border-amber-200 text-amber-800">
+          <AlertCircle className="h-4 w-4 text-amber-600" />
+          <AlertTitle>Atestado Vencendo</AlertTitle>
+          <AlertDescription>Seu atestado médico vencerá em menos de 30 dias.</AlertDescription>
+        </Alert>
+      )}
+
       {pendingInvites.length > 0 && (
         <Card className="border-l-4 border-l-primary bg-blue-50/50">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-primary">
-              <AlertCircle className="h-5 w-5" /> Novo Convite de Exame!
+              <AlertCircle className="h-5 w-5" /> Novo Convite!
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-slate-600 mb-4">
-              Você foi convidado para o exame de faixa {pendingInvites[0].targetBelt}.
-            </p>
             <Button onClick={() => navigate('/exames')}>Realizar Inscrição</Button>
           </CardContent>
         </Card>
@@ -57,7 +89,7 @@ export function StudentDashboard() {
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Sua Graduação Atual</CardTitle>
+            <CardTitle>Sua Graduação</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center py-6">
             <div
@@ -72,69 +104,67 @@ export function StudentDashboard() {
         <Card>
           <CardHeader>
             <CardTitle>Meus Documentos</CardTitle>
-            <CardDescription>
-              Envie seu RG/CPF e Atestado Médico para o seu Professor.
-            </CardDescription>
+            <CardDescription>Envie seu Atestado Médico para o Professor.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label>RG/CPF (Frente e Verso)</Label>
-              {user.documentRgCpfUrl ? (
-                <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 p-2 rounded-md">
-                  <CheckCircle2 className="w-4 h-4" /> {user.documentRgCpfUrl}
-                </div>
-              ) : (
-                <Input
-                  type="file"
-                  accept=".pdf,image/*"
-                  onChange={(e) => handleUpload('documentRgCpfUrl', e)}
-                />
-              )}
-            </div>
-            <div className="space-y-2">
               <Label>Atestado Médico</Label>
-              {user.medicalCertificateUrl ? (
-                <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 p-2 rounded-md">
-                  <CheckCircle2 className="w-4 h-4" /> {user.medicalCertificateUrl}
+              {user.medicalCertificateUrl && (
+                <div
+                  className={`flex items-center justify-between text-sm p-2 rounded-md ${certStatus.bg} ${certStatus.color}`}
+                >
+                  <span className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4" /> {user.medicalCertificateUrl} (
+                    {certStatus.label})
+                  </span>
                 </div>
-              ) : (
-                <Input
-                  type="file"
-                  accept=".pdf,image/*"
-                  onChange={(e) => handleUpload('medicalCertificateUrl', e)}
-                />
               )}
+              <div className="flex gap-2 items-end mt-2">
+                <div className="space-y-1 flex-1">
+                  <Input
+                    type="file"
+                    accept=".pdf,image/*"
+                    onChange={(e) => setCertFile(e.target.files?.[0] || null)}
+                  />
+                </div>
+                <div className="space-y-1 w-32">
+                  <Label className="text-xs">Validade</Label>
+                  <Input
+                    type="date"
+                    value={certDate}
+                    onChange={(e) => setCertDate(e.target.value)}
+                  />
+                </div>
+                <Button onClick={handleSaveCert} disabled={!certDate}>
+                  Salvar
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle>Trilha de Evolução</CardTitle>
-            <CardDescription>Seu progresso nas graduações oficiais</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="relative border-l-2 border-slate-200 ml-3 mt-2 space-y-6">
-              {orderedBelts.map((belt, idx) => {
-                const currentIdx = orderedBelts.indexOf(user.belt || 'Branca')
-                const isAchieved = currentIdx >= idx
-                const isCurrent = user.belt === belt
-                return (
-                  <div key={belt} className="relative pl-6">
-                    <div
-                      className={`absolute -left-[9px] top-1 h-4 w-4 rounded-full border-2 ${isAchieved ? 'bg-primary border-primary' : 'bg-white border-slate-300'} ${isCurrent ? 'ring-4 ring-primary/20' : ''}`}
-                    />
-                    <p
-                      className={`font-medium ${isAchieved ? 'text-slate-900' : 'text-slate-400'}`}
-                    >
-                      {belt}
-                    </p>
-                  </div>
-                )
-              })}
-            </div>
-          </CardContent>
-        </Card>
+        {teacher && (
+          <Card className="md:col-span-2">
+            <CardHeader>
+              <CardTitle>Comunicação</CardTitle>
+              <CardDescription>Fale diretamente com seu professor responsável.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button onClick={() => setChatOpen(true)} className="relative">
+                <MessageSquare className="w-4 h-4 mr-2" /> Falar com Professor
+                {unreadCount > 0 && (
+                  <Badge
+                    variant="destructive"
+                    className="absolute -top-2 -right-2 px-1.5 min-w-[20px] h-5 rounded-full"
+                  >
+                    {unreadCount}
+                  </Badge>
+                )}
+              </Button>
+              <ChatDialog open={chatOpen} onOpenChange={setChatOpen} otherUser={teacher} />
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   )
