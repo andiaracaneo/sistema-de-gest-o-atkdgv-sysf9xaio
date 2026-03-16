@@ -12,6 +12,7 @@ import { AffiliateBadge, getBeltClass, getCertificateStatus } from './DashboardU
 import { ChatDialog } from '../ChatDialog'
 import { Badge } from '@/components/ui/badge'
 import { toast } from '@/hooks/use-toast'
+import { Progress } from '@/components/ui/progress'
 
 import { GamificationOverview } from './GamificationOverview'
 import { AnnouncementBoard } from './AnnouncementBoard'
@@ -41,7 +42,7 @@ export function StudentDashboard() {
     (e) => !['approved', 'rejected', 'theory_done'].includes(e.status),
   )
 
-  const teacher = users.find((u) => u.role === 'teacher' && u.team === user.team)
+  const teacher = users.find((u) => u.role === 'teacher' && u.name === user.mentor)
   const unreadCount = teacher
     ? messages.filter((m) => m.senderId === teacher.id && m.receiverId === user.id && !m.read)
         .length
@@ -102,29 +103,27 @@ export function StudentDashboard() {
         </div>
       </div>
 
-      {activeExam?.status === 'authorized_for_payment' && (
-        <Alert className="bg-blue-50 border-blue-200 animate-in fade-in slide-in-from-top-2">
-          <CheckSquare className="h-5 w-5 text-blue-600" />
-          <AlertTitle className="text-blue-800 font-bold text-lg">
-            Autorização Técnica Concedida!
-          </AlertTitle>
-          <AlertDescription className="text-blue-700 mt-2 space-y-2">
-            <p>
-              Olá, <strong>{user.name}</strong>! Boas notícias: seu professor autorizou sua
-              participação no Exame de Graduação.
-            </p>
-            <p>
-              Acesse o módulo de exames para visualizar as instruções e enviar o comprovante de
-              pagamento.
-            </p>
-            <Button
-              className="mt-3 bg-blue-600 hover:bg-blue-700 text-white"
-              onClick={() => navigate(`/exames`)}
-            >
-              Acessar Módulo de Exames
-            </Button>
-          </AlertDescription>
-        </Alert>
+      {activeExam?.status === 'evaluating' && (
+        <Card className="border-indigo-200 bg-indigo-50/30 animate-fade-in-down shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg text-indigo-900">
+              Arena de Avaliação em Andamento
+            </CardTitle>
+            <CardDescription className="text-indigo-700/80">
+              Seu mestre está avaliando seu desempenho agora.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex justify-between text-sm font-bold text-indigo-700 mb-2">
+              <span>Progresso da Avaliação</span>
+              <span>{Object.keys(activeExam.arenaEvaluations || {}).length} / 6 itens</span>
+            </div>
+            <Progress
+              value={(Object.keys(activeExam.arenaEvaluations || {}).length / 6) * 100}
+              className="h-3"
+            />
+          </CardContent>
+        </Card>
       )}
 
       {activeExam?.status === 'payment_under_review' && (
@@ -146,22 +145,43 @@ export function StudentDashboard() {
       )}
 
       {activeExam?.status === 'theory_unlocked' && (
-        <Alert className="bg-green-50 border-green-200 animate-in fade-in slide-in-from-top-2">
-          <CheckCircle2 className="h-5 w-5 text-green-600" />
+        <Alert className="bg-green-50 border-green-200 animate-in fade-in slide-in-from-top-2 shadow-sm">
+          <CheckCircle2 className="h-6 w-6 text-green-600 mt-0.5" />
           <AlertTitle className="text-green-800 font-bold text-lg">
-            Exame Oficialmente Liberado!
+            Pagamento Validado - Exame Liberado!
           </AlertTitle>
-          <AlertDescription className="text-green-700 mt-2 space-y-3">
-            <p>Tudo certo! Seu pagamento foi confirmado. ✅</p>
-            <p>
-              Acesse o módulo de exames para ver as informações e regras, e iniciar sua prova
-              teórica.
+          <AlertDescription className="text-green-700 mt-2 space-y-4">
+            <p className="text-base font-medium">
+              Tudo certo! Seu pagamento foi confirmado pelo sistema.
+            </p>
+            <div className="bg-white p-4 rounded-xl border border-green-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+              <div>
+                <h4 className="font-bold text-slate-800">
+                  Material de Estudo: Faixa {activeExam.targetBelt}
+                </h4>
+                <p className="text-sm text-slate-500">
+                  Baixe o PDF oficial com a teoria exigida para sua nova graduação.
+                </p>
+              </div>
+              <Button className="bg-green-600 hover:bg-green-700 text-white shrink-0" asChild>
+                <a
+                  href={`/pdfs/teoria-${activeExam.targetBelt.toLowerCase().replace(/ /g, '-')}.pdf`}
+                  target="_blank"
+                  download
+                >
+                  Baixar PDF Teórico
+                </a>
+              </Button>
+            </div>
+            <p className="text-xs opacity-80 font-medium mt-2">
+              Após estudar, você pode responder ao questionário final no módulo de exames.
             </p>
             <Button
-              className="mt-2 bg-green-600 hover:bg-green-700 text-white"
+              variant="outline"
+              className="mt-3 border-green-300 text-green-800 bg-green-100 hover:bg-green-200 w-full sm:w-auto font-semibold"
               onClick={() => navigate(`/exames`)}
             >
-              Ir para Exames
+              Ir para Módulo de Exames
             </Button>
           </AlertDescription>
         </Alert>

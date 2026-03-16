@@ -9,6 +9,6 @@ export default function Dashboard() {
   if (!user) return null
 
   if (user.role === 'student') return <StudentDashboard />
-  if (user.role === 'teacher') return <TeacherDashboard />
+  if (user.role === 'teacher' || user.role === 'master') return <TeacherDashboard />
   return <OrgOverview />
 }

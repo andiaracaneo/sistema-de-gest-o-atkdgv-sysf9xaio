@@ -32,9 +32,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { PaymentLockScreen } from './PaymentLockScreen'
 
 export default function Layout() {
-  const { user, users, logout } = useAppStore()
+  const { user, users, logout, exams } = useAppStore()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -92,9 +93,15 @@ export default function Layout() {
 
   const filteredNav = navItems.filter((item) => item.roles.includes(user.role) && item.show)
 
+  const pendingPaymentExam = exams.find(
+    (e) => e.studentId === user.id && e.status === 'authorized_for_payment',
+  )
+
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-slate-50">
+      <div className="flex min-h-screen w-full bg-slate-50 relative">
+        {pendingPaymentExam && <PaymentLockScreen exam={pendingPaymentExam} />}
+
         <Sidebar className="border-r border-slate-200">
           <SidebarHeader className="p-4 flex flex-row items-center gap-2">
             <img

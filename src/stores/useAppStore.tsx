@@ -13,7 +13,7 @@ import {
   CriterionEvaluation,
   Memory,
   TechnicalGuide,
-  GuideCategory,
+  EvaluationCategory,
 } from '../types'
 import { toast } from '@/hooks/use-toast'
 
@@ -59,6 +59,20 @@ interface AppState {
     approved: boolean,
     criteriaDetails?: Record<string, CriterionEvaluation>,
   ) => void
+  startArenaEvaluation: (
+    studentId: string,
+    currentBelt: Belt,
+    targetBelt: Belt,
+    mentorName: string,
+  ) => string
+  evaluateExamArenaItem: (
+    examId: string,
+    category: EvaluationCategory,
+    score: number,
+    comment: string,
+    mentorName: string,
+  ) => void
+  finishArenaEvaluation: (examId: string) => void
   authorizeForExam: (examId: string) => void
   masterEvaluateExam: (
     examId: string,
@@ -89,7 +103,7 @@ const mockUsers: User[] = [
     role: 'student',
     belt: 'Amarela',
     team: 'Centro Educacional Agostiniano (Centro, Vitória)',
-    mentor: 'Prof. Lucas Reboli',
+    mentor: 'Mestra Manuela Feliz',
     affiliateCode: 'ATK-2023-001',
     status: 'active',
     birthDate: '2010-05-15',
@@ -97,6 +111,7 @@ const mockUsers: User[] = [
     medicalCertificateUrl: 'joao_atestado_2023.pdf',
     medicalCertificateExpirationDate: new Date(Date.now() + 15 * 86400000).toISOString(),
     imageTermsAccepted: true,
+    createdAt: '2025-06-01T10:00:00Z',
     gamification: {
       points: 150,
       level: 1,
@@ -116,11 +131,12 @@ const mockUsers: User[] = [
     role: 'student',
     belt: 'Branca',
     team: 'Centro Educacional Agostiniano (Centro, Vitória)',
-    mentor: 'Prof. Lucas Reboli',
+    mentor: 'Mestra Manuela Feliz',
     affiliateCode: 'ATK-2023-006',
     status: 'active',
     birthDate: '2012-08-20',
     imageTermsAccepted: true,
+    createdAt: '2025-06-02T10:00:00Z',
     gamification: {
       points: 50,
       level: 1,
@@ -138,10 +154,11 @@ const mockUsers: User[] = [
     role: 'student',
     belt: 'Branca',
     team: 'WS Taekwondo (Santo Antônio, Vitória)',
-    mentor: 'Prof. Andreza Lube',
+    mentor: 'Mestra Manuela Feliz',
     affiliateCode: 'ATK-2024-012',
     status: 'active',
     imageTermsAccepted: true,
+    createdAt: '2025-06-05T10:00:00Z',
     gamification: {
       points: 20,
       level: 1,
@@ -166,6 +183,7 @@ const mockUsers: User[] = [
     medicalCertificateUrl: 'maria_atestado_2022.pdf',
     medicalCertificateExpirationDate: new Date(Date.now() - 5 * 86400000).toISOString(),
     imageTermsAccepted: true,
+    createdAt: '2025-06-03T10:00:00Z',
     gamification: {
       points: 250,
       level: 1,
@@ -188,6 +206,7 @@ const mockUsers: User[] = [
     status: 'active',
     birthDate: '2019-11-22',
     imageTermsAccepted: true,
+    createdAt: '2025-06-04T10:00:00Z',
     gamification: {
       points: 10,
       level: 1,
@@ -210,6 +229,7 @@ const mockUsers: User[] = [
     status: 'active',
     birthDate: '2008-07-30',
     imageTermsAccepted: true,
+    createdAt: '2025-06-05T10:00:00Z',
     gamification: {
       points: 580,
       level: 2,
@@ -229,6 +249,7 @@ const mockUsers: User[] = [
     team: 'Centro Educacional Agostiniano (Centro, Vitória)',
     affiliateCode: 'ATK-2015-001',
     status: 'active',
+    createdAt: '2020-01-01T10:00:00Z',
   },
   {
     id: '4',
@@ -238,6 +259,7 @@ const mockUsers: User[] = [
     role: 'admin',
     affiliateCode: 'ATK-0000-001',
     status: 'active',
+    createdAt: '2020-01-01T10:00:00Z',
   },
   {
     id: '7',
@@ -249,6 +271,7 @@ const mockUsers: User[] = [
     team: 'Direção',
     affiliateCode: 'ATK-M-001',
     status: 'active',
+    createdAt: '2020-01-01T10:00:00Z',
   },
 ]
 
@@ -324,15 +347,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       targetBelt: 'Amarela Ponta Verde',
       status: 'authorized_for_payment',
       date: '2025-06-29',
-    },
-    {
-      id: 'e6',
-      studentId: '6',
-      studentName: 'Pedro Silva (Irmão)',
-      currentBelt: 'Branca',
-      targetBelt: 'Amarela',
-      status: 'pending_technical_approval',
-      date: '2025-06-29',
+      createdAt: '2025-06-01T10:00:00Z',
     },
     {
       id: 'e2',
@@ -342,6 +357,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       targetBelt: 'Kids Amarela',
       status: 'payment_under_review',
       date: '2025-06-29',
+      createdAt: '2025-06-01T10:00:00Z',
     },
     {
       id: 'e3',
@@ -351,6 +367,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       targetBelt: 'Verde Ponta Azul',
       status: 'theory_unlocked',
       date: '2025-06-29',
+      createdAt: '2025-06-01T10:00:00Z',
     },
     {
       id: 'e4',
@@ -361,6 +378,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       status: 'theory_done',
       date: '2025-06-29',
       theoreticalScore: 85,
+      createdAt: '2025-06-01T10:00:00Z',
     },
   ])
 
@@ -423,6 +441,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       id: String(Date.now()),
       affiliateCode,
       status: finalStatus,
+      createdAt: new Date().toISOString(),
       notificationPreferences: { progressUpdates: true, evaluationStatus: true },
       gamification: {
         points: 0,
@@ -580,12 +599,66 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       targetBelt,
       status: 'pending_technical_approval',
       date: '2025-06-29',
+      createdAt: new Date().toISOString(),
     }
     setExams((prev) => [...prev, newExam])
     toast({
       title: 'Inscrição Solicitada!',
       description: 'Sua solicitação foi enviada para o professor.',
     })
+  }
+
+  const startArenaEvaluation = (
+    studentId: string,
+    currentBelt: Belt,
+    targetBelt: Belt,
+    mentorName: string,
+  ) => {
+    const student = users.find((u) => u.id === studentId)
+    const newExam: ExamRecord = {
+      id: `e${Date.now()}`,
+      studentId,
+      studentName: student?.name || '',
+      currentBelt,
+      targetBelt,
+      status: 'evaluating',
+      date: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+      arenaEvaluations: {},
+    }
+    setExams((prev) => [...prev, newExam])
+    return newExam.id
+  }
+
+  const evaluateExamArenaItem = (
+    examId: string,
+    category: EvaluationCategory,
+    score: number,
+    comment: string,
+    mentorName: string,
+  ) => {
+    setExams((prev) =>
+      prev.map((e) => {
+        if (e.id === examId) {
+          const arenaEvaluations = { ...e.arenaEvaluations, [category]: { score, comment } }
+          setTimeout(() => {
+            toast({
+              title: 'Notificação do Aluno',
+              description: `Mestre ${mentorName} avaliou seu desempenho em ${category}!`,
+              className: 'bg-indigo-50 border-indigo-200 text-indigo-800',
+            })
+          }, 100)
+          return { ...e, arenaEvaluations }
+        }
+        return e
+      }),
+    )
+  }
+
+  const finishArenaEvaluation = (examId: string) => {
+    setExams((prev) =>
+      prev.map((e) => (e.id === examId ? { ...e, status: 'authorized_for_payment' } : e)),
+    )
   }
 
   const registerPayment = (examId: string) => {
@@ -698,6 +771,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       targetBelt,
       status: 'pending_technical_approval',
       date: '2025-06-29',
+      createdAt: new Date().toISOString(),
     }
     setExams((prev) => [...prev, newExam])
   }
@@ -770,6 +844,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         updateUser,
         updateExamStatus,
         requestExam,
+        startArenaEvaluation,
+        evaluateExamArenaItem,
+        finishArenaEvaluation,
         registerPayment,
         verifyPayment,
         rejectPayment,

@@ -13,6 +13,7 @@ import SettingsPage from './pages/Settings'
 import Exames from './pages/Exames'
 import ExameTeorico from './pages/exams/ExameTeorico'
 import Avaliacao from './pages/exams/Avaliacao'
+import EvaluationArena from './pages/exams/EvaluationArena'
 import MasterEvaluation from './pages/exams/MasterEvaluation'
 import Financeiro from './pages/Financeiro'
 import Admin from './pages/Admin'
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="/exames" element={<Exames />} />
             <Route path="/exames/teorico/:id" element={<ExameTeorico />} />
             <Route path="/exames/avaliar/:id" element={<Avaliacao />} />
+            <Route path="/exames/arena/:id" element={<EvaluationArena />} />
             <Route path="/master-evaluation" element={<MasterEvaluation />} />
             <Route path="/financeiro" element={<Financeiro />} />
             <Route path="/admin" element={<Admin />} />

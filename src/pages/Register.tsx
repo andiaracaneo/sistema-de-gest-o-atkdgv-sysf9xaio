@@ -355,6 +355,30 @@ export default function Register() {
                       <h3 className="font-semibold text-lg text-slate-800">Dados do Aluno</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <div className="space-y-1 lg:col-span-3">
+                          <Label>Professor Correspondente (Mentor) *</Label>
+                          <Select
+                            onValueChange={(v) => update('mentor', v)}
+                            value={data.mentor || ''}
+                            required
+                          >
+                            <SelectTrigger className="bg-white">
+                              <SelectValue placeholder="Selecione para qual professor seu cadastro será enviado..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {instructors.map((i) => (
+                                <SelectItem key={i} value={i}>
+                                  {i}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <p className="text-xs text-indigo-600 font-medium">
+                            Seu cadastro irá automaticamente para a Arena de Avaliação deste
+                            professor.
+                          </p>
+                        </div>
+
+                        <div className="space-y-1 lg:col-span-3">
                           <Label>Equipe/Local de Treinamento *</Label>
                           <Select
                             onValueChange={(v) => update('team', v)}
@@ -368,26 +392,6 @@ export default function Register() {
                               {TRAINING_LOCATIONS.map((l) => (
                                 <SelectItem key={l} value={l}>
                                   {l}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-
-                        <div className="space-y-1 lg:col-span-3">
-                          <Label>Professor / Mestre *</Label>
-                          <Select
-                            onValueChange={(v) => update('mentor', v)}
-                            value={data.mentor || ''}
-                            required
-                          >
-                            <SelectTrigger className="bg-white">
-                              <SelectValue placeholder="Selecione..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {instructors.map((i) => (
-                                <SelectItem key={i} value={i}>
-                                  {i}
                                 </SelectItem>
                               ))}
                             </SelectContent>

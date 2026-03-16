@@ -17,9 +17,18 @@ export type Belt =
   | 'Candidato a Faixa Preta'
   | 'Preta'
 
+export type EvaluationCategory =
+  | 'Poomsae'
+  | 'Chutes'
+  | 'Defesa Pessoal'
+  | 'Sambon-Kyorugui'
+  | 'Jireugi'
+  | 'Conhecimentos Gerais'
+
 export type ExamStatus =
   | 'invited'
   | 'pending_technical_approval'
+  | 'evaluating'
   | 'authorized_for_payment'
   | 'payment_under_review'
   | 'theory_unlocked'
@@ -134,6 +143,7 @@ export interface User {
   gamification?: GamificationData
   notificationPreferences?: NotificationPreferences
   memories?: Memory[]
+  createdAt?: string
 }
 
 export interface CriterionEvaluation {
@@ -154,6 +164,8 @@ export interface ExamRecord {
   observations?: string
   criteriaScores?: Record<string, number>
   criteriaDetails?: Record<string, CriterionEvaluation>
+  arenaEvaluations?: Partial<Record<EvaluationCategory, CriterionEvaluation>>
+  createdAt?: string
 }
 
 export interface PaymentRecord {

@@ -51,6 +51,7 @@ import {
   CheckCircle2,
   ShieldCheck,
   Plus,
+  PlayCircle,
 } from 'lucide-react'
 import { Belt, ExamRecord, ExamStatus } from '@/types'
 import { toast } from '@/hooks/use-toast'
@@ -97,14 +98,15 @@ export const getNextBelt = (current: string): Belt | null => {
 
 const STEPS = [
   { label: 'Cadastro Realizado', idx: 0 },
-  { label: 'Aguardando Professor', idx: 1 },
+  { label: 'Em Avaliação', idx: 1 },
   { label: 'Pagamento Pendente', idx: 2 },
   { label: 'Pgto em Análise', idx: 3 },
   { label: 'Exame Liberado', idx: 4 },
 ]
 
 const getStep = (status: ExamStatus) => {
-  if (status === 'pending_technical_approval') return 1
+  if (status === 'pending_technical_approval') return 0
+  if (status === 'evaluating') return 1
   if (status === 'authorized_for_payment') return 2
   if (status === 'payment_under_review') return 3
   if (
@@ -122,7 +124,8 @@ const getStep = (status: ExamStatus) => {
 }
 
 export default function Exames() {
-  const { user, users, exams, inviteExam, requestExam, registerPayment } = useAppStore()
+  const { user, users, exams, inviteExam, requestExam, registerPayment, startArenaEvaluation } =
+    useAppStore()
   const navigate = useNavigate()
 
   const [inviteOpen, setInviteOpen] = useState(false)
@@ -259,7 +262,8 @@ export default function Exames() {
       { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }
     > = {
       invited: { label: 'Convite Recebido', variant: 'default' },
-      pending_technical_approval: { label: 'Aguardando Avaliação Técnica', variant: 'secondary' },
+      pending_technical_approval: { label: 'Aguardando Início', variant: 'secondary' },
+      evaluating: { label: 'Em Avaliação (Arena)', variant: 'secondary' },
       authorized_for_payment: { label: 'Aprovado (Aguardando Pagto)', variant: 'outline' },
       payment_under_review: { label: 'Em Análise Financeira', variant: 'secondary' },
       theory_unlocked: { label: 'Teoria Liberada', variant: 'default' },
@@ -398,23 +402,38 @@ export default function Exames() {
               </div>
 
               <div className="p-6 sm:p-8 mt-6">
-                {/* State 1: Not Approved */}
-                {getStep(activeExam.status) <= 1 && (
+                {/* State 0: Pending Evaluation Start */}
+                {getStep(activeExam.status) === 0 && (
                   <Alert
-                    variant="destructive"
-                    className="bg-red-50 border-red-200 text-red-800 shadow-sm"
+                    variant="default"
+                    className="bg-slate-50 border-slate-200 text-slate-800 shadow-sm"
                   >
-                    <AlertCircle className="w-5 h-5 text-red-600" />
-                    <AlertTitle className="text-lg font-bold">
-                      Aguardando Avaliação do Professor
-                    </AlertTitle>
+                    <Clock className="w-5 h-5 text-slate-600" />
+                    <AlertTitle className="text-lg font-bold">Aguardando Avaliação</AlertTitle>
                     <AlertDescription className="mt-3 text-base">
                       <p>
-                        Para prosseguir para o pagamento e acessar os materiais de prova, o seu
-                        professor precisa realizar a avaliação técnica.
+                        Seu pedido de exame foi recebido! O próximo passo é a avaliação técnica do
+                        seu professor na Arena de Avaliação.
                       </p>
                       <p className="mt-4 text-sm opacity-80">
-                        Você receberá uma notificação assim que ele autorizar.
+                        Você será notificado assim que a avaliação começar.
+                      </p>
+                    </AlertDescription>
+                  </Alert>
+                )}
+
+                {/* State 1: Evaluating */}
+                {getStep(activeExam.status) === 1 && (
+                  <Alert
+                    variant="default"
+                    className="bg-indigo-50 border-indigo-200 text-indigo-800 shadow-sm"
+                  >
+                    <PlayCircle className="w-5 h-5 text-indigo-600" />
+                    <AlertTitle className="text-lg font-bold">Avaliação em Andamento</AlertTitle>
+                    <AlertDescription className="mt-3 text-base">
+                      <p>
+                        Seu mestre está avaliando seu desempenho agora mesmo. Acompanhe a barra de
+                        progresso no seu painel.
                       </p>
                     </AlertDescription>
                   </Alert>
@@ -430,8 +449,8 @@ export default function Exames() {
                           Aprovado pelo Professor!
                         </h4>
                         <p className="text-green-700">
-                          Sua avaliação técnica foi validada. Agora, realize o pagamento para
-                          liberar o acesso ao exame oficial.
+                          Sua avaliação técnica foi validada na Arena. Agora, realize o pagamento
+                          para liberar o acesso ao material de estudo.
                         </p>
                       </div>
                     </div>
@@ -516,8 +535,8 @@ export default function Exames() {
                     </AlertTitle>
                     <AlertDescription className="mt-2 text-amber-700 max-w-md">
                       Recebemos seu comprovante de pagamento. Nosso setor administrativo fará a
-                      validação em breve. Assim que aprovado, a prova teórica será liberada
-                      automaticamente aqui nesta tela.
+                      validação em breve. Assim que aprovado, a prova teórica e os materiais serão
+                      liberados.
                     </AlertDescription>
                   </Alert>
                 )}
@@ -672,13 +691,13 @@ export default function Exames() {
       ? exams
       : exams.filter((e) => {
           const student = users.find((u) => u.id === e.studentId)
-          return student?.team === user.team
+          return student?.mentor === user.name
         })
 
   const availableStudents =
     user.role === 'admin' || user.role === 'master'
       ? users.filter((u) => u.role === 'student')
-      : users.filter((u) => u.role === 'student' && u.team === user.team)
+      : users.filter((u) => u.role === 'student' && u.mentor === user.name)
 
   const studentTargetObj = users.find((u) => u.id === selectedStudent)
   const targetBeltForInvite = studentTargetObj ? getNextBelt(studentTargetObj.belt || 'Branca') : ''
@@ -748,7 +767,7 @@ export default function Exames() {
         <CardHeader>
           <CardTitle>Alunos em Processo de Exame</CardTitle>
           {user.role === 'teacher' && (
-            <CardDescription>Mostrando alunos da equipe: {user.team}</CardDescription>
+            <CardDescription>Mostrando alunos da sua responsabilidade.</CardDescription>
           )}
         </CardHeader>
         <CardContent>
@@ -771,10 +790,28 @@ export default function Exames() {
                     {exam.status === 'pending_technical_approval' && user.role === 'teacher' && (
                       <Button
                         size="sm"
-                        onClick={() => navigate(`/exames/avaliar/${exam.id}`)}
+                        onClick={() => {
+                          const e = startArenaEvaluation(
+                            exam.studentId,
+                            exam.currentBelt,
+                            exam.targetBelt,
+                            user.name,
+                          )
+                          navigate(`/exames/arena/${e}`)
+                        }}
                         className="bg-indigo-600 hover:bg-indigo-700"
                       >
-                        <ClipboardEdit className="w-4 h-4 mr-1.5" /> Avaliar (Técnico)
+                        <PlayCircle className="w-4 h-4 mr-1.5" /> Iniciar na Arena
+                      </Button>
+                    )}
+                    {exam.status === 'evaluating' && user.role === 'teacher' && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => navigate(`/exames/arena/${exam.id}`)}
+                        className="border-amber-400 text-amber-700 hover:bg-amber-50"
+                      >
+                        Continuar Avaliação
                       </Button>
                     )}
                     {exam.status === 'theory_done' && ['master'].includes(user.role) && (
@@ -807,7 +844,7 @@ export default function Exames() {
               {relevantExams.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center py-6 text-muted-foreground">
-                    Nenhum aluno em processo de exame na sua equipe.
+                    Nenhum aluno em processo de exame sob sua responsabilidade.
                   </TableCell>
                 </TableRow>
               )}
