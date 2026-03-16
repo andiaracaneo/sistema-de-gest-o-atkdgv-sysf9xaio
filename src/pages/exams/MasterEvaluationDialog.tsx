@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { ExamRecord, CriterionEvaluation } from '@/types'
 import { useAppStore } from '@/stores/useAppStore'
 import {
@@ -13,10 +13,9 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Progress } from '@/components/ui/progress'
 import { toast } from '@/hooks/use-toast'
-import { CheckCircle2, XCircle, TrendingUp, ClipboardCheck } from 'lucide-react'
-import { EvolutionChart } from '@/components/exams/EvolutionChart'
+import { CheckCircle2, XCircle, ChevronRight, ChevronLeft, SaveAll } from 'lucide-react'
 
 const CRITERIA_MAP: Record<string, string[]> = {
   'Kids Branca': ['Kibon Dodjá', 'Chagi', 'Raquete', 'Flexibilidade'],
@@ -27,182 +26,275 @@ const CRITERIA_MAP: Record<string, string[]> = {
 const GRADES = ['5', '6', '7', '8', '9', '10']
 
 interface Props {
-  exam: ExamRecord | null
+  exams: ExamRecord[] | null
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-export default function MasterEvaluationDialog({ exam, open, onOpenChange }: Props) {
-  const { masterEvaluateExam, exams } = useAppStore()
-  const [scores, setScores] = useState<Record<string, CriterionEvaluation>>({})
+type GroupScores = Record<string, Record<string, CriterionEvaluation>>
 
-  const previousExam = exams
-    .filter(
-      (e) =>
-        e.studentId === exam?.studentId &&
-        new Date(e.date) < new Date(exam?.date || new Date()) &&
-        e.criteriaDetails,
-    )
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0]
+export default function MasterEvaluationDialog({ exams, open, onOpenChange }: Props) {
+  const { masterEvaluateExam } = useAppStore()
+
+  const [step, setStep] = useState(0)
+  const [scores, setScores] = useState<GroupScores>({})
+  const [approvals, setApprovals] = useState<Record<string, boolean>>({})
+
+  const beltName = exams?.[0]?.currentBelt || 'default'
+  const criteria = useMemo(() => CRITERIA_MAP[beltName] || CRITERIA_MAP['default'], [beltName])
+
+  const isReviewMode = step === criteria.length
 
   useEffect(() => {
-    if (exam && open) {
-      const criteria = CRITERIA_MAP[exam.currentBelt] || CRITERIA_MAP['default']
-      const initial: Record<string, CriterionEvaluation> = {}
-      criteria.forEach((c) => (initial[c] = { score: 10, comment: '' }))
-      setScores(initial)
-    }
-  }, [exam, open])
+    if (exams && open) {
+      const initialScores: GroupScores = {}
+      const initialApprovals: Record<string, boolean> = {}
 
-  const handleSave = (approved: boolean) => {
-    if (!exam) return
-    masterEvaluateExam(exam.id, scores, approved)
-    toast({
-      title: approved ? 'Aluno Aprovado!' : 'Aluno Reprovado',
-      description: 'As notas e comentários foram salvos no perfil do aluno.',
+      exams.forEach((exam) => {
+        initialScores[exam.id] = {}
+        criteria.forEach((c) => {
+          // Initialize with 0 to force user to select a score before proceeding
+          initialScores[exam.id][c] = { score: 0, comment: '' }
+        })
+        initialApprovals[exam.id] = true // Default to approved
+      })
+
+      setScores(initialScores)
+      setApprovals(initialApprovals)
+      setStep(0)
+    }
+  }, [exams, open, criteria])
+
+  const currentCriterion = criteria[step]
+
+  // Check if all students have been graded for the CURRENT item
+  const allCurrentScored = useMemo(() => {
+    if (!exams || !currentCriterion || isReviewMode) return true
+    return exams.every((exam) => scores[exam.id]?.[currentCriterion]?.score >= 5)
+  }, [exams, currentCriterion, scores, isReviewMode])
+
+  const handleScoreChange = (examId: string, val: string) => {
+    if (!val) return
+    setScores((prev) => ({
+      ...prev,
+      [examId]: {
+        ...prev[examId],
+        [currentCriterion]: { ...prev[examId][currentCriterion], score: Number(val) },
+      },
+    }))
+  }
+
+  const handleCommentChange = (examId: string, val: string) => {
+    setScores((prev) => ({
+      ...prev,
+      [examId]: {
+        ...prev[examId],
+        [currentCriterion]: { ...prev[examId][currentCriterion], comment: val },
+      },
+    }))
+  }
+
+  const calculateAverage = (examId: string) => {
+    const studentScores = scores[examId]
+    if (!studentScores) return 0
+    const vals = Object.values(studentScores)
+    if (vals.length === 0) return 0
+    return Math.round(vals.reduce((acc, curr) => acc + curr.score, 0) / vals.length)
+  }
+
+  const handleSaveAll = () => {
+    if (!exams) return
+
+    let approvedCount = 0
+    exams.forEach((exam) => {
+      const isApproved = approvals[exam.id]
+      if (isApproved) approvedCount++
+      masterEvaluateExam(exam.id, scores[exam.id], isApproved)
     })
 
-    // Simulate Automated WhatsApp Notifications based on User Story
-    if (approved) {
-      setTimeout(() => {
-        toast({
-          title: 'Notificação Enviada (WhatsApp)',
-          description: `Certificado de Graduação gerado e enviado com sucesso para ${exam.studentName}.`,
-          className: 'bg-green-50 border-green-200 text-green-800',
-        })
-      }, 600)
-    }
-
-    const hasComments = Object.values(scores).some((c) => c.comment.trim().length > 0)
-    if (hasComments) {
-      setTimeout(() => {
-        toast({
-          title: 'Notificação Enviada (WhatsApp)',
-          description: `Aviso de novo feedback técnico enviado para ${exam.studentName}.`,
-          className: 'bg-blue-50 border-blue-200 text-blue-800',
-        })
-      }, 1200)
-    }
+    toast({
+      title: 'Avaliação da Turma Concluída',
+      description: `${exams.length} alunos avaliados. ${approvedCount} aprovados.`,
+      className: 'bg-green-50 border-green-200 text-green-800',
+    })
 
     onOpenChange(false)
   }
 
-  if (!exam) return null
+  if (!exams || exams.length === 0) return null
+
+  const progressPercentage = ((step + 1) / (criteria.length + 1)) * 100
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader className="border-b pb-4">
-          <DialogTitle className="text-xl text-primary flex items-center gap-2">
-            Avaliação Prática do Mestre
-          </DialogTitle>
-          <DialogDescription>
-            Avaliando aluno <strong>{exam.studentName}</strong> para a faixa{' '}
-            <strong>{exam.targetBelt}</strong>.
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-hidden flex flex-col p-0">
+        <div className="px-6 pt-6 pb-4 border-b bg-slate-50/50">
+          <DialogHeader>
+            <DialogTitle className="text-xl text-primary flex items-center gap-2">
+              Avaliação de Turma: Faixa {beltName}
+            </DialogTitle>
+            <DialogDescription>
+              {isReviewMode
+                ? 'Revise as médias e defina o resultado final para cada aluno.'
+                : `Avaliando o item técnico para todos os ${exams.length} alunos do grupo.`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4 space-y-1">
+            <div className="flex justify-between text-xs font-medium text-slate-500 mb-1">
+              <span>Progresso</span>
+              <span>
+                {step + 1} de {criteria.length + 1}
+              </span>
+            </div>
+            <Progress value={progressPercentage} className="h-2" />
+          </div>
+        </div>
 
-        <Tabs defaultValue="eval" className="w-full mt-2">
-          <TabsList className="w-full grid grid-cols-2 mb-4 bg-slate-100 p-1">
-            <TabsTrigger value="eval" className="flex items-center gap-2">
-              <ClipboardCheck className="w-4 h-4" /> Registrar Notas
-            </TabsTrigger>
-            <TabsTrigger value="evo" className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4" /> Comparar Evolução
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="eval" className="space-y-6 pt-2 outline-none">
+        <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30">
+          {!isReviewMode ? (
             <div className="space-y-6">
-              {Object.entries(scores).map(([criterion, data]) => (
-                <div
-                  key={criterion}
-                  className="space-y-4 p-5 border rounded-xl bg-slate-50/40 shadow-sm relative overflow-hidden"
-                >
-                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/30" />
-                  <Label className="text-base font-bold text-slate-800 tracking-tight">
-                    {criterion}
-                  </Label>
-
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                      Nota Técnica (5 a 10)
-                    </Label>
-                    <ToggleGroup
-                      type="single"
-                      value={data.score.toString()}
-                      onValueChange={(v) => {
-                        if (v)
-                          setScores((s) => ({
-                            ...s,
-                            [criterion]: { ...s[criterion], score: Number(v) },
-                          }))
-                      }}
-                      className="justify-start gap-2"
-                    >
-                      {GRADES.map((g) => (
-                        <ToggleGroupItem
-                          key={g}
-                          value={g}
-                          className="w-12 h-10 rounded-lg border bg-white data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:border-primary shadow-sm hover:bg-slate-100 font-medium transition-all"
-                        >
-                          {g}
-                        </ToggleGroupItem>
-                      ))}
-                    </ToggleGroup>
-                  </div>
-
-                  <div className="space-y-2 pt-1">
-                    <Label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                      Observações / Comentários do Mestre
-                    </Label>
-                    <Textarea
-                      placeholder={`Feedback específico sobre o desempenho em ${criterion}...`}
-                      value={data.comment}
-                      onChange={(e) =>
-                        setScores((s) => ({
-                          ...s,
-                          [criterion]: { ...s[criterion], comment: e.target.value },
-                        }))
-                      }
-                      className="h-20 resize-none bg-white border-slate-200 focus-visible:ring-primary/20 shadow-sm text-sm"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="evo" className="pt-2 outline-none">
-            <div className="p-4 bg-slate-50 border rounded-xl space-y-4">
-              <div className="text-sm text-slate-600">
-                Acompanhe a evolução das notas do aluno no exame atual (em preenchimento) comparado
-                ao seu último exame finalizado.
+              <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 text-center">
+                <h3 className="text-lg font-bold text-primary tracking-tight">
+                  Item Técnico: {currentCriterion}
+                </h3>
               </div>
-              <EvolutionChart
-                currentScores={scores}
-                previousScores={previousExam?.criteriaDetails}
-              />
-            </div>
-          </TabsContent>
-        </Tabs>
 
-        <DialogFooter className="gap-3 sm:gap-0 sticky bottom-0 bg-background pt-4 border-t mt-4 pb-2 z-10">
+              <div className="space-y-4">
+                {exams.map((exam) => (
+                  <div
+                    key={exam.id}
+                    className="p-5 border rounded-xl bg-white shadow-sm relative overflow-hidden flex flex-col md:flex-row gap-6"
+                  >
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-indigo-500/50" />
+                    <div className="w-full md:w-1/3 flex flex-col justify-center">
+                      <Label className="text-base font-bold text-slate-800 tracking-tight">
+                        {exam.studentName}
+                      </Label>
+                      <span className="text-xs text-slate-500 mt-1">Alvo: {exam.targetBelt}</span>
+                    </div>
+
+                    <div className="flex-1 space-y-4">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                          Nota ({currentCriterion})
+                        </Label>
+                        <ToggleGroup
+                          type="single"
+                          value={scores[exam.id]?.[currentCriterion]?.score?.toString() || ''}
+                          onValueChange={(v) => handleScoreChange(exam.id, v)}
+                          className="justify-start gap-2"
+                        >
+                          {GRADES.map((g) => (
+                            <ToggleGroupItem
+                              key={g}
+                              value={g}
+                              className="w-10 h-10 rounded-lg border bg-slate-50 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:border-primary shadow-sm hover:bg-slate-100 font-medium transition-all"
+                            >
+                              {g}
+                            </ToggleGroupItem>
+                          ))}
+                        </ToggleGroup>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                          Observações (Opcional)
+                        </Label>
+                        <Textarea
+                          placeholder="Feedback técnico..."
+                          value={scores[exam.id]?.[currentCriterion]?.comment || ''}
+                          onChange={(e) => handleCommentChange(exam.id, e.target.value)}
+                          className="h-16 resize-none bg-slate-50 border-slate-200 focus-visible:ring-primary/20 text-sm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <h3 className="text-lg font-bold text-slate-800 mb-4">Revisão Final da Turma</h3>
+              {exams.map((exam) => {
+                const avg = calculateAverage(exam.id)
+                const isApproved = approvals[exam.id]
+                return (
+                  <div
+                    key={exam.id}
+                    className="p-4 border rounded-xl bg-white shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4"
+                  >
+                    <div>
+                      <Label className="text-base font-bold text-slate-800">
+                        {exam.studentName}
+                      </Label>
+                      <div className="text-sm text-slate-500 mt-1">
+                        Média Final:{' '}
+                        <span
+                          className={`font-bold ${avg >= 7 ? 'text-green-600' : 'text-red-600'}`}
+                        >
+                          {avg}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex bg-slate-100 p-1 rounded-lg">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={`rounded-md px-4 ${
+                          !isApproved
+                            ? 'bg-white shadow-sm text-red-600 font-bold'
+                            : 'text-slate-500 hover:text-slate-700'
+                        }`}
+                        onClick={() => setApprovals((p) => ({ ...p, [exam.id]: false }))}
+                      >
+                        <XCircle className="w-4 h-4 mr-2" /> Reprovar
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={`rounded-md px-4 ${
+                          isApproved
+                            ? 'bg-white shadow-sm text-green-600 font-bold'
+                            : 'text-slate-500 hover:text-slate-700'
+                        }`}
+                        onClick={() => setApprovals((p) => ({ ...p, [exam.id]: true }))}
+                      >
+                        <CheckCircle2 className="w-4 h-4 mr-2" /> Aprovar
+                      </Button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="p-4 border-t bg-background flex justify-between items-center z-10">
           <Button
             variant="outline"
-            className="border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800 font-medium"
-            onClick={() => handleSave(false)}
+            onClick={() => setStep((s) => Math.max(0, s - 1))}
+            disabled={step === 0}
+            className="font-medium"
           >
-            <XCircle className="w-4 h-4 mr-2" />
-            Reprovar
+            <ChevronLeft className="w-4 h-4 mr-2" /> Anterior
           </Button>
-          <Button
-            className="bg-green-600 hover:bg-green-700 text-white font-medium shadow-sm"
-            onClick={() => handleSave(true)}
-          >
-            <CheckCircle2 className="w-4 h-4 mr-2" /> Aprovar Aluno
-          </Button>
-        </DialogFooter>
+
+          {!isReviewMode ? (
+            <Button
+              onClick={() => setStep((s) => s + 1)}
+              disabled={!allCurrentScored}
+              className="bg-primary text-primary-foreground font-medium min-w-[140px]"
+            >
+              Próximo Item <ChevronRight className="w-4 h-4 ml-2" />
+            </Button>
+          ) : (
+            <Button
+              onClick={handleSaveAll}
+              className="bg-green-600 hover:bg-green-700 text-white font-medium min-w-[140px]"
+            >
+              <SaveAll className="w-4 h-4 mr-2" /> Finalizar Turma
+            </Button>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   )

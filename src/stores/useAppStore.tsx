@@ -101,13 +101,6 @@ const mockUsers: User[] = [
         url: 'https://img.usecurling.com/p/600/400?q=taekwondo%20exam',
         date: '2023-12-10T10:00:00Z',
       },
-      {
-        id: 'm2',
-        title: 'Cerimônia de Entrega da Faixa Amarela',
-        category: 'Entrega de Faixa',
-        url: 'https://img.usecurling.com/p/600/400?q=martial%20arts%20belt',
-        date: '2023-12-15T14:30:00Z',
-      },
     ],
   },
   {
@@ -133,6 +126,26 @@ const mockUsers: User[] = [
     notificationPreferences: { progressUpdates: true, evaluationStatus: true },
   },
   {
+    id: '8',
+    name: 'Lucas Lima',
+    email: 'lucas@atkdgv.com',
+    password: '123',
+    role: 'student',
+    belt: 'Branca',
+    team: 'Equipe Leste',
+    affiliateCode: 'ATK-2024-012',
+    status: 'active',
+    termsAccepted: true,
+    gamification: {
+      points: 20,
+      level: 1,
+      badges: [],
+      evaluations: {},
+      quizStreak: 0,
+      incorrectQuizzes: [],
+    },
+  },
+  {
     id: '2',
     name: 'Maria Souza',
     email: 'aluno2@atkdgv.com',
@@ -151,6 +164,26 @@ const mockUsers: User[] = [
       badges: ['Estudiosa'],
       evaluations: {},
       quizStreak: 2,
+      incorrectQuizzes: [],
+    },
+  },
+  {
+    id: '9',
+    name: 'Sofia Santos',
+    email: 'sofia@atkdgv.com',
+    password: '123',
+    role: 'student',
+    belt: 'Kids Branca',
+    team: 'Equipe Oeste',
+    affiliateCode: 'ATK-2024-018',
+    status: 'active',
+    termsAccepted: true,
+    gamification: {
+      points: 10,
+      level: 1,
+      badges: [],
+      evaluations: {},
+      quizStreak: 0,
       incorrectQuizzes: [],
     },
   },
@@ -235,9 +268,27 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       date: '2026-06-15',
     },
     {
+      id: 'e6',
+      studentId: '8',
+      studentName: 'Lucas Lima',
+      currentBelt: 'Branca',
+      targetBelt: 'Amarela',
+      status: 'authorized_by_professor',
+      date: '2026-06-15',
+    },
+    {
       id: 'e2',
       studentId: '2',
       studentName: 'Maria Souza',
+      currentBelt: 'Kids Branca',
+      targetBelt: 'Kids Amarela',
+      status: 'authorized_by_professor',
+      date: '2026-06-15',
+    },
+    {
+      id: 'e7',
+      studentId: '9',
+      studentName: 'Sofia Santos',
       currentBelt: 'Kids Branca',
       targetBelt: 'Kids Amarela',
       status: 'authorized_by_professor',
@@ -268,38 +319,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         Quebramento: { score: 9, comment: 'Força e precisão adequadas.' },
       },
     },
-    {
-      id: 'e5_old',
-      studentId: '5',
-      studentName: 'Pedro Costa',
-      currentBelt: 'Kids Branca',
-      targetBelt: 'Kids Amarela',
-      status: 'rejected',
-      date: '2025-12-15',
-      practicalScore: 6,
-      criteriaDetails: {
-        'Kibon Dodjá': { score: 7, comment: 'Base ainda um pouco instável.' },
-        Chagi: { score: 6, comment: 'Chute muito baixo.' },
-        Raquete: { score: 6, comment: 'Sem foco no alvo.' },
-        Flexibilidade: { score: 7, comment: 'Precisa alongar mais.' },
-      },
-    },
-    {
-      id: 'e5',
-      studentId: '5',
-      studentName: 'Pedro Costa',
-      currentBelt: 'Kids Branca',
-      targetBelt: 'Kids Amarela',
-      status: 'rejected',
-      date: '2026-06-15',
-      practicalScore: 6,
-      criteriaDetails: {
-        'Kibon Dodjá': { score: 7, comment: 'Base ainda um pouco instável.' },
-        Chagi: { score: 6, comment: 'Chute baixo, lembre de levantar bem o joelho.' },
-        Raquete: { score: 5, comment: 'Falta de foco no alvo.' },
-        Flexibilidade: { score: 6, comment: 'Precisa alongar mais em casa.' },
-      },
-    },
   ])
 
   const [announcements] = useState<Announcement[]>([
@@ -310,13 +329,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       category: 'Event',
       date: new Date().toISOString(),
     },
-    {
-      id: '2',
-      title: 'Feriado Prolongado',
-      description: 'Não haverá treino nesta sexta-feira devido ao feriado nacional.',
-      category: 'Holiday',
-      date: new Date(Date.now() - 86400000).toISOString(),
-    },
   ])
 
   const login = (email: string, password?: string): LoginResult => {
@@ -324,14 +336,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       (u) => u.email === email && (!password || u.password === password),
     )
     if (foundUsers.length === 0) return { success: false, error: 'Credenciais inválidas.' }
-
     const activeOrPending = foundUsers.filter((u) => u.status !== 'rejected')
     if (activeOrPending.length === 0) return { success: false, error: 'Solicitação recusada.' }
-
-    if (foundUsers.length > 1) {
-      return { success: true, multiple: true, accounts: foundUsers }
-    }
-
+    if (foundUsers.length > 1) return { success: true, multiple: true, accounts: foundUsers }
     const found = foundUsers[0]
     if (found.status === 'pending') return { success: false, error: 'Aguarde a aprovação.' }
     setUser(found)
@@ -365,10 +372,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       id: String(Date.now()),
       affiliateCode,
       status: finalStatus,
-      notificationPreferences: {
-        progressUpdates: true,
-        evaluationStatus: true,
-      },
+      notificationPreferences: { progressUpdates: true, evaluationStatus: true },
       gamification: {
         points: 0,
         level: 1,
@@ -419,38 +423,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       if (g.evaluations[area]) return g
       g.evaluations[area] = new Date().toISOString()
       g.points += 100
-      const allAreas: EvaluationArea[] = [
-        'Poomsae',
-        'Kicks',
-        'Self-defense',
-        'Sambo',
-        'General Knowledge',
-      ]
-      if (allAreas.every((a) => !!g.evaluations[a]) && !g.badges.includes('Badge Especial')) {
-        g.badges = [...g.badges, 'Badge Especial']
-      }
       g.level = Math.floor(g.points / 300) + 1
       return g
     })
-
-    setTimeout(() => {
-      setUsers((prev) => {
-        const student = prev.find((u) => u.id === userId)
-        if (student) {
-          toast({
-            title: 'Notificação Administrativa Enviada',
-            description: `Email enviado para andiaracaneo10@gmail.com.`,
-          })
-        }
-        return prev
-      })
-    }, 150)
   }
 
   const answerQuiz = (userId: string, correct: boolean, questionId: number) =>
     updateGamification(userId, (g) => {
       if (!g.incorrectQuizzes) g.incorrectQuizzes = []
-
       if (correct) {
         g.points += 10
         g.quizStreak += 1
@@ -462,9 +442,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         g.incorrectQuizzes = g.incorrectQuizzes.filter((id) => id !== questionId)
       } else {
         g.quizStreak = 0
-        if (!g.incorrectQuizzes.includes(questionId)) {
-          g.incorrectQuizzes.push(questionId)
-        }
+        if (!g.incorrectQuizzes.includes(questionId)) g.incorrectQuizzes.push(questionId)
       }
       g.level = Math.floor(g.points / 300) + 1
       return g
@@ -494,15 +472,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
       const battle = { ...next[idx] }
       const isChallenger = battle.challengerId === userId
-
       if (isChallenger) battle.challengerScore = score
       else battle.opponentScore = score
 
-      if (battle.challengerScore !== undefined && battle.opponentScore === undefined) {
+      if (battle.challengerScore !== undefined && battle.opponentScore === undefined)
         battle.opponentScore = Math.floor(Math.random() * 6)
-      } else if (battle.opponentScore !== undefined && battle.challengerScore === undefined) {
+      else if (battle.opponentScore !== undefined && battle.challengerScore === undefined)
         battle.challengerScore = Math.floor(Math.random() * 6)
-      }
 
       if (battle.challengerScore !== undefined && battle.opponentScore !== undefined) {
         battle.status = 'completed'
@@ -512,32 +488,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
         setTimeout(() => {
           if (battle.winnerId === 'draw') {
-            updateGamification(battle.challengerId, (g) => ({
-              ...g,
-              points: g.points + 20,
-              level: Math.floor((g.points + 20) / 300) + 1,
-            }))
-            updateGamification(battle.opponentId, (g) => ({
-              ...g,
-              points: g.points + 20,
-              level: Math.floor((g.points + 20) / 300) + 1,
-            }))
+            updateGamification(battle.challengerId, (g) => ({ ...g, points: g.points + 20 }))
+            updateGamification(battle.opponentId, (g) => ({ ...g, points: g.points + 20 }))
           } else if (battle.winnerId) {
-            updateGamification(battle.winnerId, (g) => {
-              const newPoints = g.points + 50
-              const newBadges = [...g.badges]
-              if (!newBadges.includes('Vencedor nato')) newBadges.push('Vencedor nato')
-              return {
-                ...g,
-                points: newPoints,
-                badges: newBadges,
-                level: Math.floor(newPoints / 300) + 1,
-              }
-            })
+            updateGamification(battle.winnerId, (g) => ({ ...g, points: g.points + 50 }))
           }
         }, 100)
       }
-
       next[idx] = battle
       return next
     })

@@ -19237,6 +19237,10 @@ var ChevronDown = createLucideIcon("chevron-down", [["path", {
 	d: "m6 9 6 6 6-6",
 	key: "qrunsl"
 }]]);
+var ChevronLeft = createLucideIcon("chevron-left", [["path", {
+	d: "m15 18-6-6 6-6",
+	key: "1wnfg3"
+}]]);
 var ChevronRight = createLucideIcon("chevron-right", [["path", {
 	d: "m9 18 6-6-6-6",
 	key: "mthhwq"
@@ -19307,25 +19311,6 @@ var Circle = createLucideIcon("circle", [["circle", {
 	r: "10",
 	key: "1mglay"
 }]]);
-var ClipboardCheck = createLucideIcon("clipboard-check", [
-	["rect", {
-		width: "8",
-		height: "4",
-		x: "8",
-		y: "2",
-		rx: "1",
-		ry: "1",
-		key: "tgr4d6"
-	}],
-	["path", {
-		d: "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2",
-		key: "116196"
-	}],
-	["path", {
-		d: "m9 14 2 2 4-4",
-		key: "df797q"
-	}]
-]);
 var ClipboardList = createLucideIcon("clipboard-list", [
 	["rect", {
 		width: "8",
@@ -19668,6 +19653,24 @@ var Plus = createLucideIcon("plus", [["path", {
 	d: "M12 5v14",
 	key: "s699le"
 }]]);
+var SaveAll = createLucideIcon("save-all", [
+	["path", {
+		d: "M10 2v3a1 1 0 0 0 1 1h5",
+		key: "1xspal"
+	}],
+	["path", {
+		d: "M18 18v-6a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6",
+		key: "1ra60u"
+	}],
+	["path", {
+		d: "M18 22H4a2 2 0 0 1-2-2V6",
+		key: "pblm9e"
+	}],
+	["path", {
+		d: "M8 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9.172a2 2 0 0 1 1.414.586l2.828 2.828A2 2 0 0 1 22 6.828V16a2 2 0 0 1-2.01 2z",
+		key: "1yve0x"
+	}]
+]);
 var Send = createLucideIcon("send", [["path", {
 	d: "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z",
 	key: "1ffxy3"
@@ -24910,12 +24913,6 @@ var mockUsers = [
 			category: "Exame de Faixa",
 			url: "https://img.usecurling.com/p/600/400?q=taekwondo%20exam",
 			date: "2023-12-10T10:00:00Z"
-		}, {
-			id: "m2",
-			title: "Cerimônia de Entrega da Faixa Amarela",
-			category: "Entrega de Faixa",
-			url: "https://img.usecurling.com/p/600/400?q=martial%20arts%20belt",
-			date: "2023-12-15T14:30:00Z"
 		}]
 	},
 	{
@@ -24944,6 +24941,26 @@ var mockUsers = [
 		}
 	},
 	{
+		id: "8",
+		name: "Lucas Lima",
+		email: "lucas@atkdgv.com",
+		password: "123",
+		role: "student",
+		belt: "Branca",
+		team: "Equipe Leste",
+		affiliateCode: "ATK-2024-012",
+		status: "active",
+		termsAccepted: true,
+		gamification: {
+			points: 20,
+			level: 1,
+			badges: [],
+			evaluations: {},
+			quizStreak: 0,
+			incorrectQuizzes: []
+		}
+	},
+	{
 		id: "2",
 		name: "Maria Souza",
 		email: "aluno2@atkdgv.com",
@@ -24962,6 +24979,26 @@ var mockUsers = [
 			badges: ["Estudiosa"],
 			evaluations: {},
 			quizStreak: 2,
+			incorrectQuizzes: []
+		}
+	},
+	{
+		id: "9",
+		name: "Sofia Santos",
+		email: "sofia@atkdgv.com",
+		password: "123",
+		role: "student",
+		belt: "Kids Branca",
+		team: "Equipe Oeste",
+		affiliateCode: "ATK-2024-018",
+		status: "active",
+		termsAccepted: true,
+		gamification: {
+			points: 10,
+			level: 1,
+			badges: [],
+			evaluations: {},
+			quizStreak: 0,
 			incorrectQuizzes: []
 		}
 	},
@@ -25044,9 +25081,27 @@ var AppProvider = ({ children }) => {
 			date: "2026-06-15"
 		},
 		{
+			id: "e6",
+			studentId: "8",
+			studentName: "Lucas Lima",
+			currentBelt: "Branca",
+			targetBelt: "Amarela",
+			status: "authorized_by_professor",
+			date: "2026-06-15"
+		},
+		{
 			id: "e2",
 			studentId: "2",
 			studentName: "Maria Souza",
+			currentBelt: "Kids Branca",
+			targetBelt: "Kids Amarela",
+			status: "authorized_by_professor",
+			date: "2026-06-15"
+		},
+		{
+			id: "e7",
+			studentId: "9",
+			studentName: "Sofia Santos",
 			currentBelt: "Kids Branca",
 			targetBelt: "Kids Amarela",
 			status: "authorized_by_professor",
@@ -25088,62 +25143,6 @@ var AppProvider = ({ children }) => {
 					comment: "Força e precisão adequadas."
 				}
 			}
-		},
-		{
-			id: "e5_old",
-			studentId: "5",
-			studentName: "Pedro Costa",
-			currentBelt: "Kids Branca",
-			targetBelt: "Kids Amarela",
-			status: "rejected",
-			date: "2025-12-15",
-			practicalScore: 6,
-			criteriaDetails: {
-				"Kibon Dodjá": {
-					score: 7,
-					comment: "Base ainda um pouco instável."
-				},
-				Chagi: {
-					score: 6,
-					comment: "Chute muito baixo."
-				},
-				Raquete: {
-					score: 6,
-					comment: "Sem foco no alvo."
-				},
-				Flexibilidade: {
-					score: 7,
-					comment: "Precisa alongar mais."
-				}
-			}
-		},
-		{
-			id: "e5",
-			studentId: "5",
-			studentName: "Pedro Costa",
-			currentBelt: "Kids Branca",
-			targetBelt: "Kids Amarela",
-			status: "rejected",
-			date: "2026-06-15",
-			practicalScore: 6,
-			criteriaDetails: {
-				"Kibon Dodjá": {
-					score: 7,
-					comment: "Base ainda um pouco instável."
-				},
-				Chagi: {
-					score: 6,
-					comment: "Chute baixo, lembre de levantar bem o joelho."
-				},
-				Raquete: {
-					score: 5,
-					comment: "Falta de foco no alvo."
-				},
-				Flexibilidade: {
-					score: 6,
-					comment: "Precisa alongar mais em casa."
-				}
-			}
 		}
 	]);
 	const [announcements] = (0, import_react.useState)([{
@@ -25152,12 +25151,6 @@ var AppProvider = ({ children }) => {
 		description: "Inscrições abertas para o campeonato estadual que ocorrerá no próximo mês.",
 		category: "Event",
 		date: (/* @__PURE__ */ new Date()).toISOString()
-	}, {
-		id: "2",
-		title: "Feriado Prolongado",
-		description: "Não haverá treino nesta sexta-feira devido ao feriado nacional.",
-		category: "Holiday",
-		date: (/* @__PURE__ */ new Date(Date.now() - 864e5)).toISOString()
 	}]);
 	const login = (email, password) => {
 		const foundUsers = users.filter((u) => u.email === email && (!password || u.password === password));
@@ -25272,25 +25265,9 @@ var AppProvider = ({ children }) => {
 			if (g.evaluations[area]) return g;
 			g.evaluations[area] = (/* @__PURE__ */ new Date()).toISOString();
 			g.points += 100;
-			if ([
-				"Poomsae",
-				"Kicks",
-				"Self-defense",
-				"Sambo",
-				"General Knowledge"
-			].every((a) => !!g.evaluations[a]) && !g.badges.includes("Badge Especial")) g.badges = [...g.badges, "Badge Especial"];
 			g.level = Math.floor(g.points / 300) + 1;
 			return g;
 		});
-		setTimeout(() => {
-			setUsers((prev) => {
-				if (prev.find((u) => u.id === userId)) toast$1({
-					title: "Notificação Administrativa Enviada",
-					description: `Email enviado para andiaracaneo10@gmail.com.`
-				});
-				return prev;
-			});
-		}, 150);
 	};
 	const answerQuiz = (userId, correct, questionId) => updateGamification(userId, (g) => {
 		if (!g.incorrectQuizzes) g.incorrectQuizzes = [];
@@ -25349,25 +25326,16 @@ var AppProvider = ({ children }) => {
 					if (battle.winnerId === "draw") {
 						updateGamification(battle.challengerId, (g) => ({
 							...g,
-							points: g.points + 20,
-							level: Math.floor((g.points + 20) / 300) + 1
+							points: g.points + 20
 						}));
 						updateGamification(battle.opponentId, (g) => ({
 							...g,
-							points: g.points + 20,
-							level: Math.floor((g.points + 20) / 300) + 1
+							points: g.points + 20
 						}));
-					} else if (battle.winnerId) updateGamification(battle.winnerId, (g) => {
-						const newPoints = g.points + 50;
-						const newBadges = [...g.badges];
-						if (!newBadges.includes("Vencedor nato")) newBadges.push("Vencedor nato");
-						return {
-							...g,
-							points: newPoints,
-							badges: newBadges,
-							level: Math.floor(newPoints / 300) + 1
-						};
-					});
+					} else if (battle.winnerId) updateGamification(battle.winnerId, (g) => ({
+						...g,
+						points: g.points + 50
+					}));
 				}, 100);
 			}
 			next[idx] = battle;
@@ -63987,252 +63955,370 @@ var GRADES = [
 	"9",
 	"10"
 ];
-function MasterEvaluationDialog({ exam, open, onOpenChange }) {
-	const { masterEvaluateExam, exams } = useAppStore();
+function MasterEvaluationDialog({ exams, open, onOpenChange }) {
+	const { masterEvaluateExam } = useAppStore();
+	const [step, setStep] = (0, import_react.useState)(0);
 	const [scores, setScores] = (0, import_react.useState)({});
-	const previousExam = exams.filter((e) => e.studentId === exam?.studentId && new Date(e.date) < new Date(exam?.date || /* @__PURE__ */ new Date()) && e.criteriaDetails).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+	const [approvals, setApprovals] = (0, import_react.useState)({});
+	const beltName = exams?.[0]?.currentBelt || "default";
+	const criteria = (0, import_react.useMemo)(() => CRITERIA_MAP[beltName] || CRITERIA_MAP["default"], [beltName]);
+	const isReviewMode = step === criteria.length;
 	(0, import_react.useEffect)(() => {
-		if (exam && open) {
-			const criteria = CRITERIA_MAP[exam.currentBelt] || CRITERIA_MAP["default"];
-			const initial = {};
-			criteria.forEach((c) => initial[c] = {
-				score: 10,
-				comment: ""
+		if (exams && open) {
+			const initialScores = {};
+			const initialApprovals = {};
+			exams.forEach((exam) => {
+				initialScores[exam.id] = {};
+				criteria.forEach((c) => {
+					initialScores[exam.id][c] = {
+						score: 0,
+						comment: ""
+					};
+				});
+				initialApprovals[exam.id] = true;
 			});
-			setScores(initial);
+			setScores(initialScores);
+			setApprovals(initialApprovals);
+			setStep(0);
 		}
-	}, [exam, open]);
-	const handleSave = (approved) => {
-		if (!exam) return;
-		masterEvaluateExam(exam.id, scores, approved);
-		toast$1({
-			title: approved ? "Aluno Aprovado!" : "Aluno Reprovado",
-			description: "As notas e comentários foram salvos no perfil do aluno."
+	}, [
+		exams,
+		open,
+		criteria
+	]);
+	const currentCriterion = criteria[step];
+	const allCurrentScored = (0, import_react.useMemo)(() => {
+		if (!exams || !currentCriterion || isReviewMode) return true;
+		return exams.every((exam) => scores[exam.id]?.[currentCriterion]?.score >= 5);
+	}, [
+		exams,
+		currentCriterion,
+		scores,
+		isReviewMode
+	]);
+	const handleScoreChange = (examId, val) => {
+		if (!val) return;
+		setScores((prev) => ({
+			...prev,
+			[examId]: {
+				...prev[examId],
+				[currentCriterion]: {
+					...prev[examId][currentCriterion],
+					score: Number(val)
+				}
+			}
+		}));
+	};
+	const handleCommentChange = (examId, val) => {
+		setScores((prev) => ({
+			...prev,
+			[examId]: {
+				...prev[examId],
+				[currentCriterion]: {
+					...prev[examId][currentCriterion],
+					comment: val
+				}
+			}
+		}));
+	};
+	const calculateAverage = (examId) => {
+		const studentScores = scores[examId];
+		if (!studentScores) return 0;
+		const vals = Object.values(studentScores);
+		if (vals.length === 0) return 0;
+		return Math.round(vals.reduce((acc, curr) => acc + curr.score, 0) / vals.length);
+	};
+	const handleSaveAll = () => {
+		if (!exams) return;
+		let approvedCount = 0;
+		exams.forEach((exam) => {
+			const isApproved = approvals[exam.id];
+			if (isApproved) approvedCount++;
+			masterEvaluateExam(exam.id, scores[exam.id], isApproved);
 		});
-		if (approved) setTimeout(() => {
-			toast$1({
-				title: "Notificação Enviada (WhatsApp)",
-				description: `Certificado de Graduação gerado e enviado com sucesso para ${exam.studentName}.`,
-				className: "bg-green-50 border-green-200 text-green-800"
-			});
-		}, 600);
-		if (Object.values(scores).some((c) => c.comment.trim().length > 0)) setTimeout(() => {
-			toast$1({
-				title: "Notificação Enviada (WhatsApp)",
-				description: `Aviso de novo feedback técnico enviado para ${exam.studentName}.`,
-				className: "bg-blue-50 border-blue-200 text-blue-800"
-			});
-		}, 1200);
+		toast$1({
+			title: "Avaliação da Turma Concluída",
+			description: `${exams.length} alunos avaliados. ${approvedCount} aprovados.`,
+			className: "bg-green-50 border-green-200 text-green-800"
+		});
 		onOpenChange(false);
 	};
-	if (!exam) return null;
+	if (!exams || exams.length === 0) return null;
+	const progressPercentage = (step + 1) / (criteria.length + 1) * 100;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:93:5",
+		"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:129:5",
 		"data-prohibitions": "[editContent]",
 		open,
 		onOpenChange,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:94:7",
+			"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:130:7",
 			"data-prohibitions": "[editContent]",
-			className: "sm:max-w-[700px] max-h-[90vh] overflow-y-auto",
+			className: "sm:max-w-[800px] max-h-[90vh] overflow-hidden flex flex-col p-0",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
-					"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:95:9",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:131:9",
 					"data-prohibitions": "[editContent]",
-					className: "border-b pb-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-						"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:96:11",
-						"data-prohibitions": "[]",
-						className: "text-xl text-primary flex items-center gap-2",
-						children: "Avaliação Prática do Mestre"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogDescription, {
-						"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:99:11",
+					className: "px-6 pt-6 pb-4 border-b bg-slate-50/50",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
+						"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:132:11",
 						"data-prohibitions": "[editContent]",
-						children: [
-							"Avaliando aluno ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:100:29",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogTitle, {
+							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:133:13",
+							"data-prohibitions": "[editContent]",
+							className: "text-xl text-primary flex items-center gap-2",
+							children: ["Avaliação de Turma: Faixa ", beltName]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogDescription, {
+							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:136:13",
+							"data-prohibitions": "[editContent]",
+							children: isReviewMode ? "Revise as médias e defina o resultado final para cada aluno." : `Avaliando o item técnico para todos os ${exams.length} alunos do grupo.`
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:142:11",
+						"data-prohibitions": "[editContent]",
+						className: "mt-4 space-y-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:143:13",
+							"data-prohibitions": "[editContent]",
+							className: "flex justify-between text-xs font-medium text-slate-500 mb-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:144:15",
+								"data-prohibitions": "[]",
+								children: "Progresso"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:145:15",
 								"data-prohibitions": "[editContent]",
-								children: exam.studentName
-							}),
-							" para a faixa",
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:101:13",
-								"data-prohibitions": "[editContent]",
-								children: exam.targetBelt
-							}),
-							"."
-						]
+								children: [
+									step + 1,
+									" de ",
+									criteria.length + 1
+								]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Progress, {
+							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:149:13",
+							"data-prohibitions": "[editContent]",
+							value: progressPercentage,
+							className: "h-2"
+						})]
 					})]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tabs, {
-					"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:105:9",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:153:9",
 					"data-prohibitions": "[editContent]",
-					defaultValue: "eval",
-					className: "w-full mt-2",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TabsList, {
-							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:106:11",
-							"data-prohibitions": "[]",
-							className: "w-full grid grid-cols-2 mb-4 bg-slate-100 p-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TabsTrigger, {
-								"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:107:13",
-								"data-prohibitions": "[]",
-								value: "eval",
-								className: "flex items-center gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardCheck, {
-									"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:108:15",
-									"data-prohibitions": "[editContent]",
-									className: "w-4 h-4"
-								}), " Registrar Notas"]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TabsTrigger, {
-								"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:110:13",
-								"data-prohibitions": "[]",
-								value: "evo",
-								className: "flex items-center gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TrendingUp, {
-									"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:111:15",
-									"data-prohibitions": "[editContent]",
-									className: "w-4 h-4"
-								}), " Comparar Evolução"]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsContent, {
-							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:115:11",
+					className: "flex-1 overflow-y-auto p-6 bg-slate-50/30",
+					children: !isReviewMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:155:13",
+						"data-prohibitions": "[editContent]",
+						className: "space-y-6",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:156:15",
 							"data-prohibitions": "[editContent]",
-							value: "eval",
-							className: "space-y-6 pt-2 outline-none",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:116:13",
+							className: "bg-primary/10 border border-primary/20 rounded-lg p-4 text-center",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+								"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:157:17",
 								"data-prohibitions": "[editContent]",
-								className: "space-y-6",
-								children: Object.entries(scores).map(([criterion, data]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:118:17",
-									"data-prohibitions": "[editContent]",
-									className: "space-y-4 p-5 border rounded-xl bg-slate-50/40 shadow-sm relative overflow-hidden",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:122:19",
-											"data-prohibitions": "[editContent]",
-											className: "absolute left-0 top-0 bottom-0 w-1 bg-primary/30"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-											"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:123:19",
+								className: "text-lg font-bold text-primary tracking-tight",
+								children: ["Item Técnico: ", currentCriterion]
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:162:15",
+							"data-prohibitions": "[editContent]",
+							className: "space-y-4",
+							children: exams.map((exam) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:164:19",
+								"data-prohibitions": "[editContent]",
+								className: "p-5 border rounded-xl bg-white shadow-sm relative overflow-hidden flex flex-col md:flex-row gap-6",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:168:21",
+										"data-prohibitions": "[editContent]",
+										className: "absolute left-0 top-0 bottom-0 w-1 bg-indigo-500/50"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:169:21",
+										"data-prohibitions": "[editContent]",
+										className: "w-full md:w-1/3 flex flex-col justify-center",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
+											"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:170:23",
 											"data-prohibitions": "[editContent]",
 											className: "text-base font-bold text-slate-800 tracking-tight",
-											children: criterion
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:127:19",
+											children: exam.studentName
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:173:23",
+											"data-prohibitions": "[editContent]",
+											className: "text-xs text-slate-500 mt-1",
+											children: ["Alvo: ", exam.targetBelt]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:176:21",
+										"data-prohibitions": "[editContent]",
+										className: "flex-1 space-y-4",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:177:23",
 											"data-prohibitions": "[editContent]",
 											className: "space-y-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-												"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:128:21",
-												"data-prohibitions": "[]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Label$2, {
+												"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:178:25",
+												"data-prohibitions": "[editContent]",
 												className: "text-xs font-semibold text-slate-500 uppercase tracking-wider",
-												children: "Nota Técnica (5 a 10)"
+												children: [
+													"Nota (",
+													currentCriterion,
+													")"
+												]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleGroup, {
-												"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:131:21",
+												"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:181:25",
 												"data-prohibitions": "[editContent]",
 												type: "single",
-												value: data.score.toString(),
-												onValueChange: (v) => {
-													if (v) setScores((s) => ({
-														...s,
-														[criterion]: {
-															...s[criterion],
-															score: Number(v)
-														}
-													}));
-												},
+												value: scores[exam.id]?.[currentCriterion]?.score?.toString() || "",
+												onValueChange: (v) => handleScoreChange(exam.id, v),
 												className: "justify-start gap-2",
 												children: GRADES.map((g) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleGroupItem, {
-													"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:144:25",
+													"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:188:29",
 													"data-prohibitions": "[editContent]",
 													value: g,
-													className: "w-12 h-10 rounded-lg border bg-white data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:border-primary shadow-sm hover:bg-slate-100 font-medium transition-all",
+													className: "w-10 h-10 rounded-lg border bg-slate-50 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:border-primary shadow-sm hover:bg-slate-100 font-medium transition-all",
 													children: g
 												}, g))
 											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:155:19",
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:198:23",
 											"data-prohibitions": "[]",
-											className: "space-y-2 pt-1",
+											className: "space-y-2",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-												"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:156:21",
+												"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:199:25",
 												"data-prohibitions": "[]",
 												className: "text-xs font-semibold text-slate-500 uppercase tracking-wider",
-												children: "Observações / Comentários do Mestre"
+												children: "Observações (Opcional)"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Textarea, {
-												"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:159:21",
+												"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:202:25",
 												"data-prohibitions": "[editContent]",
-												placeholder: `Feedback específico sobre o desempenho em ${criterion}...`,
-												value: data.comment,
-												onChange: (e) => setScores((s) => ({
-													...s,
-													[criterion]: {
-														...s[criterion],
-														comment: e.target.value
-													}
-												})),
-												className: "h-20 resize-none bg-white border-slate-200 focus-visible:ring-primary/20 shadow-sm text-sm"
+												placeholder: "Feedback técnico...",
+												value: scores[exam.id]?.[currentCriterion]?.comment || "",
+												onChange: (e) => handleCommentChange(exam.id, e.target.value),
+												className: "h-16 resize-none bg-slate-50 border-slate-200 focus-visible:ring-primary/20 text-sm"
 											})]
-										})
-									]
-								}, criterion))
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsContent, {
-							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:176:11",
+										})]
+									})
+								]
+							}, exam.id))
+						})]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:215:13",
+						"data-prohibitions": "[editContent]",
+						className: "space-y-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:216:15",
 							"data-prohibitions": "[]",
-							value: "evo",
-							className: "pt-2 outline-none",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:177:13",
-								"data-prohibitions": "[]",
-								className: "p-4 bg-slate-50 border rounded-xl space-y-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:178:15",
-									"data-prohibitions": "[]",
-									className: "text-sm text-slate-600",
-									children: "Acompanhe a evolução das notas do aluno no exame atual (em preenchimento) comparado ao seu último exame finalizado."
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EvolutionChart, {
-									"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:182:15",
+							className: "text-lg font-bold text-slate-800 mb-4",
+							children: "Revisão Final da Turma"
+						}), exams.map((exam) => {
+							const avg = calculateAverage(exam.id);
+							const isApproved = approvals[exam.id];
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:221:19",
+								"data-prohibitions": "[editContent]",
+								className: "p-4 border rounded-xl bg-white shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:225:21",
 									"data-prohibitions": "[editContent]",
-									currentScores: scores,
-									previousScores: previousExam?.criteriaDetails
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
+										"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:226:23",
+										"data-prohibitions": "[editContent]",
+										className: "text-base font-bold text-slate-800",
+										children: exam.studentName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:229:23",
+										"data-prohibitions": "[editContent]",
+										className: "text-sm text-slate-500 mt-1",
+										children: [
+											"Média Final:",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:231:25",
+												"data-prohibitions": "[editContent]",
+												className: `font-bold ${avg >= 7 ? "text-green-600" : "text-red-600"}`,
+												children: avg
+											})
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:238:21",
+									"data-prohibitions": "[editContent]",
+									className: "flex bg-slate-100 p-1 rounded-lg",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+										"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:239:23",
+										"data-prohibitions": "[editContent]",
+										variant: "ghost",
+										size: "sm",
+										className: `rounded-md px-4 ${!isApproved ? "bg-white shadow-sm text-red-600 font-bold" : "text-slate-500 hover:text-slate-700"}`,
+										onClick: () => setApprovals((p) => ({
+											...p,
+											[exam.id]: false
+										})),
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, {
+											"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:249:25",
+											"data-prohibitions": "[editContent]",
+											className: "w-4 h-4 mr-2"
+										}), " Reprovar"]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+										"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:251:23",
+										"data-prohibitions": "[editContent]",
+										variant: "ghost",
+										size: "sm",
+										className: `rounded-md px-4 ${isApproved ? "bg-white shadow-sm text-green-600 font-bold" : "text-slate-500 hover:text-slate-700"}`,
+										onClick: () => setApprovals((p) => ({
+											...p,
+											[exam.id]: true
+										})),
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, {
+											"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:261:25",
+											"data-prohibitions": "[editContent]",
+											className: "w-4 h-4 mr-2"
+										}), " Aprovar"]
+									})]
 								})]
-							})
-						})
-					]
+							}, exam.id);
+						})]
+					})
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogFooter, {
-					"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:190:9",
-					"data-prohibitions": "[]",
-					className: "gap-3 sm:gap-0 sticky bottom-0 bg-background pt-4 border-t mt-4 pb-2 z-10",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:271:9",
+					"data-prohibitions": "[editContent]",
+					className: "p-4 border-t bg-background flex justify-between items-center z-10",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-						"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:191:11",
+						"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:272:11",
 						"data-prohibitions": "[]",
 						variant: "outline",
-						className: "border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800 font-medium",
-						onClick: () => handleSave(false),
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, {
-							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:196:13",
+						onClick: () => setStep((s) => Math.max(0, s - 1)),
+						disabled: step === 0,
+						className: "font-medium",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, {
+							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:278:13",
 							"data-prohibitions": "[editContent]",
 							className: "w-4 h-4 mr-2"
-						}), "Reprovar"]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-						"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:199:11",
+						}), " Anterior"]
+					}), !isReviewMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+						"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:282:13",
 						"data-prohibitions": "[]",
-						className: "bg-green-600 hover:bg-green-700 text-white font-medium shadow-sm",
-						onClick: () => handleSave(true),
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, {
-							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:203:13",
+						onClick: () => setStep((s) => s + 1),
+						disabled: !allCurrentScored,
+						className: "bg-primary text-primary-foreground font-medium min-w-[140px]",
+						children: ["Próximo Item ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, {
+							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:287:28",
+							"data-prohibitions": "[editContent]",
+							className: "w-4 h-4 ml-2"
+						})]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+						"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:290:13",
+						"data-prohibitions": "[]",
+						onClick: handleSaveAll,
+						className: "bg-green-600 hover:bg-green-700 text-white font-medium min-w-[140px]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SaveAll, {
+							"data-uid": "src/pages/exams/MasterEvaluationDialog.tsx:294:15",
 							"data-prohibitions": "[editContent]",
 							className: "w-4 h-4 mr-2"
-						}), " Aprovar Aluno"]
+						}), " Finalizar Turma"]
 					})]
 				})
 			]
@@ -64242,7 +64328,7 @@ function MasterEvaluationDialog({ exam, open, onOpenChange }) {
 //#endregion
 //#region src/pages/exams/MasterEvaluationList.tsx
 function MasterEvaluationList({ exams }) {
-	const [selectedExam, setSelectedExam] = (0, import_react.useState)(null);
+	const [selectedGroup, setSelectedGroup] = (0, import_react.useState)(null);
 	const authorizedExams = exams.filter((e) => e.status === "authorized_by_professor");
 	const examsByBelt = (0, import_react.useMemo)(() => {
 		const groups = {};
@@ -64253,125 +64339,116 @@ function MasterEvaluationList({ exams }) {
 		return groups;
 	}, [authorizedExams]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-		"data-uid": "src/pages/exams/MasterEvaluationList.tsx:35:5",
+		"data-uid": "src/pages/exams/MasterEvaluationList.tsx:36:5",
 		"data-prohibitions": "[editContent]",
 		className: "border border-slate-200 shadow-sm",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-				"data-uid": "src/pages/exams/MasterEvaluationList.tsx:36:7",
+				"data-uid": "src/pages/exams/MasterEvaluationList.tsx:37:7",
 				"data-prohibitions": "[]",
 				className: "bg-slate-50/50 border-b border-slate-100 pb-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-					"data-uid": "src/pages/exams/MasterEvaluationList.tsx:37:9",
-					"data-prohibitions": "[]",
-					className: "text-xl text-slate-800",
-					children: "Alunos Autorizados"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
 					"data-uid": "src/pages/exams/MasterEvaluationList.tsx:38:9",
 					"data-prohibitions": "[]",
-					children: "Selecione um aluno para iniciar a avaliação prática."
+					className: "text-xl text-slate-800",
+					children: "Turmas Autorizadas para Exame"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
+					"data-uid": "src/pages/exams/MasterEvaluationList.tsx:39:9",
+					"data-prohibitions": "[]",
+					children: "Inicie a avaliação prática por grupo de graduação para manter a consistência e agilidade."
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-				"data-uid": "src/pages/exams/MasterEvaluationList.tsx:40:7",
+				"data-uid": "src/pages/exams/MasterEvaluationList.tsx:43:7",
 				"data-prohibitions": "[editContent]",
 				className: "pt-6 space-y-8",
 				children: Object.keys(examsByBelt).length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					"data-uid": "src/pages/exams/MasterEvaluationList.tsx:42:11",
+					"data-uid": "src/pages/exams/MasterEvaluationList.tsx:45:11",
 					"data-prohibitions": "[]",
 					className: "text-center py-10 text-slate-500 bg-slate-50 rounded-lg border border-dashed",
-					children: "Nenhum aluno aguardando avaliação prática no momento."
+					children: "Nenhuma turma aguardando avaliação prática no momento."
 				}) : Object.entries(examsByBelt).map(([belt, beltExams]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/pages/exams/MasterEvaluationList.tsx:47:13",
+					"data-uid": "src/pages/exams/MasterEvaluationList.tsx:50:13",
 					"data-prohibitions": "[editContent]",
-					className: "space-y-3",
+					className: "space-y-3 bg-white border border-slate-100 p-4 rounded-xl shadow-sm",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/pages/exams/MasterEvaluationList.tsx:48:15",
+						"data-uid": "src/pages/exams/MasterEvaluationList.tsx:54:15",
 						"data-prohibitions": "[editContent]",
-						className: "flex items-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-							"data-uid": "src/pages/exams/MasterEvaluationList.tsx:49:17",
-							"data-prohibitions": "[editContent]",
-							variant: "outline",
-							className: "text-sm px-3 py-1 bg-indigo-50 text-indigo-700 border-indigo-100",
-							children: belt
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-3 border-slate-100",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							"data-uid": "src/pages/exams/MasterEvaluationList.tsx:55:17",
 							"data-prohibitions": "[editContent]",
-							className: "text-sm text-muted-foreground font-medium",
-							children: [
-								"(",
-								beltExams.length,
-								" alunos)"
-							]
+							className: "flex items-center gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
+								"data-uid": "src/pages/exams/MasterEvaluationList.tsx:56:19",
+								"data-prohibitions": "[editContent]",
+								variant: "outline",
+								className: "text-sm px-3 py-1 bg-indigo-50 text-indigo-700 border-indigo-200 shadow-sm",
+								children: belt
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								"data-uid": "src/pages/exams/MasterEvaluationList.tsx:62:19",
+								"data-prohibitions": "[editContent]",
+								className: "text-sm text-slate-500 font-medium",
+								children: [
+									beltExams.length,
+									" ",
+									beltExams.length === 1 ? "aluno" : "alunos"
+								]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+							"data-uid": "src/pages/exams/MasterEvaluationList.tsx:66:17",
+							"data-prohibitions": "[]",
+							onClick: () => setSelectedGroup(beltExams),
+							className: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm w-full sm:w-auto",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, {
+								"data-uid": "src/pages/exams/MasterEvaluationList.tsx:70:19",
+								"data-prohibitions": "[editContent]",
+								className: "w-4 h-4 mr-2"
+							}), "Avaliar Turma"]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/exams/MasterEvaluationList.tsx:59:15",
+						"data-uid": "src/pages/exams/MasterEvaluationList.tsx:75:15",
 						"data-prohibitions": "[editContent]",
-						className: "rounded-lg border bg-white overflow-hidden shadow-sm",
+						className: "rounded-lg overflow-hidden border border-slate-100",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
-							"data-uid": "src/pages/exams/MasterEvaluationList.tsx:60:17",
+							"data-uid": "src/pages/exams/MasterEvaluationList.tsx:76:17",
 							"data-prohibitions": "[editContent]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
-								"data-uid": "src/pages/exams/MasterEvaluationList.tsx:61:19",
+								"data-uid": "src/pages/exams/MasterEvaluationList.tsx:77:19",
 								"data-prohibitions": "[]",
-								className: "bg-slate-50",
+								className: "bg-slate-50/50",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-									"data-uid": "src/pages/exams/MasterEvaluationList.tsx:62:21",
+									"data-uid": "src/pages/exams/MasterEvaluationList.tsx:78:21",
 									"data-prohibitions": "[]",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-											"data-uid": "src/pages/exams/MasterEvaluationList.tsx:63:23",
-											"data-prohibitions": "[]",
-											children: "Aluno"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-											"data-uid": "src/pages/exams/MasterEvaluationList.tsx:64:23",
-											"data-prohibitions": "[]",
-											children: "Faixa Pretendida"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-											"data-uid": "src/pages/exams/MasterEvaluationList.tsx:65:23",
-											"data-prohibitions": "[]",
-											className: "text-right",
-											children: "Ação"
-										})
-									]
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+										"data-uid": "src/pages/exams/MasterEvaluationList.tsx:79:23",
+										"data-prohibitions": "[]",
+										children: "Aluno"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+										"data-uid": "src/pages/exams/MasterEvaluationList.tsx:80:23",
+										"data-prohibitions": "[]",
+										className: "text-right",
+										children: "Faixa Pretendida"
+									})]
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableBody, {
-								"data-uid": "src/pages/exams/MasterEvaluationList.tsx:68:19",
+								"data-uid": "src/pages/exams/MasterEvaluationList.tsx:83:19",
 								"data-prohibitions": "[editContent]",
 								children: beltExams.map((exam) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-									"data-uid": "src/pages/exams/MasterEvaluationList.tsx:70:23",
+									"data-uid": "src/pages/exams/MasterEvaluationList.tsx:85:23",
 									"data-prohibitions": "[editContent]",
-									className: "hover:bg-slate-50/50",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-											"data-uid": "src/pages/exams/MasterEvaluationList.tsx:71:25",
-											"data-prohibitions": "[editContent]",
-											className: "font-medium text-slate-700",
-											children: exam.studentName
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-											"data-uid": "src/pages/exams/MasterEvaluationList.tsx:74:25",
-											"data-prohibitions": "[editContent]",
-											className: "text-slate-600",
-											children: exam.targetBelt
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-											"data-uid": "src/pages/exams/MasterEvaluationList.tsx:75:25",
-											"data-prohibitions": "[]",
-											className: "text-right",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-												"data-uid": "src/pages/exams/MasterEvaluationList.tsx:76:27",
-												"data-prohibitions": "[]",
-												size: "sm",
-												onClick: () => setSelectedExam(exam),
-												className: "shadow-sm bg-primary text-primary-foreground hover:bg-primary/90",
-												children: "Avaliar"
-											})
-										})
-									]
+									className: "hover:bg-slate-50/30",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+										"data-uid": "src/pages/exams/MasterEvaluationList.tsx:86:25",
+										"data-prohibitions": "[editContent]",
+										className: "font-medium text-slate-700",
+										children: exam.studentName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+										"data-uid": "src/pages/exams/MasterEvaluationList.tsx:89:25",
+										"data-prohibitions": "[editContent]",
+										className: "text-slate-600 text-right",
+										children: exam.targetBelt
+									})]
 								}, exam.id))
 							})]
 						})
@@ -64379,11 +64456,11 @@ function MasterEvaluationList({ exams }) {
 				}, belt))
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MasterEvaluationDialog, {
-				"data-uid": "src/pages/exams/MasterEvaluationList.tsx:94:7",
+				"data-uid": "src/pages/exams/MasterEvaluationList.tsx:102:7",
 				"data-prohibitions": "[editContent]",
-				exam: selectedExam,
-				open: !!selectedExam,
-				onOpenChange: (o) => !o && setSelectedExam(null)
+				exams: selectedGroup,
+				open: !!selectedGroup,
+				onOpenChange: (o) => !o && setSelectedGroup(null)
 			})
 		]
 	});
@@ -65963,4 +66040,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppProvider, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-qOntNA1U.js.map
+//# sourceMappingURL=index-6htn71ib.js.map
