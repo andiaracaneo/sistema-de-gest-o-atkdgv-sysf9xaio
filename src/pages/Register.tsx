@@ -53,11 +53,13 @@ const regularBelts = [
   'Faixa Preta 5ºDan',
 ]
 
-function InputField({ label, id, ...props }: any) {
+function InputField({ label, id, required, ...props }: any) {
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} {...props} />
+      <Label htmlFor={id}>
+        {label} {required && <span className="text-destructive">*</span>}
+      </Label>
+      <Input id={id} required={required} {...props} />
     </div>
   )
 }
@@ -218,7 +220,9 @@ export default function Register() {
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="profile">Perfil de Usuário</Label>
+                    <Label htmlFor="profile">
+                      Perfil de Usuário <span className="text-destructive">*</span>
+                    </Label>
                     <Select value={f.profile} onValueChange={(v) => handleChange('profile', v)}>
                       <SelectTrigger id="profile">
                         <SelectValue placeholder="Selecione..." />
@@ -239,7 +243,9 @@ export default function Register() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {f.profile === 'teacher' ? (
                     <div className="space-y-2">
-                      <Label htmlFor="name">Nome completo do professor</Label>
+                      <Label htmlFor="name">
+                        Nome completo do professor <span className="text-destructive">*</span>
+                      </Label>
                       <Select value={f.name} onValueChange={(v) => handleChange('name', v)}>
                         <SelectTrigger id="name">
                           <SelectValue placeholder="Selecione seu nome..." />
@@ -353,7 +359,9 @@ export default function Register() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {f.profile === 'student' && (
                     <div className="space-y-2">
-                      <Label htmlFor="mentor">Professor Responsável</Label>
+                      <Label htmlFor="mentor">
+                        Professor Responsável <span className="text-destructive">*</span>
+                      </Label>
                       <Select value={f.mentor} onValueChange={(v) => handleChange('mentor', v)}>
                         <SelectTrigger id="mentor">
                           <SelectValue placeholder="Selecione..." />
@@ -371,7 +379,8 @@ export default function Register() {
 
                   <div className="space-y-2">
                     <Label htmlFor="team">
-                      Academia / Unidade {f.profile === 'student' && '*'}
+                      Academia / Unidade{' '}
+                      {f.profile === 'student' && <span className="text-destructive">*</span>}
                     </Label>
                     <Select value={f.team} onValueChange={(v) => handleChange('team', v)}>
                       <SelectTrigger id="team">
@@ -389,7 +398,8 @@ export default function Register() {
 
                   <div className="space-y-2">
                     <Label htmlFor="belt">
-                      Graduação / Faixa Atual {f.profile === 'student' && '*'}
+                      Graduação / Faixa Atual{' '}
+                      {f.profile === 'student' && <span className="text-destructive">*</span>}
                     </Label>
                     <Select
                       disabled={availableBelts.length === 0}
