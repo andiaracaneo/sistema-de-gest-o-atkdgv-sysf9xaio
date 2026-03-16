@@ -2022,6 +2022,11 @@ body{
   border-color: rgb(224 231 255 / var(--tw-border-opacity, 1));
 }
 
+.border-indigo-200{
+  --tw-border-opacity: 1;
+  border-color: rgb(199 210 254 / var(--tw-border-opacity, 1));
+}
+
 .border-indigo-50{
   --tw-border-opacity: 1;
   border-color: rgb(238 242 255 / var(--tw-border-opacity, 1));
@@ -2976,6 +2981,11 @@ body{
 
 .text-indigo-700\/80{
   color: rgb(67 56 202 / 0.8);
+}
+
+.text-indigo-800{
+  --tw-text-opacity: 1;
+  color: rgb(55 48 163 / var(--tw-text-opacity, 1));
 }
 
 .text-indigo-900{
@@ -4838,6 +4848,10 @@ body{
 
   .md\:absolute{
     position: absolute;
+  }
+
+  .md\:col-span-2{
+    grid-column: span 2 / span 2;
   }
 
   .md\:col-span-4{

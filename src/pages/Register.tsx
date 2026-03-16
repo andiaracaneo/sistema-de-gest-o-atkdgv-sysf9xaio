@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
-import { AlertCircle, CheckCircle2, Building, CreditCard, UploadCloud } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Building, CreditCard, UploadCloud, Key } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Select,
@@ -79,6 +79,7 @@ export default function Register() {
   }, [data.birthDate])
 
   const needsPayment = data.role === 'student' || data.role === 'teacher'
+  const isManagement = data.role === 'admin' || data.role === 'master'
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -87,6 +88,12 @@ export default function Register() {
 
     if (!data.name || !data.email || !data.password)
       return setError('Preencha os campos obrigatórios básicos.')
+
+    if (isManagement) {
+      if (!data.approvalKey) return setError('A chave de aprovação é obrigatória.')
+      if (data.approvalKey !== 'Impulsionamento2026')
+        return setError('Chave de aprovação inválida.')
+    }
 
     if (data.role === 'student') {
       if (!data.birthDate || !data.cpf || !data.phone || !data.belt)
@@ -101,23 +108,26 @@ export default function Register() {
       if (!data.termsAccepted) return setError('Aceite os Termos de Responsabilidade.')
     }
 
+    const { approvalKey, ...userData } = data
+
     const ok = registerUser({
-      ...data,
-      role: data.role as Role,
-      team: data.role !== 'admin' ? 'Equipe Padrão' : undefined,
+      ...userData,
+      role: userData.role as Role,
+      team: userData.role !== 'admin' ? 'Equipe Padrão' : undefined,
+      status: 'active',
       belt:
-        data.role === 'student'
-          ? (data.belt as Belt)
-          : data.role === 'teacher'
+        userData.role === 'student'
+          ? (userData.belt as Belt)
+          : userData.role === 'teacher'
             ? 'Preta'
             : undefined,
     } as any)
 
     if (!ok) return setError('Já existe um perfil com este mesmo nome, e-mail ou CPF.')
 
-    if (data.role === 'admin' || data.role === 'master') {
-      setSuccessMsg('Cadastro realizado! Requer aprovação manual da Mestra.')
-      setTimeout(() => navigate('/'), 6000)
+    if (isManagement) {
+      setSuccessMsg('Cadastro aprovado! Redirecionando...')
+      setTimeout(() => navigate('/dashboard'), 2000)
     } else {
       navigate('/dashboard')
     }
@@ -172,6 +182,33 @@ export default function Register() {
 
               {data.role && (
                 <div className="space-y-6 animate-fade-in">
+                  {isManagement && (
+                    <div className="space-y-6 p-5 bg-slate-50 border rounded-xl shadow-sm">
+                      <div className="bg-indigo-50 text-indigo-800 p-4 rounded-md border border-indigo-200">
+                        <p className="font-medium text-center">
+                          O cadastro para cargos de gestão requer uma chave de aprovação para
+                          liberação automática.
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-3 md:col-span-2 max-w-sm">
+                          <h3 className="font-bold text-slate-800 flex items-center gap-2">
+                            <Key className="w-5 h-5 text-primary" /> Liberação de Acesso
+                          </h3>
+                          <InputRow
+                            f="approvalKey"
+                            l="Chave de Aprovação"
+                            t="password"
+                            r
+                            value={data.approvalKey}
+                            onChange={update}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {needsPayment && (
                     <div className="space-y-6 p-5 bg-slate-50 border rounded-xl shadow-sm">
                       <div className="bg-amber-50 text-amber-800 p-4 rounded-md border border-amber-200">

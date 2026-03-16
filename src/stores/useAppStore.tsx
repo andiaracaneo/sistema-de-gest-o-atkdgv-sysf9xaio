@@ -358,11 +358,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     const affiliateCode = `ATK-${new Date().getFullYear()}-${String(users.length + 1).padStart(3, '0')}`
     const isPendingAdmin = data.role === 'admin' || data.role === 'master'
+    const finalStatus = data.status || (isPendingAdmin ? 'pending' : 'active')
+
     const newUser: User = {
       ...data,
       id: String(Date.now()),
       affiliateCode,
-      status: isPendingAdmin ? 'pending' : 'active',
+      status: finalStatus,
       notificationPreferences: {
         progressUpdates: true,
         evaluationStatus: true,
@@ -377,7 +379,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       },
     }
     setUsers((prev) => [...prev, newUser])
-    if (isPendingAdmin)
+    if (finalStatus === 'pending')
       toast({ title: 'Notificação do Sistema', description: 'Aguarde aprovação.', duration: 6000 })
     else setUser(newUser)
     return true
