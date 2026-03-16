@@ -179,27 +179,40 @@ export function AchievementsGallery() {
               <History className="w-5 h-5 text-slate-400" /> Histórico de Graduações (Portfólio
               Técnico)
             </h3>
-            <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin">
-              {approvedExams.map((exam) => (
+            <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin p-1">
+              {approvedExams.map((exam, index) => (
                 <ExamMirrorDialog key={exam.id} exam={exam}>
-                  <div className="cursor-pointer group flex flex-col items-center min-w-[120px] p-4 bg-slate-50 border border-slate-200 rounded-xl hover:border-indigo-300 hover:bg-indigo-50/50 transition-all shadow-sm">
-                    <div className="bg-indigo-100 p-2 rounded-full mb-3 group-hover:scale-110 transition-transform">
-                      <Trophy className="w-6 h-6 text-indigo-600" />
+                  <div
+                    className="cursor-pointer group flex flex-col items-center min-w-[140px] p-5 bg-white border border-slate-200 rounded-xl hover:border-indigo-400 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 animate-in fade-in slide-in-from-bottom-4"
+                    style={{ animationDelay: `${index * 100}ms`, fillMode: 'both' }}
+                  >
+                    <div className="relative mb-3">
+                      <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 p-3 rounded-full group-hover:scale-110 transition-transform duration-300 shadow-inner">
+                        <Trophy className="w-8 h-8 text-indigo-600" />
+                      </div>
+                      {(exam.theoreticalScore !== undefined || exam.theoreticalAnswers) && (
+                        <div
+                          className="absolute -bottom-2 -right-2 bg-emerald-500 rounded-full p-1.5 border-2 border-white shadow-sm z-10 animate-in zoom-in"
+                          title="Prova Teórica Vinculada"
+                        >
+                          <BookOpen className="w-3.5 h-3.5 text-white" />
+                        </div>
+                      )}
                     </div>
-                    <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1">
-                      Conquistou:
+                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1.5">
+                      Conquista
                     </span>
-                    <span className="font-bold text-slate-800 text-center leading-tight">
+                    <span className="font-black text-slate-800 text-center leading-tight mb-1">
                       {exam.targetBelt}
                     </span>
-                    <span className="text-[10px] text-slate-400 mt-2">
+                    <span className="text-xs text-slate-500 font-medium mb-3">
                       {new Date(exam.date).toLocaleDateString('pt-BR')}
                     </span>
                     <Badge
                       variant="outline"
-                      className="mt-2 text-[10px] bg-white border-indigo-200 text-indigo-700"
+                      className="text-[10px] bg-slate-50 border-indigo-200 text-indigo-700 group-hover:bg-indigo-600 group-hover:text-white transition-colors"
                     >
-                      Ver Espelho
+                      Ver Detalhes
                     </Badge>
                   </div>
                 </ExamMirrorDialog>

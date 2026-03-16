@@ -1,4 +1,5 @@
 import { Link, Outlet, useLocation, Navigate } from 'react-router-dom'
+import { Suspense } from 'react'
 import { useAppStore } from '@/stores/useAppStore'
 import {
   Sidebar,
@@ -30,13 +31,25 @@ import {
 } from 'lucide-react'
 import logoImg from '../assets/logo-atkdgv_2022-ed746.png'
 
+const GlobalLoader = () => (
+  <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
+    <div className="flex flex-col items-center space-y-4 animate-in fade-in duration-500">
+      <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+      <p className="text-slate-500 font-medium animate-pulse text-sm">Carregando Tela...</p>
+    </div>
+  </div>
+)
+
 export function Layout() {
   const location = useLocation()
-  const { user, logout } = useAppStore()
+  const { user, logout, exams, payments } = useAppStore()
 
   if (!user) {
     return <Navigate to="/" replace />
   }
+
+  const pendingMaster = exams.filter((e) => e.status === 'theory_done').length > 0
+  const pendingAdmin = payments.filter((p) => p.status === 'pending').length > 0
 
   const getMenuItems = () => {
     const baseItems = [
@@ -48,7 +61,7 @@ export function Layout() {
     if (user.role === 'admin') {
       return [
         { title: 'Painel Administrativo', icon: Shield, url: '/admin' },
-        { title: 'Financeiro', icon: DollarSign, url: '/financeiro' },
+        { title: 'Financeiro', icon: DollarSign, url: '/financeiro', badge: pendingAdmin },
         { title: 'Guia Técnico', icon: BookOpen, url: '/guia-tecnico' },
       ]
     }
@@ -57,7 +70,7 @@ export function Layout() {
       return [
         { title: 'Painel da Mestra', icon: LayoutDashboard, url: '/dashboard' },
         { title: 'Exames e Aprovações', icon: GraduationCap, url: '/exames' },
-        { title: 'Avaliação Final', icon: Shield, url: '/exames/mestre' },
+        { title: 'Avaliação Final', icon: Shield, url: '/exames/mestre', badge: pendingMaster },
       ]
     }
 
@@ -117,13 +130,21 @@ export function Layout() {
                         asChild
                         isActive={isActive}
                         tooltip={item.title}
-                        className={`transition-colors py-2.5 ${isActive ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
+                        className={`transition-colors py-2.5 h-auto ${isActive ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
                       >
-                        <Link to={item.url}>
-                          <item.icon
-                            className={`h-4 w-4 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`}
-                          />
-                          <span>{item.title}</span>
+                        <Link to={item.url} className="w-full flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <item.icon
+                              className={`h-4 w-4 shrink-0 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`}
+                            />
+                            <span className="truncate">{item.title}</span>
+                          </div>
+                          {item.badge && (
+                            <span className="flex h-2 w-2 relative shrink-0 ml-2">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                            </span>
+                          )}
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -177,7 +198,9 @@ export function Layout() {
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8 overflow-auto bg-slate-50 min-h-[calc(100vh-4rem)]">
-          <Outlet />
+          <Suspense fallback={<GlobalLoader />}>
+            <Outlet />
+          </Suspense>
         </main>
       </SidebarInset>
     </SidebarProvider>

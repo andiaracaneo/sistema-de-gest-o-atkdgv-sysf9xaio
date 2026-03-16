@@ -13,6 +13,8 @@ export default function MasterEvaluation() {
     return <Navigate to="/dashboard" replace />
   }
 
+  const pendingExamsCount = exams.filter((e) => e.status === 'theory_done').length
+
   const exportAta = () => {
     const evaluatedExams = exams.filter((e) => e.status === 'approved' || e.status === 'rejected')
     const html = `
@@ -103,7 +105,7 @@ export default function MasterEvaluation() {
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <div className="space-y-6 max-w-6xl mx-auto pb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex items-center gap-3">
           <Award className="w-8 h-8 text-primary" />
@@ -120,7 +122,15 @@ export default function MasterEvaluation() {
 
       <Tabs defaultValue="avaliacoes" className="w-full">
         <TabsList className="mb-4">
-          <TabsTrigger value="avaliacoes">Avaliações Pendentes</TabsTrigger>
+          <TabsTrigger value="avaliacoes" className="relative pr-6">
+            Avaliações Pendentes
+            {pendingExamsCount > 0 && (
+              <span className="absolute top-2 right-2 flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+              </span>
+            )}
+          </TabsTrigger>
           <TabsTrigger value="dashboard">Dashboard de Desempenho</TabsTrigger>
         </TabsList>
         <TabsContent value="avaliacoes" className="mt-0 outline-none">
