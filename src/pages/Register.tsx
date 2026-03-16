@@ -130,19 +130,19 @@ export default function Register() {
       return
     }
 
-    if (!f.name || !f.team || !f.belt || !f.birthDate) {
+    if (!f.name || !f.birthDate || !f.email || !f.cpf || !f.rg || !f.password) {
       toast({
         title: 'Atenção',
-        description: 'Por favor, preencha todos os campos obrigatórios e seleções.',
+        description: 'Por favor, preencha todos os campos obrigatórios (Dados Pessoais e Senha).',
         variant: 'destructive',
       })
       return
     }
 
-    if (f.profile === 'student' && !f.mentor) {
+    if (f.profile === 'student' && (!f.team || !f.belt || !f.mentor)) {
       toast({
         title: 'Atenção',
-        description: 'Por favor, selecione o Professor Responsável.',
+        description: 'Alunos devem selecionar Academia, Faixa e Professor Responsável.',
         variant: 'destructive',
       })
       return
@@ -370,7 +370,9 @@ export default function Register() {
                   )}
 
                   <div className="space-y-2">
-                    <Label htmlFor="team">Academia / Unidade</Label>
+                    <Label htmlFor="team">
+                      Academia / Unidade {f.profile === 'student' && '*'}
+                    </Label>
                     <Select value={f.team} onValueChange={(v) => handleChange('team', v)}>
                       <SelectTrigger id="team">
                         <SelectValue placeholder="Selecione..." />
@@ -386,7 +388,9 @@ export default function Register() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="belt">Graduação / Faixa Atual</Label>
+                    <Label htmlFor="belt">
+                      Graduação / Faixa Atual {f.profile === 'student' && '*'}
+                    </Label>
                     <Select
                       disabled={availableBelts.length === 0}
                       value={f.belt}
