@@ -25,19 +25,6 @@ const TRAINING_LOCATIONS = [
   'Centro Educacional Agostiniano (Centro, Vitória)',
 ]
 
-const INSTRUCTORS = [
-  'Mestra Manuela Feliz',
-  'Mestre Weverson Silva',
-  'Prof. Lucas Reboli',
-  'Prof. Cálita Bicalho',
-  'Prof. Andreza Lube',
-  'Prof. João Coutinho',
-  'Prof. Mateus Frinhani',
-  'Prof. Nicolas Magalhães',
-  'Instrutora Emilly dos Santos',
-  'Prof. Thiago Silva',
-]
-
 const KIDS_BELTS = ['Kids Branca', 'Kids Amarela', 'Kids Azul', 'Kids Vermelha']
 const STANDARD_BELTS = [
   'Branca',
@@ -83,7 +70,7 @@ export default function Register() {
   const [error, setError] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
   const [scrolledToBottom, setScrolledToBottom] = useState(false)
-  const { registerUser } = useAppStore()
+  const { registerUser, instructors } = useAppStore()
   const navigate = useNavigate()
 
   const update = (f: string, v: any) => {
@@ -322,7 +309,29 @@ export default function Register() {
                   )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <InputRow f="name" l="Nome Completo" r value={data.name} onChange={update} />
+                    {data.role === 'teacher' ? (
+                      <div className="space-y-1">
+                        <Label>Nome Completo *</Label>
+                        <Select
+                          onValueChange={(v) => update('name', v)}
+                          value={data.name || ''}
+                          required
+                        >
+                          <SelectTrigger className="bg-white">
+                            <SelectValue placeholder="Selecione o seu nome" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {instructors.map((i) => (
+                              <SelectItem key={i} value={i}>
+                                {i}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    ) : (
+                      <InputRow f="name" l="Nome Completo" r value={data.name} onChange={update} />
+                    )}
                     <InputRow
                       f="email"
                       l="E-mail"
@@ -352,7 +361,7 @@ export default function Register() {
                             value={data.team || ''}
                             required
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-white">
                               <SelectValue placeholder="Selecione..." />
                             </SelectTrigger>
                             <SelectContent>
@@ -372,11 +381,11 @@ export default function Register() {
                             value={data.mentor || ''}
                             required
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-white">
                               <SelectValue placeholder="Selecione..." />
                             </SelectTrigger>
                             <SelectContent>
-                              {INSTRUCTORS.map((i) => (
+                              {instructors.map((i) => (
                                 <SelectItem key={i} value={i}>
                                   {i}
                                 </SelectItem>
@@ -426,7 +435,7 @@ export default function Register() {
                             value={data.nationality || ''}
                             required
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-white">
                               <SelectValue placeholder="Selecione..." />
                             </SelectTrigger>
                             <SelectContent>
@@ -458,7 +467,7 @@ export default function Register() {
                             value={data.gender || ''}
                             required
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-white">
                               <SelectValue placeholder="Selecione..." />
                             </SelectTrigger>
                             <SelectContent>
@@ -476,7 +485,7 @@ export default function Register() {
                             value={data.maritalStatus || ''}
                             required
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-white">
                               <SelectValue placeholder="Selecione..." />
                             </SelectTrigger>
                             <SelectContent>
@@ -496,7 +505,7 @@ export default function Register() {
                             value={data.belt || ''}
                             required
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-white">
                               <SelectValue
                                 placeholder={age === null ? 'Informe nascimento' : 'Selecione...'}
                               />
@@ -559,7 +568,7 @@ export default function Register() {
                             value={data.stateSelect || ''}
                             required
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="bg-white">
                               <SelectValue placeholder="Selecione..." />
                             </SelectTrigger>
                             <SelectContent>

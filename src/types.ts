@@ -34,6 +34,18 @@ export type ChatContext = 'Dúvidas sobre Treinos' | 'Exames de Faixa' | 'Geral'
 
 export type EvaluationArea = 'Poomsae' | 'Kicks' | 'Self-defense' | 'Sambo' | 'General Knowledge'
 
+export type GuideCategory = 'Poomsae' | 'Luta' | 'Defesa Pessoal'
+
+export interface TechnicalGuide {
+  id: string
+  title: string
+  description: string
+  category: GuideCategory
+  type: 'video' | 'pdf'
+  url: string
+  thumb?: string
+}
+
 export interface Announcement {
   id: string
   title: string

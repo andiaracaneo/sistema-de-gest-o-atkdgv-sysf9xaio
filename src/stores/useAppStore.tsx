@@ -12,6 +12,8 @@ import {
   Battle,
   CriterionEvaluation,
   Memory,
+  TechnicalGuide,
+  GuideCategory,
 } from '../types'
 import { toast } from '@/hooks/use-toast'
 
@@ -30,6 +32,10 @@ interface AppState {
   messages: Message[]
   announcements: Announcement[]
   battles: Battle[]
+  instructors: string[]
+  technicalGuides: TechnicalGuide[]
+  addInstructor: (name: string) => void
+  addTechnicalGuide: (guide: Omit<TechnicalGuide, 'id'>) => void
   login: (email: string, password?: string) => LoginResult
   loginWithId: (id: string) => LoginResult
   logout: () => void
@@ -261,6 +267,51 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [messages, setMessages] = useState<Message[]>([])
   const [battles, setBattles] = useState<Battle[]>([])
 
+  const [instructors, setInstructors] = useState<string[]>([
+    'Mestra Manuela Feliz',
+    'Mestre Weverson Silva',
+    'Prof. Lucas Reboli',
+    'Prof. Cálita Bicalho',
+    'Prof. Andreza Lube',
+    'Prof. João Coutinho',
+    'Prof. Mateus Frinhani',
+    'Prof. Nicolas Magalhães',
+    'Instrutora Emilly dos Santos',
+    'Prof. Thiago Silva',
+  ])
+
+  const [technicalGuides, setTechnicalGuides] = useState<TechnicalGuide[]>([
+    {
+      id: 'g1',
+      title: 'Taegeuk Il Jang (1º Poomsae)',
+      description:
+        'Representa o céu e o universo (Keon). Foco em bases fundamentais: Ap Seogi e Ap Kubi. O movimento é o princípio da criação de todas as coisas.',
+      category: 'Poomsae',
+      type: 'video',
+      url: 'https://www.w3schools.com/html/mov_bbb.mp4',
+      thumb: 'https://img.usecurling.com/p/600/400?q=taekwondo%20forms&color=blue',
+    },
+    {
+      id: 'g2',
+      title: 'Ap Chagi (Chute Frontal)',
+      description:
+        'Chute frontal básico e essencial. Deve atingir o alvo com a parte da frente da planta do pé (Ap Chuk).',
+      category: 'Luta',
+      type: 'video',
+      url: 'https://www.w3schools.com/html/mov_bbb.mp4',
+      thumb: 'https://img.usecurling.com/p/600/400?q=front%20kick',
+    },
+    {
+      id: 'g3',
+      title: 'Apostila de Defesa Pessoal Básica',
+      description:
+        'Guia em PDF com as principais técnicas de imobilização e escapes ensinados nas faixas coloridas.',
+      category: 'Defesa Pessoal',
+      type: 'pdf',
+      url: '#',
+    },
+  ])
+
   const [exams, setExams] = useState<ExamRecord[]>([
     {
       id: 'e1',
@@ -320,6 +371,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       date: new Date().toISOString(),
     },
   ])
+
+  const addInstructor = (name: string) => setInstructors((prev) => [...prev, name])
+
+  const addTechnicalGuide = (guide: Omit<TechnicalGuide, 'id'>) =>
+    setTechnicalGuides((prev) => [...prev, { ...guide, id: `g${Date.now()}` }])
 
   const login = (email: string, password?: string): LoginResult => {
     const foundUsers = users.filter(
@@ -658,6 +714,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         messages,
         announcements,
         battles,
+        instructors,
+        technicalGuides,
+        addInstructor,
+        addTechnicalGuide,
         login,
         loginWithId,
         logout: () => setUser(null),
