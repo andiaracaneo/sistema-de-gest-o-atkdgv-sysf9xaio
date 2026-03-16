@@ -22,24 +22,58 @@ import { UserPlus } from 'lucide-react'
 import logoImg from '../assets/logo-atkdgv_2022-ed746.png'
 import { useAppStore } from '@/stores/useAppStore'
 import { toast } from '@/hooks/use-toast'
+import { formatCPF, validateCPF } from '@/lib/utils'
+
+function InputField({ label, id, ...props }: any) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} {...props} />
+    </div>
+  )
+}
 
 export default function Register() {
   const navigate = useNavigate()
-  const { registerUser } = useAppStore()
+  const { registerUser, instructors } = useAppStore()
   const [isLoading, setIsLoading] = useState(false)
 
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [profile, setProfile] = useState('')
+  const [f, setF] = useState({
+    name: '',
+    email: '',
+    password: '',
+    profile: '',
+    cpf: '',
+    rg: '',
+    address: '',
+    addressNumber: '',
+    neighborhood: '',
+    city: '',
+    zipCode: '',
+    mentor: '',
+    team: '',
+  })
+
+  const handleChange = (field: string, value: string) => {
+    setF((prev) => ({ ...prev, [field]: value }))
+  }
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!profile) {
+    if (!f.profile || !f.mentor) {
       toast({
         title: 'Atenção',
-        description: 'Por favor, selecione um perfil de usuário.',
+        description: 'Por favor, preencha os campos de seleção (Perfil e Professor).',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    if (!validateCPF(f.cpf)) {
+      toast({
+        title: 'Atenção',
+        description: 'Por favor, insira um CPF válido.',
         variant: 'destructive',
       })
       return
@@ -48,10 +82,8 @@ export default function Register() {
     setIsLoading(true)
     setTimeout(() => {
       const success = registerUser({
-        name,
-        email,
-        password,
-        role: profile as 'student' | 'teacher',
+        ...f,
+        role: f.profile as 'student' | 'teacher',
       })
       setIsLoading(false)
 
@@ -66,16 +98,14 @@ export default function Register() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-muted/30 p-4 py-8">
-      <div className="w-full max-w-lg space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <div className="flex flex-col items-center space-y-3">
-          <Link to="/">
-            <img
-              src={logoImg}
-              alt="ATK DGV Logo"
-              className="h-24 w-auto object-contain drop-shadow-md transition-transform hover:scale-105 duration-300"
-            />
-          </Link>
-        </div>
+      <div className="w-full max-w-2xl space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <Link to="/" className="flex flex-col items-center">
+          <img
+            src={logoImg}
+            alt="ATK DGV Logo"
+            className="h-24 w-auto object-contain drop-shadow-md transition-transform hover:scale-105 duration-300"
+          />
+        </Link>
 
         <Card className="border-2 shadow-lg bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/75">
           <CardHeader className="space-y-1">
@@ -85,55 +115,155 @@ export default function Register() {
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleRegister}>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Nome Completo</Label>
-                <Input
-                  id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Seu nome completo"
-                  required
-                />
+            <CardContent className="space-y-6 max-h-[60vh] overflow-y-auto pr-2">
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold uppercase text-muted-foreground tracking-wider">
+                  Dados Pessoais
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <InputField
+                    label="Nome Completo"
+                    id="name"
+                    value={f.name}
+                    onChange={(e: any) => handleChange('name', e.target.value)}
+                    required
+                  />
+                  <InputField
+                    label="E-mail"
+                    id="email"
+                    type="email"
+                    value={f.email}
+                    onChange={(e: any) => handleChange('email', e.target.value)}
+                    required
+                  />
+                  <InputField
+                    label="CPF"
+                    id="cpf"
+                    value={f.cpf}
+                    onChange={(e: any) => handleChange('cpf', formatCPF(e.target.value))}
+                    placeholder="000.000.000-00"
+                    maxLength={14}
+                    required
+                  />
+                  <InputField
+                    label="RG"
+                    id="rg"
+                    value={f.rg}
+                    onChange={(e: any) => handleChange('rg', e.target.value)}
+                    placeholder="Apenas números ou formato do estado"
+                    required
+                  />
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="email">E-mail</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="seu@email.com"
-                  required
-                />
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold uppercase text-muted-foreground tracking-wider">
+                  Endereço
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <InputField
+                      label="Rua"
+                      id="address"
+                      value={f.address}
+                      onChange={(e: any) => handleChange('address', e.target.value)}
+                      required
+                    />
+                  </div>
+                  <InputField
+                    label="Número"
+                    id="addressNumber"
+                    value={f.addressNumber}
+                    onChange={(e: any) => handleChange('addressNumber', e.target.value)}
+                    required
+                  />
+                  <InputField
+                    label="Bairro"
+                    id="neighborhood"
+                    value={f.neighborhood}
+                    onChange={(e: any) => handleChange('neighborhood', e.target.value)}
+                    required
+                  />
+                  <InputField
+                    label="Cidade"
+                    id="city"
+                    value={f.city}
+                    onChange={(e: any) => handleChange('city', e.target.value)}
+                    required
+                  />
+                  <InputField
+                    label="CEP"
+                    id="zipCode"
+                    value={f.zipCode}
+                    onChange={(e: any) => handleChange('zipCode', e.target.value)}
+                    placeholder="00000-000"
+                    required
+                  />
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="profile">Perfil de Usuário</Label>
-                <Select value={profile} onValueChange={setProfile}>
-                  <SelectTrigger id="profile">
-                    <SelectValue placeholder="Selecione um perfil" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="student">Aluno</SelectItem>
-                    <SelectItem value="teacher">Professor</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold uppercase text-muted-foreground tracking-wider">
+                  Informações da Academia
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="profile">Perfil de Usuário</Label>
+                    <Select value={f.profile} onValueChange={(v) => handleChange('profile', v)}>
+                      <SelectTrigger id="profile">
+                        <SelectValue placeholder="Selecione..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="student">Aluno</SelectItem>
+                        <SelectItem value="teacher">Professor</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="mentor">Professor Responsável</Label>
+                    <Select value={f.mentor} onValueChange={(v) => handleChange('mentor', v)}>
+                      <SelectTrigger id="mentor">
+                        <SelectValue placeholder="Selecione..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {instructors.map((inst) => (
+                          <SelectItem key={inst} value={inst}>
+                            {inst}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <InputField
+                      label="Academia / Unidade"
+                      id="team"
+                      value={f.team}
+                      onChange={(e: any) => handleChange('team', e.target.value)}
+                      placeholder="Nome do local de treino"
+                      required
+                    />
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password">Senha</Label>
-                <Input
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold uppercase text-muted-foreground tracking-wider">
+                  Segurança
+                </h3>
+                <InputField
+                  label="Senha"
                   id="password"
                   type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  value={f.password}
+                  onChange={(e: any) => handleChange('password', e.target.value)}
                   required
                 />
               </div>
             </CardContent>
-            <CardFooter className="flex flex-col space-y-4 pt-2">
+            <CardFooter className="flex flex-col space-y-4 pt-4 border-t">
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? (
                   'Criando conta...'
