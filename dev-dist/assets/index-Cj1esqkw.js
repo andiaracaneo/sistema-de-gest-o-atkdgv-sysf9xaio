@@ -33626,12 +33626,13 @@ function TaekwondoQuiz() {
 	const [current, setCurrent] = (0, import_react.useState)(0);
 	const [selected, setSelected] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)(null);
+	const dailyQuestionIndex = (0, import_react.useMemo)(() => {
+		return Math.floor(((/* @__PURE__ */ new Date()).getTime() - new Date((/* @__PURE__ */ new Date()).getFullYear(), 0, 0).getTime()) / 1e3 / 60 / 60 / 24) % QUIZ_QUESTIONS.length;
+	}, []);
 	if (!user || !user.gamification) return null;
 	const { quizStreak, lastQuizDate } = user.gamification;
 	const alreadyAnswered = lastQuizDate === (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
-	const q = QUIZ_QUESTIONS[(0, import_react.useMemo)(() => {
-		return Math.floor(((/* @__PURE__ */ new Date()).getTime() - new Date((/* @__PURE__ */ new Date()).getFullYear(), 0, 0).getTime()) / 1e3 / 60 / 60 / 24) % QUIZ_QUESTIONS.length;
-	}, [])];
+	const q = QUIZ_QUESTIONS[dailyQuestionIndex];
 	const handleSelect = (idx) => {
 		if (feedback !== null || alreadyAnswered) return;
 		setSelected(idx);
@@ -68941,4 +68942,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppProvider, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-BuxW3OKn.js.map
+//# sourceMappingURL=index-Cj1esqkw.js.map

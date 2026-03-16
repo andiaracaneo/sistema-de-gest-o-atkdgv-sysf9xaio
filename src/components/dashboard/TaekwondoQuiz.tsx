@@ -13,13 +13,6 @@ export function TaekwondoQuiz() {
   const [selected, setSelected] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null)
 
-  if (!user || !user.gamification) return null
-  const { quizStreak, lastQuizDate } = user.gamification
-
-  // Implement 1-attempt-per-day logic specifically
-  const todayStr = new Date().toISOString().split('T')[0]
-  const alreadyAnswered = lastQuizDate === todayStr
-
   // Use a pseudo-random daily question based on the day to ensure it's "1 per day"
   const dailyQuestionIndex = useMemo(() => {
     const dayOfYear = Math.floor(
@@ -31,6 +24,13 @@ export function TaekwondoQuiz() {
     )
     return dayOfYear % QUIZ_QUESTIONS.length
   }, [])
+
+  if (!user || !user.gamification) return null
+  const { quizStreak, lastQuizDate } = user.gamification
+
+  // Implement 1-attempt-per-day logic specifically
+  const todayStr = new Date().toISOString().split('T')[0]
+  const alreadyAnswered = lastQuizDate === todayStr
 
   const q = QUIZ_QUESTIONS[dailyQuestionIndex]
 
