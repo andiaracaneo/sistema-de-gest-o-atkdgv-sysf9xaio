@@ -20,6 +20,7 @@ import { TaekwondoQuiz } from './TaekwondoQuiz'
 import { Ranking } from './Ranking'
 import { KnowledgeBattles } from './KnowledgeBattles'
 import { LearningPanel } from './LearningPanel'
+import { MemorialGallery } from './MemorialGallery'
 
 export function StudentDashboard() {
   const { user, users, exams, messages, updateUser } = useAppStore()
@@ -108,15 +109,18 @@ export function StudentDashboard() {
       )}
 
       <Tabs defaultValue="gamification" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-6 bg-slate-200/50 p-1">
-          <TabsTrigger value="gamification" className="rounded-md">
+        <TabsList className="flex flex-wrap w-full sm:grid sm:grid-cols-4 h-auto mb-6 bg-slate-200/50 p-1">
+          <TabsTrigger value="gamification" className="rounded-md flex-1">
             Gamificação
           </TabsTrigger>
-          <TabsTrigger value="academic" className="rounded-md">
+          <TabsTrigger value="academic" className="rounded-md flex-1">
             Acadêmico
           </TabsTrigger>
-          <TabsTrigger value="ranking" className="rounded-md">
+          <TabsTrigger value="ranking" className="rounded-md flex-1">
             Ranking
+          </TabsTrigger>
+          <TabsTrigger value="memorial" className="rounded-md flex-1">
+            Memorial
           </TabsTrigger>
         </TabsList>
 
@@ -215,6 +219,10 @@ export function StudentDashboard() {
           <div className="max-w-2xl mx-auto">
             <Ranking />
           </div>
+        </TabsContent>
+
+        <TabsContent value="memorial" className="mt-0">
+          <MemorialGallery />
         </TabsContent>
       </Tabs>
 

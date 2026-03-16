@@ -21,6 +21,7 @@ import {
   Settings,
   Users,
   Award,
+  Video,
 } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -54,6 +55,13 @@ export default function Layout() {
       title: 'Início',
       icon: Home,
       path: '/dashboard',
+      roles: ['student', 'teacher', 'admin', 'master'],
+      show: true,
+    },
+    {
+      title: 'Guia Técnico',
+      icon: Video,
+      path: '/guia-tecnico',
       roles: ['student', 'teacher', 'admin', 'master'],
       show: true,
     },

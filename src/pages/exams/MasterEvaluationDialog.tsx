@@ -61,6 +61,29 @@ export default function MasterEvaluationDialog({ exam, open, onOpenChange }: Pro
       title: approved ? 'Aluno Aprovado!' : 'Aluno Reprovado',
       description: 'As notas e comentários foram salvos no perfil do aluno.',
     })
+
+    // Simulate Automated WhatsApp Notifications based on User Story
+    if (approved) {
+      setTimeout(() => {
+        toast({
+          title: 'Notificação Enviada (WhatsApp)',
+          description: `Certificado de Graduação gerado e enviado com sucesso para ${exam.studentName}.`,
+          className: 'bg-green-50 border-green-200 text-green-800',
+        })
+      }, 600)
+    }
+
+    const hasComments = Object.values(scores).some((c) => c.comment.trim().length > 0)
+    if (hasComments) {
+      setTimeout(() => {
+        toast({
+          title: 'Notificação Enviada (WhatsApp)',
+          description: `Aviso de novo feedback técnico enviado para ${exam.studentName}.`,
+          className: 'bg-blue-50 border-blue-200 text-blue-800',
+        })
+      }, 1200)
+    }
+
     onOpenChange(false)
   }
 

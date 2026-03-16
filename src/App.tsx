@@ -19,6 +19,7 @@ import Financeiro from './pages/Financeiro'
 import Admin from './pages/Admin'
 import SelectProfile from './pages/SelectProfile'
 import NotFound from './pages/NotFound'
+import GuiaTecnico from './pages/GuiaTecnico'
 
 const App = () => (
   <AppProvider>
@@ -42,6 +43,7 @@ const App = () => (
             <Route path="/master-evaluation" element={<MasterEvaluation />} />
             <Route path="/financeiro" element={<Financeiro />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/guia-tecnico" element={<GuiaTecnico />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />

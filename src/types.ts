@@ -64,6 +64,16 @@ export interface NotificationPreferences {
   evaluationStatus: boolean
 }
 
+export type MemoryCategory = 'Exame de Faixa' | 'Entrega de Faixa' | 'Competição' | 'Outros'
+
+export interface Memory {
+  id: string
+  url: string
+  title: string
+  category: MemoryCategory
+  date: string
+}
+
 export interface User {
   id: string
   name: string
@@ -98,6 +108,7 @@ export interface User {
   termsAccepted?: boolean
   gamification?: GamificationData
   notificationPreferences?: NotificationPreferences
+  memories?: Memory[]
 }
 
 export interface CriterionEvaluation {

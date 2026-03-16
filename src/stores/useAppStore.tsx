@@ -11,6 +11,7 @@ import {
   GamificationData,
   Battle,
   CriterionEvaluation,
+  Memory,
 } from '../types'
 import { toast } from '@/hooks/use-toast'
 
@@ -64,6 +65,7 @@ interface AppState {
   createBattle: (challengerId: string, opponentId: string) => void
   acceptBattle: (battleId: string) => void
   submitBattleScore: (battleId: string, userId: string, score: number) => void
+  addMemory: (userId: string, memory: Omit<Memory, 'id'>) => void
 }
 
 const mockUsers: User[] = [
@@ -91,6 +93,22 @@ const mockUsers: User[] = [
       incorrectQuizzes: [],
     },
     notificationPreferences: { progressUpdates: true, evaluationStatus: true },
+    memories: [
+      {
+        id: 'm1',
+        title: 'Exame de Faixa Branca para Amarela',
+        category: 'Exame de Faixa',
+        url: 'https://img.usecurling.com/p/600/400?q=taekwondo%20exam',
+        date: '2023-12-10T10:00:00Z',
+      },
+      {
+        id: 'm2',
+        title: 'Cerimônia de Entrega da Faixa Amarela',
+        category: 'Entrega de Faixa',
+        url: 'https://img.usecurling.com/p/600/400?q=martial%20arts%20belt',
+        date: '2023-12-15T14:30:00Z',
+      },
+    ],
   },
   {
     id: '6',
@@ -582,6 +600,24 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       ),
     )
 
+  const addMemory = (userId: string, memory: Omit<Memory, 'id'>) => {
+    setUsers((prev) => {
+      let me: User | undefined
+      const next = prev.map((u) => {
+        if (u.id === userId) {
+          const newMemories = u.memories ? [...u.memories] : []
+          newMemories.push({ ...memory, id: `mem${Date.now()}` })
+          const updated = { ...u, memories: newMemories }
+          me = updated
+          return updated
+        }
+        return u
+      })
+      if (me && user?.id === userId) setUser(me)
+      return next
+    })
+  }
+
   return React.createElement(
     AppContext.Provider,
     {
@@ -615,6 +651,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         createBattle,
         acceptBattle,
         submitBattleScore,
+        addMemory,
       },
     },
     children,
