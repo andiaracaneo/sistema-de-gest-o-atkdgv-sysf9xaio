@@ -18596,8 +18596,781 @@ function useToast() {
 		})
 	};
 }
-new Date(Date.now() + 15 * 864e5).toISOString(), (/* @__PURE__ */ new Date()).toISOString(), (/* @__PURE__ */ new Date(Date.now() - 5 * 864e5)).toISOString(), (/* @__PURE__ */ new Date()).toISOString(), (/* @__PURE__ */ new Date()).toISOString();
+//#endregion
+//#region src/stores/useAppStore.tsx
+var mockUsers = [
+	{
+		id: "1",
+		name: "João Silva",
+		email: "aluno@atkdgv.com",
+		password: "123",
+		role: "student",
+		belt: "Amarela",
+		team: "Centro Educacional Agostiniano (Centro, Vitória)",
+		mentor: "Mestra Manuela Feliz",
+		affiliateCode: "ATK-2023-001",
+		status: "active",
+		birthDate: "2010-05-15",
+		healthInfo: "Asma crônica. Faz uso de bombinha antes de treinos.",
+		medicalCertificateUrl: "joao_atestado_2023.pdf",
+		medicalCertificateExpirationDate: new Date(Date.now() + 15 * 864e5).toISOString(),
+		imageTermsAccepted: true,
+		createdAt: "2025-06-01T10:00:00Z",
+		gamification: {
+			points: 150,
+			level: 1,
+			badges: ["Iniciante"],
+			evaluations: { Poomsae: (/* @__PURE__ */ new Date()).toISOString() },
+			quizStreak: 0,
+			incorrectQuizzes: []
+		},
+		notificationPreferences: {
+			progressUpdates: true,
+			evaluationStatus: true
+		},
+		memories: []
+	},
+	{
+		id: "6",
+		name: "Pedro Silva (Irmão)",
+		email: "aluno@atkdgv.com",
+		password: "123",
+		role: "student",
+		belt: "Branca",
+		team: "Centro Educacional Agostiniano (Centro, Vitória)",
+		mentor: "Mestra Manuela Feliz",
+		affiliateCode: "ATK-2023-006",
+		status: "active",
+		birthDate: "2012-08-20",
+		imageTermsAccepted: true,
+		createdAt: "2025-06-02T10:00:00Z",
+		gamification: {
+			points: 50,
+			level: 1,
+			badges: [],
+			evaluations: {},
+			quizStreak: 0,
+			incorrectQuizzes: []
+		}
+	},
+	{
+		id: "8",
+		name: "Lucas Lima",
+		email: "lucas@atkdgv.com",
+		password: "123",
+		role: "student",
+		belt: "Branca",
+		team: "WS Taekwondo (Santo Antônio, Vitória)",
+		mentor: "Mestra Manuela Feliz",
+		affiliateCode: "ATK-2024-012",
+		status: "active",
+		imageTermsAccepted: true,
+		createdAt: "2025-06-05T10:00:00Z",
+		gamification: {
+			points: 20,
+			level: 1,
+			badges: [],
+			evaluations: {},
+			quizStreak: 0,
+			incorrectQuizzes: []
+		}
+	},
+	{
+		id: "2",
+		name: "Maria Souza",
+		email: "aluno2@atkdgv.com",
+		password: "123",
+		role: "student",
+		belt: "Kids Branca",
+		team: "Manuela Feliz - Academia de Taekwondo (Centro, Vitória)",
+		mentor: "Mestra Manuela Feliz",
+		affiliateCode: "ATK-2023-002",
+		status: "active",
+		birthDate: "2018-03-10",
+		medicalCertificateUrl: "maria_atestado_2022.pdf",
+		medicalCertificateExpirationDate: (/* @__PURE__ */ new Date(Date.now() - 5 * 864e5)).toISOString(),
+		imageTermsAccepted: true,
+		createdAt: "2025-06-03T10:00:00Z",
+		gamification: {
+			points: 250,
+			level: 1,
+			badges: ["Estudiosa"],
+			evaluations: {},
+			quizStreak: 2,
+			incorrectQuizzes: []
+		}
+	},
+	{
+		id: "9",
+		name: "Sofia Santos",
+		email: "sofia@atkdgv.com",
+		password: "123",
+		role: "student",
+		belt: "Kids Branca",
+		team: "CT Pantera Negra (Jardim Carapina, Serra)",
+		mentor: "Prof. João Coutinho",
+		affiliateCode: "ATK-2024-018",
+		status: "active",
+		birthDate: "2019-11-22",
+		imageTermsAccepted: true,
+		createdAt: "2025-06-04T10:00:00Z",
+		gamification: {
+			points: 10,
+			level: 1,
+			badges: [],
+			evaluations: {},
+			quizStreak: 0,
+			incorrectQuizzes: []
+		}
+	},
+	{
+		id: "5",
+		name: "Pedro Costa",
+		email: "aluno3@atkdgv.com",
+		password: "123",
+		role: "student",
+		belt: "Verde",
+		team: "Espaço Combate (Presidente Médici, Cariacica)",
+		mentor: "Prof. Mateus Frinhani",
+		affiliateCode: "ATK-2022-015",
+		status: "active",
+		birthDate: "2008-07-30",
+		imageTermsAccepted: true,
+		createdAt: "2025-06-05T10:00:00Z",
+		gamification: {
+			points: 580,
+			level: 2,
+			badges: ["Mestre do Quiz", "Veterano"],
+			evaluations: {
+				Poomsae: (/* @__PURE__ */ new Date()).toISOString(),
+				Chute: (/* @__PURE__ */ new Date()).toISOString()
+			},
+			quizStreak: 0,
+			incorrectQuizzes: []
+		}
+	},
+	{
+		id: "3",
+		name: "Mestre Carlos",
+		email: "professor@atkdgv.com",
+		password: "123",
+		role: "teacher",
+		belt: "Preta",
+		team: "Centro Educacional Agostiniano (Centro, Vitória)",
+		affiliateCode: "ATK-2015-001",
+		status: "active",
+		createdAt: "2020-01-01T10:00:00Z"
+	},
+	{
+		id: "4",
+		name: "Gestão ATKDGV",
+		email: "admin@atkdgv.com",
+		password: "Impulsionamento2026",
+		role: "admin",
+		affiliateCode: "ATK-0000-001",
+		status: "active",
+		createdAt: "2020-01-01T10:00:00Z"
+	},
+	{
+		id: "7",
+		name: "Mestra Manoela Feliz",
+		email: "manuela@atkdgv.com",
+		password: "Impulsionamento2026",
+		role: "master",
+		belt: "Preta",
+		team: "Direção",
+		affiliateCode: "ATK-M-001",
+		status: "active",
+		createdAt: "2020-01-01T10:00:00Z"
+	}
+];
 var AppContext = (0, import_react.createContext)(void 0);
+var AppProvider = ({ children }) => {
+	const [user, setUser] = (0, import_react.useState)(null);
+	const [users, setUsers] = (0, import_react.useState)(mockUsers);
+	const [payments, setPayments] = (0, import_react.useState)([{
+		id: "p1",
+		examId: "e2",
+		studentName: "Maria Souza",
+		amount: 150,
+		status: "pending",
+		date: (/* @__PURE__ */ new Date()).toISOString()
+	}]);
+	const [messages, setMessages] = (0, import_react.useState)([]);
+	const [battles, setBattles] = (0, import_react.useState)([]);
+	const [instructors, setInstructors] = (0, import_react.useState)([
+		"Mestra Manuela Feliz",
+		"Mestre Weverson Silva",
+		"Prof. Lucas Reboli",
+		"Prof. Cálita Bicalho",
+		"Prof. Andreza Lube",
+		"Prof. João Coutinho",
+		"Prof. Mateus Frinhani",
+		"Prof. Nicolas Magalhães",
+		"Instrutora Emilly dos Santos",
+		"Prof. Thiago Silva"
+	]);
+	const [technicalGuides, setTechnicalGuides] = (0, import_react.useState)([
+		{
+			id: "g1",
+			title: "Taegeuk Il Jang (1º Poomsae)",
+			description: "Representa o céu e o universo (Keon). Foco em bases fundamentais: Ap Seogi e Ap Kubi. O movimento é o princípio da criação de todas as coisas.",
+			category: "Poomsae",
+			type: "video",
+			url: "https://www.w3schools.com/html/mov_bbb.mp4",
+			thumb: "https://img.usecurling.com/p/600/400?q=taekwondo%20forms&color=blue"
+		},
+		{
+			id: "g2",
+			title: "Ap Chagi (Chute Frontal)",
+			description: "Chute frontal básico e essencial. Deve atingir o alvo com a parte da frente da planta do pé (Ap Chuk).",
+			category: "Luta",
+			type: "video",
+			url: "https://www.w3schools.com/html/mov_bbb.mp4",
+			thumb: "https://img.usecurling.com/p/600/400?q=front%20kick"
+		},
+		{
+			id: "g3",
+			title: "Apostila de Defesa Pessoal Básica",
+			description: "Guia em PDF com as principais técnicas de imobilização e escapes ensinados nas faixas coloridas.",
+			category: "Defesa Pessoal",
+			type: "pdf",
+			url: "#"
+		}
+	]);
+	const [exams, setExams] = (0, import_react.useState)([
+		{
+			id: "e1",
+			studentId: "1",
+			studentName: "João Silva",
+			currentBelt: "Amarela",
+			targetBelt: "Amarela Ponta Verde",
+			status: "authorized_for_payment",
+			date: "2025-06-29",
+			createdAt: "2025-06-01T10:00:00Z"
+		},
+		{
+			id: "e2",
+			studentId: "2",
+			studentName: "Maria Souza",
+			currentBelt: "Kids Branca",
+			targetBelt: "Kids Amarela",
+			status: "payment_under_review",
+			date: "2025-06-29",
+			createdAt: "2025-06-01T10:00:00Z"
+		},
+		{
+			id: "e3",
+			studentId: "5",
+			studentName: "Pedro Costa",
+			currentBelt: "Verde",
+			targetBelt: "Verde Ponta Azul",
+			status: "theory_unlocked",
+			date: "2025-06-29",
+			createdAt: "2025-06-01T10:00:00Z"
+		},
+		{
+			id: "e4",
+			studentId: "8",
+			studentName: "Lucas Lima",
+			currentBelt: "Branca",
+			targetBelt: "Amarela",
+			status: "theory_done",
+			date: "2025-06-29",
+			theoreticalScore: 85,
+			theoreticalAnswers: {
+				1: 2,
+				2: 0,
+				3: 0,
+				4: 2,
+				5: 0,
+				6: 2
+			},
+			createdAt: "2025-06-01T10:00:00Z"
+		},
+		{
+			id: "e5",
+			studentId: "1",
+			studentName: "João Silva",
+			currentBelt: "Branca",
+			targetBelt: "Amarela",
+			status: "approved",
+			date: "2024-12-10",
+			theoreticalScore: 90,
+			practicalScore: 8,
+			criteriaDetails: { "Técnica Geral": {
+				score: 8,
+				comment: "Bom progresso"
+			} },
+			createdAt: "2024-11-01T10:00:00Z"
+		}
+	]);
+	const [announcements] = (0, import_react.useState)([{
+		id: "1",
+		title: "2º Exame de Graduação 2025",
+		description: "As inscrições para o 2º Exame de Graduação de 2025 estão abertas! Verifique seu painel.",
+		category: "Event",
+		date: (/* @__PURE__ */ new Date()).toISOString()
+	}]);
+	const addInstructor = (name) => setInstructors((prev) => [...prev, name]);
+	const removeInstructor = (name) => setInstructors((prev) => prev.filter((i) => i !== name));
+	const addTechnicalGuide = (guide) => setTechnicalGuides((prev) => [...prev, {
+		...guide,
+		id: `g${Date.now()}`
+	}]);
+	const login = (email, password) => {
+		const foundUsers = users.filter((u) => u.email === email && (!password || u.password === password));
+		if (foundUsers.length === 0) return {
+			success: false,
+			error: "Credenciais inválidas."
+		};
+		if (foundUsers.filter((u) => u.status !== "rejected").length === 0) return {
+			success: false,
+			error: "Solicitação recusada."
+		};
+		if (foundUsers.length > 1) return {
+			success: true,
+			multiple: true,
+			accounts: foundUsers
+		};
+		const found = foundUsers[0];
+		if (found.status === "pending") return {
+			success: false,
+			error: "Aguarde a aprovação."
+		};
+		setUser(found);
+		return { success: true };
+	};
+	const loginWithId = (id) => {
+		const found = users.find((u) => u.id === id);
+		if (!found) return {
+			success: false,
+			error: "Usuário não encontrado."
+		};
+		if (found.status === "pending") return {
+			success: false,
+			error: "Aguarde a aprovação."
+		};
+		if (found.status === "rejected") return {
+			success: false,
+			error: "Solicitação recusada."
+		};
+		setUser(found);
+		return { success: true };
+	};
+	const registerUser = (data) => {
+		if (users.some((u) => u.email === data.email && u.name.trim().toLowerCase() === data.name.trim().toLowerCase() && u.role === data.role)) return false;
+		const affiliateCode = `ATK-${(/* @__PURE__ */ new Date()).getFullYear()}-${String(users.length + 1).padStart(3, "0")}`;
+		const isPendingAdmin = data.role === "admin" || data.role === "master";
+		const finalStatus = data.status || (isPendingAdmin ? "pending" : "active");
+		const newUser = {
+			...data,
+			id: String(Date.now()),
+			affiliateCode,
+			status: finalStatus,
+			createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+			notificationPreferences: {
+				progressUpdates: true,
+				evaluationStatus: true
+			},
+			gamification: {
+				points: 0,
+				level: 1,
+				badges: [],
+				evaluations: {},
+				quizStreak: 0,
+				incorrectQuizzes: []
+			}
+		};
+		setUsers((prev) => [...prev, newUser]);
+		if (finalStatus === "pending") toast({
+			title: "Notificação do Sistema",
+			description: "Aguarde aprovação.",
+			duration: 6e3
+		});
+		else setUser(newUser);
+		return true;
+	};
+	const updateUser = (id, updates) => {
+		setUsers((prev) => prev.map((u) => u.id === id ? {
+			...u,
+			...updates
+		} : u));
+		setUser((prev) => prev?.id === id ? {
+			...prev,
+			...updates
+		} : prev);
+	};
+	const updateSystemPassword = (newPassword) => {
+		setUsers((prev) => prev.map((u) => u.role === "admin" || u.role === "master" ? {
+			...u,
+			password: newPassword
+		} : u));
+	};
+	const updateGamification = (userId, cb) => {
+		setUsers((prev) => {
+			let me;
+			const next = prev.map((u) => {
+				if (u.id === userId) {
+					const currentG = u.gamification || {
+						points: 0,
+						level: 1,
+						badges: [],
+						evaluations: {},
+						quizStreak: 0,
+						incorrectQuizzes: []
+					};
+					const updated = {
+						...u,
+						gamification: cb({ ...currentG })
+					};
+					me = updated;
+					return updated;
+				}
+				return u;
+			});
+			setUser((curr) => curr?.id === userId && me ? me : curr);
+			return next;
+		});
+	};
+	const completeEvaluation = (userId, area) => {
+		updateGamification(userId, (g) => {
+			if (g.evaluations[area]) return g;
+			g.evaluations[area] = (/* @__PURE__ */ new Date()).toISOString();
+			g.points += 100;
+			g.level = Math.floor(g.points / 300) + 1;
+			return g;
+		});
+	};
+	const answerQuiz = (userId, correct, questionId) => {
+		const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
+		updateGamification(userId, (g) => {
+			if (!g.incorrectQuizzes) g.incorrectQuizzes = [];
+			g.lastQuizDate = todayStr;
+			if (correct) {
+				g.points += 10;
+				g.quizStreak += 1;
+				if (g.quizStreak === 5) {
+					g.points += 30;
+					g.quizStreak = 0;
+					if (!g.badges.includes("Mestre do Quiz")) g.badges = [...g.badges, "Mestre do Quiz"];
+				}
+				g.incorrectQuizzes = g.incorrectQuizzes.filter((id) => id !== questionId);
+			} else {
+				g.quizStreak = 0;
+				if (!g.incorrectQuizzes.includes(questionId)) g.incorrectQuizzes.push(questionId);
+			}
+			g.level = Math.floor(g.points / 300) + 1;
+			return g;
+		});
+	};
+	const answerKidsQuiz = (userId, date, points) => updateGamification(userId, (g) => {
+		g.kidsQuizDate = date;
+		g.points += points;
+		g.level = Math.floor(g.points / 300) + 1;
+		return g;
+	});
+	const createBattle = (challengerId, opponentId) => {
+		const newBattle = {
+			id: `b${Date.now()}`,
+			challengerId,
+			opponentId,
+			status: "pending",
+			createdAt: (/* @__PURE__ */ new Date()).toISOString()
+		};
+		setBattles((prev) => [...prev, newBattle]);
+		toast({
+			title: "Desafio Enviado!",
+			description: "Aguarde o oponente aceitar a batalha."
+		});
+	};
+	const acceptBattle = (battleId) => {
+		setBattles((prev) => prev.map((b) => b.id === battleId ? {
+			...b,
+			status: "accepted"
+		} : b));
+	};
+	const submitBattleScore = (battleId, userId, score) => {
+		setBattles((prev) => {
+			const next = [...prev];
+			const idx = next.findIndex((b) => b.id === battleId);
+			if (idx === -1) return next;
+			const battle = { ...next[idx] };
+			if (battle.challengerId === userId) battle.challengerScore = score;
+			else battle.opponentScore = score;
+			if (battle.challengerScore !== void 0 && battle.opponentScore === void 0) battle.opponentScore = Math.floor(Math.random() * 6);
+			else if (battle.opponentScore !== void 0 && battle.challengerScore === void 0) battle.challengerScore = Math.floor(Math.random() * 6);
+			if (battle.challengerScore !== void 0 && battle.opponentScore !== void 0) {
+				battle.status = "completed";
+				if (battle.challengerScore > battle.opponentScore) battle.winnerId = battle.challengerId;
+				else if (battle.opponentScore > battle.challengerScore) battle.winnerId = battle.opponentId;
+				else battle.winnerId = "draw";
+				setTimeout(() => {
+					if (battle.winnerId === "draw") {
+						updateGamification(battle.challengerId, (g) => ({
+							...g,
+							points: g.points + 20
+						}));
+						updateGamification(battle.opponentId, (g) => ({
+							...g,
+							points: g.points + 20
+						}));
+					} else if (battle.winnerId) updateGamification(battle.winnerId, (g) => ({
+						...g,
+						points: g.points + 50
+					}));
+				}, 100);
+			}
+			next[idx] = battle;
+			return next;
+		});
+	};
+	const updateExamStatus = (id, status, updates) => setExams((prev) => prev.map((e) => e.id === id ? {
+		...e,
+		status,
+		...updates
+	} : e));
+	const requestExam = (studentId, currentBelt, targetBelt) => {
+		const student = users.find((u) => u.id === studentId);
+		if (!student) return;
+		const newExam = {
+			id: `e${Date.now()}`,
+			studentId,
+			studentName: student.name,
+			currentBelt,
+			targetBelt,
+			status: "pending_technical_approval",
+			date: "2025-06-29",
+			createdAt: (/* @__PURE__ */ new Date()).toISOString()
+		};
+		setExams((prev) => [...prev, newExam]);
+		toast({
+			title: "Inscrição Solicitada!",
+			description: "Sua solicitação foi enviada para o professor."
+		});
+	};
+	const startArenaEvaluation = (studentId, currentBelt, targetBelt, mentorName) => {
+		const student = users.find((u) => u.id === studentId);
+		const newExam = {
+			id: `e${Date.now()}`,
+			studentId,
+			studentName: student?.name || "",
+			currentBelt,
+			targetBelt,
+			status: "evaluating",
+			date: (/* @__PURE__ */ new Date()).toISOString(),
+			createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+			arenaEvaluations: {}
+		};
+		setExams((prev) => [...prev, newExam]);
+		return newExam.id;
+	};
+	const evaluateExamArenaItem = (examId, category, score, comment, mentorName) => {
+		setExams((prev) => prev.map((e) => {
+			if (e.id === examId) {
+				const arenaEvaluations = {
+					...e.arenaEvaluations,
+					[category]: {
+						score,
+						comment
+					}
+				};
+				const isComplete = Object.keys(arenaEvaluations).length === 5;
+				setTimeout(() => {
+					if (isComplete) toast({
+						title: "Avaliação Finalizada",
+						description: "Todas as áreas foram avaliadas! Pagamento liberado para o aluno.",
+						className: "bg-green-50 border-green-200 text-green-800"
+					});
+					else toast({
+						title: "Notificação do Aluno",
+						description: `Mestre ${mentorName} avaliou seu desempenho em ${category}!`,
+						className: "bg-indigo-50 border-indigo-200 text-indigo-800"
+					});
+				}, 100);
+				return {
+					...e,
+					arenaEvaluations,
+					status: isComplete ? "authorized_for_payment" : e.status
+				};
+			}
+			return e;
+		}));
+	};
+	const finishArenaEvaluation = (examId) => {
+		setExams((prev) => prev.map((e) => e.id === examId ? {
+			...e,
+			status: "authorized_for_payment"
+		} : e));
+	};
+	const registerPayment = (examId) => {
+		const exam = exams.find((e) => e.id === examId);
+		if (!exam) return;
+		const newPayment = {
+			id: `p${Date.now()}`,
+			examId,
+			studentName: exam.studentName,
+			amount: 150,
+			status: "pending",
+			date: (/* @__PURE__ */ new Date()).toISOString()
+		};
+		setPayments((prev) => [...prev, newPayment]);
+		updateExamStatus(examId, "payment_under_review");
+	};
+	const verifyPayment = (paymentId) => {
+		setPayments((prev) => prev.map((p) => p.id === paymentId ? {
+			...p,
+			status: "verified"
+		} : p));
+		const payment = payments.find((p) => p.id === paymentId);
+		if (payment) updateExamStatus(payment.examId, "theory_unlocked");
+	};
+	const rejectPayment = (paymentId) => {
+		const payment = payments.find((p) => p.id === paymentId);
+		if (payment) updateExamStatus(payment.examId, "authorized_for_payment");
+		setPayments((prev) => prev.filter((p) => p.id !== paymentId));
+	};
+	const submitTheory = (examId, score, answers) => updateExamStatus(examId, "theory_done", {
+		theoreticalScore: score,
+		theoreticalAnswers: answers
+	});
+	const evaluateExam = (examId, practicalScore, obs, approved, criteriaDetails) => {
+		setExams((prev) => prev.map((e) => {
+			if (e.id === examId) {
+				const nextStatus = e.status === "pending_technical_approval" ? approved ? "authorized_for_payment" : "rejected" : approved ? "approved" : "rejected";
+				return {
+					...e,
+					status: nextStatus,
+					practicalScore,
+					observations: obs,
+					...criteriaDetails ? { criteriaDetails } : {}
+				};
+			}
+			return e;
+		}));
+	};
+	const authorizeForExam = (examId) => updateExamStatus(examId, "authorized_for_payment");
+	const masterEvaluateExam = (examId, criteriaDetails, approved) => {
+		const vals = Object.values(criteriaDetails);
+		const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b.score, 0) / vals.length) : 0;
+		updateExamStatus(examId, approved ? "approved" : "rejected", {
+			practicalScore: avg,
+			criteriaDetails
+		});
+	};
+	const bulkApproveExams = (examIds) => {
+		setExams((prev) => prev.map((e) => {
+			if (examIds.includes(e.id)) return {
+				...e,
+				status: "approved",
+				practicalScore: 8,
+				criteriaDetails: { "Técnica Geral": {
+					score: 8,
+					comment: "Aprovado em avaliação em massa."
+				} }
+			};
+			return e;
+		}));
+	};
+	const inviteExam = (studentId, targetBelt) => {
+		const student = users.find((u) => u.id === studentId);
+		if (!student) return;
+		const newExam = {
+			id: `e${Date.now()}`,
+			studentId,
+			studentName: student.name,
+			currentBelt: student.belt || "Branca",
+			targetBelt,
+			status: "pending_technical_approval",
+			date: "2025-06-29",
+			createdAt: (/* @__PURE__ */ new Date()).toISOString()
+		};
+		setExams((prev) => [...prev, newExam]);
+	};
+	const approveAdmin = (userId) => updateUser(userId, { status: "active" });
+	const rejectAdmin = (userId) => updateUser(userId, { status: "rejected" });
+	const sendMessage = (senderId, receiverId, content, context) => setMessages((prev) => [...prev, {
+		id: `m${Date.now()}`,
+		senderId,
+		receiverId,
+		content,
+		timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+		context,
+		read: false
+	}]);
+	const markMessagesAsRead = (senderId, receiverId) => setMessages((prev) => prev.map((m) => m.senderId === senderId && m.receiverId === receiverId ? {
+		...m,
+		read: true
+	} : m));
+	const addMemory = (userId, memory) => {
+		setUsers((prev) => {
+			let me;
+			const next = prev.map((u) => {
+				if (u.id === userId) {
+					const newMemories = u.memories ? [...u.memories] : [];
+					newMemories.push({
+						...memory,
+						id: `mem${Date.now()}`
+					});
+					const updated = {
+						...u,
+						memories: newMemories
+					};
+					me = updated;
+					return updated;
+				}
+				return u;
+			});
+			if (me && user?.id === userId) setUser(me);
+			return next;
+		});
+	};
+	return import_react.createElement(AppContext.Provider, { value: {
+		user,
+		users,
+		exams,
+		payments,
+		messages,
+		announcements,
+		battles,
+		instructors,
+		technicalGuides,
+		addInstructor,
+		removeInstructor,
+		addTechnicalGuide,
+		login,
+		loginWithId,
+		logout: () => setUser(null),
+		registerUser,
+		updateUser,
+		updateSystemPassword,
+		updateExamStatus,
+		requestExam,
+		startArenaEvaluation,
+		evaluateExamArenaItem,
+		finishArenaEvaluation,
+		registerPayment,
+		verifyPayment,
+		rejectPayment,
+		submitTheory,
+		evaluateExam,
+		authorizeForExam,
+		masterEvaluateExam,
+		bulkApproveExams,
+		inviteExam,
+		approveAdmin,
+		rejectAdmin,
+		sendMessage,
+		markMessagesAsRead,
+		completeEvaluation,
+		answerQuiz,
+		answerKidsQuiz,
+		createBattle,
+		acceptBattle,
+		submitBattleScore,
+		addMemory
+	} }, children);
+};
 var useAppStore = () => {
 	const context = (0, import_react.useContext)(AppContext);
 	if (!context) throw new Error("useAppStore must be used within AppProvider");
@@ -64626,163 +65399,167 @@ var NotFound = () => {
 //#endregion
 //#region src/App.tsx
 function App() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(BrowserRouter, {
-		"data-uid": "src/App.tsx:22:5",
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppProvider, {
+		"data-uid": "src/App.tsx:23:5",
 		"data-prohibitions": "[]",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Routes, {
-			"data-uid": "src/App.tsx:23:7",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(BrowserRouter, {
+			"data-uid": "src/App.tsx:24:7",
 			"data-prohibitions": "[]",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-					"data-uid": "src/App.tsx:24:9",
-					"data-prohibitions": "[editContent]",
-					path: "/",
-					element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Index, {
-						"data-uid": "src/App.tsx:24:34",
-						"data-prohibitions": "[editContent]"
-					})
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-					"data-uid": "src/App.tsx:25:9",
-					"data-prohibitions": "[editContent]",
-					path: "/register",
-					element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Register, {
-						"data-uid": "src/App.tsx:25:42",
-						"data-prohibitions": "[editContent]"
-					})
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-					"data-uid": "src/App.tsx:26:9",
-					"data-prohibitions": "[editContent]",
-					path: "/select-profile",
-					element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectProfile, {
-						"data-uid": "src/App.tsx:26:48",
-						"data-prohibitions": "[editContent]"
-					})
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Route, {
-					"data-uid": "src/App.tsx:28:9",
-					"data-prohibitions": "[]",
-					element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layout, {
-						"data-uid": "src/App.tsx:28:25",
-						"data-prohibitions": "[editContent]"
-					}),
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:29:11",
-							"data-prohibitions": "[editContent]",
-							path: "/dashboard",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dashboard, {
-								"data-uid": "src/App.tsx:29:45",
-								"data-prohibitions": "[editContent]"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:30:11",
-							"data-prohibitions": "[editContent]",
-							path: "/financeiro",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Financeiro, {
-								"data-uid": "src/App.tsx:30:46",
-								"data-prohibitions": "[editContent]"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:31:11",
-							"data-prohibitions": "[editContent]",
-							path: "/exames",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Exames, {
-								"data-uid": "src/App.tsx:31:42",
-								"data-prohibitions": "[editContent]"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:32:11",
-							"data-prohibitions": "[editContent]",
-							path: "/exames/avaliacao/:id",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Avaliacao, {
-								"data-uid": "src/App.tsx:32:56",
-								"data-prohibitions": "[editContent]"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:33:11",
-							"data-prohibitions": "[editContent]",
-							path: "/exames/arena/:id",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EvaluationArena, {
-								"data-uid": "src/App.tsx:33:52",
-								"data-prohibitions": "[editContent]"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:34:11",
-							"data-prohibitions": "[editContent]",
-							path: "/exames/teorico/:id",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExameTeorico, {
-								"data-uid": "src/App.tsx:34:54",
-								"data-prohibitions": "[editContent]"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:35:11",
-							"data-prohibitions": "[editContent]",
-							path: "/exames/mestre",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MasterEvaluation, {
-								"data-uid": "src/App.tsx:35:49",
-								"data-prohibitions": "[editContent]"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:36:11",
-							"data-prohibitions": "[editContent]",
-							path: "/guia-tecnico",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GuiaTecnico, {
-								"data-uid": "src/App.tsx:36:48",
-								"data-prohibitions": "[editContent]"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:37:11",
-							"data-prohibitions": "[editContent]",
-							path: "/familia",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FamilyDashboard, {
-								"data-uid": "src/App.tsx:37:43",
-								"data-prohibitions": "[editContent]"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:38:11",
-							"data-prohibitions": "[editContent]",
-							path: "/admin",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Admin, {
-								"data-uid": "src/App.tsx:38:41",
-								"data-prohibitions": "[editContent]"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:39:11",
-							"data-prohibitions": "[editContent]",
-							path: "/configuracoes",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, {
-								"data-uid": "src/App.tsx:39:49",
-								"data-prohibitions": "[editContent]"
-							})
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Routes, {
+				"data-uid": "src/App.tsx:25:9",
+				"data-prohibitions": "[]",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+						"data-uid": "src/App.tsx:26:11",
+						"data-prohibitions": "[editContent]",
+						path: "/",
+						element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Index, {
+							"data-uid": "src/App.tsx:26:36",
+							"data-prohibitions": "[editContent]"
 						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-					"data-uid": "src/App.tsx:42:9",
-					"data-prohibitions": "[editContent]",
-					path: "*",
-					element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NotFound, {
-						"data-uid": "src/App.tsx:42:34",
-						"data-prohibitions": "[editContent]"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+						"data-uid": "src/App.tsx:27:11",
+						"data-prohibitions": "[editContent]",
+						path: "/register",
+						element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Register, {
+							"data-uid": "src/App.tsx:27:44",
+							"data-prohibitions": "[editContent]"
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+						"data-uid": "src/App.tsx:28:11",
+						"data-prohibitions": "[editContent]",
+						path: "/select-profile",
+						element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectProfile, {
+							"data-uid": "src/App.tsx:28:50",
+							"data-prohibitions": "[editContent]"
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Route, {
+						"data-uid": "src/App.tsx:30:11",
+						"data-prohibitions": "[]",
+						element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layout, {
+							"data-uid": "src/App.tsx:30:27",
+							"data-prohibitions": "[editContent]"
+						}),
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								"data-uid": "src/App.tsx:31:13",
+								"data-prohibitions": "[editContent]",
+								path: "/dashboard",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dashboard, {
+									"data-uid": "src/App.tsx:31:47",
+									"data-prohibitions": "[editContent]"
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								"data-uid": "src/App.tsx:32:13",
+								"data-prohibitions": "[editContent]",
+								path: "/financeiro",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Financeiro, {
+									"data-uid": "src/App.tsx:32:48",
+									"data-prohibitions": "[editContent]"
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								"data-uid": "src/App.tsx:33:13",
+								"data-prohibitions": "[editContent]",
+								path: "/exames",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Exames, {
+									"data-uid": "src/App.tsx:33:44",
+									"data-prohibitions": "[editContent]"
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								"data-uid": "src/App.tsx:34:13",
+								"data-prohibitions": "[editContent]",
+								path: "/exames/avaliacao/:id",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Avaliacao, {
+									"data-uid": "src/App.tsx:34:58",
+									"data-prohibitions": "[editContent]"
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								"data-uid": "src/App.tsx:35:13",
+								"data-prohibitions": "[editContent]",
+								path: "/exames/arena/:id",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EvaluationArena, {
+									"data-uid": "src/App.tsx:35:54",
+									"data-prohibitions": "[editContent]"
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								"data-uid": "src/App.tsx:36:13",
+								"data-prohibitions": "[editContent]",
+								path: "/exames/teorico/:id",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExameTeorico, {
+									"data-uid": "src/App.tsx:36:56",
+									"data-prohibitions": "[editContent]"
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								"data-uid": "src/App.tsx:37:13",
+								"data-prohibitions": "[editContent]",
+								path: "/exames/mestre",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MasterEvaluation, {
+									"data-uid": "src/App.tsx:37:51",
+									"data-prohibitions": "[editContent]"
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								"data-uid": "src/App.tsx:38:13",
+								"data-prohibitions": "[editContent]",
+								path: "/guia-tecnico",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GuiaTecnico, {
+									"data-uid": "src/App.tsx:38:50",
+									"data-prohibitions": "[editContent]"
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								"data-uid": "src/App.tsx:39:13",
+								"data-prohibitions": "[editContent]",
+								path: "/familia",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FamilyDashboard, {
+									"data-uid": "src/App.tsx:39:45",
+									"data-prohibitions": "[editContent]"
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								"data-uid": "src/App.tsx:40:13",
+								"data-prohibitions": "[editContent]",
+								path: "/admin",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Admin, {
+									"data-uid": "src/App.tsx:40:43",
+									"data-prohibitions": "[editContent]"
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								"data-uid": "src/App.tsx:41:13",
+								"data-prohibitions": "[editContent]",
+								path: "/configuracoes",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, {
+									"data-uid": "src/App.tsx:41:51",
+									"data-prohibitions": "[editContent]"
+								})
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+						"data-uid": "src/App.tsx:44:11",
+						"data-prohibitions": "[editContent]",
+						path: "*",
+						element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NotFound, {
+							"data-uid": "src/App.tsx:44:36",
+							"data-prohibitions": "[editContent]"
+						})
 					})
-				})
-			]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Toaster, {
-			"data-uid": "src/App.tsx:44:7",
-			"data-prohibitions": "[editContent]"
-		})]
+				]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Toaster, {
+				"data-uid": "src/App.tsx:46:9",
+				"data-prohibitions": "[editContent]"
+			})]
+		})
 	});
 }
 //#endregion
@@ -64793,4 +65570,4 @@ function App() {
 }));
 //#endregion
 
-//# sourceMappingURL=index-BwDoHW4w.js.map
+//# sourceMappingURL=index-Bt7MtaG9.js.map
