@@ -12,11 +12,9 @@ import { AffiliateBadge, getBeltClass, getCertificateStatus } from './DashboardU
 import { ChatDialog } from '../ChatDialog'
 import { Badge } from '@/components/ui/badge'
 import { toast } from '@/hooks/use-toast'
-import { Progress } from '@/components/ui/progress'
 
-import { GamificationOverview } from './GamificationOverview'
-import { AnnouncementBoard } from './AnnouncementBoard'
 import { AchievementsGallery } from './AchievementsGallery'
+import { AnnouncementBoard } from './AnnouncementBoard'
 import { TaekwondoQuiz } from './TaekwondoQuiz'
 import { Ranking } from './Ranking'
 import { KnowledgeBattles } from './KnowledgeBattles'
@@ -25,7 +23,7 @@ import { MemorialGallery } from './MemorialGallery'
 import { LittleMasterMissions } from './LittleMasterMissions'
 
 export function StudentDashboard() {
-  const { user, users, exams, messages, updateUser } = useAppStore()
+  const { user, users, messages, updateUser } = useAppStore()
   const navigate = useNavigate()
   const [certFile, setCertFile] = useState<File | null>(null)
   const [certDate, setCertDate] = useState(
@@ -36,11 +34,6 @@ export function StudentDashboard() {
   const [chatOpen, setChatOpen] = useState(false)
 
   if (!user) return null
-
-  const myExams = exams.filter((e) => e.studentId === user.id)
-  const activeExam = myExams.find(
-    (e) => !['approved', 'rejected', 'theory_done'].includes(e.status),
-  )
 
   const teacher = users.find((u) => u.role === 'teacher' && u.name === user.mentor)
   const unreadCount = teacher
@@ -77,16 +70,10 @@ export function StudentDashboard() {
           <AffiliateBadge code={user.affiliateCode} />
         </div>
         <div className="flex gap-2">
-          <Button
-            onClick={() => navigate('/exames')}
-            className="shrink-0 shadow-sm bg-indigo-600 hover:bg-indigo-700"
-          >
-            Meu Exame de Faixa
-          </Button>
           {teacher && (
             <Button
               onClick={() => setChatOpen(true)}
-              className="relative shrink-0 shadow-sm"
+              className="relative shrink-0 shadow-sm border-slate-300"
               variant="outline"
             >
               <MessageSquare className="w-4 h-4 mr-2" /> Falar com Professor
@@ -103,90 +90,6 @@ export function StudentDashboard() {
         </div>
       </div>
 
-      {activeExam?.status === 'evaluating' && (
-        <Card className="border-indigo-200 bg-indigo-50/30 animate-fade-in-down shadow-sm">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg text-indigo-900">
-              Arena de Avaliação em Andamento
-            </CardTitle>
-            <CardDescription className="text-indigo-700/80">
-              Seu mestre está avaliando seu desempenho agora.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex justify-between text-sm font-bold text-indigo-700 mb-2">
-              <span>Progresso da Avaliação</span>
-              <span>{Object.keys(activeExam.arenaEvaluations || {}).length} / 5 itens</span>
-            </div>
-            <Progress
-              value={(Object.keys(activeExam.arenaEvaluations || {}).length / 5) * 100}
-              className="h-3"
-            />
-          </CardContent>
-        </Card>
-      )}
-
-      {activeExam?.status === 'payment_under_review' && (
-        <Alert className="bg-amber-50 border-amber-200 animate-in fade-in slide-in-from-top-2">
-          <AlertCircle className="h-5 w-5 text-amber-600" />
-          <AlertTitle className="text-amber-800 font-bold text-lg">
-            Aguardando Confirmação de Pagamento
-          </AlertTitle>
-          <AlertDescription className="text-amber-700 mt-2">
-            <p>
-              Recebemos seu comprovante, <strong>{user.name}</strong>! ⏳
-            </p>
-            <p className="mt-1">
-              Agora nosso administrativo irá validar o pagamento. Assim que aprovado, sua Prova de
-              Graduação será liberada automaticamente no sistema. Fique atento às notificações!
-            </p>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {activeExam?.status === 'theory_unlocked' && (
-        <Alert className="bg-green-50 border-green-200 animate-in fade-in slide-in-from-top-2 shadow-sm">
-          <CheckCircle2 className="h-6 w-6 text-green-600 mt-0.5" />
-          <AlertTitle className="text-green-800 font-bold text-lg">
-            Pagamento Validado - Exame Liberado!
-          </AlertTitle>
-          <AlertDescription className="text-green-700 mt-2 space-y-4">
-            <p className="text-base font-medium">
-              Tudo certo! Seu pagamento foi confirmado pelo sistema.
-            </p>
-            <div className="bg-white p-4 rounded-xl border border-green-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-              <div>
-                <h4 className="font-bold text-slate-800">
-                  Material de Estudo: Faixa {activeExam.targetBelt}
-                </h4>
-                <p className="text-sm text-slate-500">
-                  Baixe o PDF oficial com a teoria exigida para sua nova graduação.
-                </p>
-              </div>
-              <Button className="bg-green-600 hover:bg-green-700 text-white shrink-0" asChild>
-                <a
-                  href={`/pdfs/teoria-${activeExam.targetBelt.toLowerCase().replace(/ /g, '-')}.pdf`}
-                  target="_blank"
-                  download
-                >
-                  Baixar PDF Teórico
-                </a>
-              </Button>
-            </div>
-            <p className="text-xs opacity-80 font-medium mt-2">
-              Após estudar, você pode responder ao questionário final no módulo de exames.
-            </p>
-            <Button
-              variant="outline"
-              className="mt-3 border-green-300 text-green-800 bg-green-100 hover:bg-green-200 w-full sm:w-auto font-semibold"
-              onClick={() => navigate(`/exames`)}
-            >
-              Ir para Módulo de Exames
-            </Button>
-          </AlertDescription>
-        </Alert>
-      )}
-
       {certStatus.status === 'expired' && (
         <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2">
           <AlertCircle className="h-4 w-4" />
@@ -197,6 +100,9 @@ export function StudentDashboard() {
         </Alert>
       )}
 
+      {/* Unified Achievement Gallery always visible as the main hero module */}
+      <AchievementsGallery />
+
       <Tabs defaultValue={isLittleMaster ? 'littleMaster' : 'gamification'} className="w-full">
         <TabsList className="flex flex-wrap w-full sm:grid sm:grid-cols-4 h-auto mb-6 bg-slate-200/50 p-1">
           {isLittleMaster ? (
@@ -205,7 +111,7 @@ export function StudentDashboard() {
             </TabsTrigger>
           ) : (
             <TabsTrigger value="gamification" className="rounded-md flex-1">
-              Gamificação
+              Desafios e Estudo
             </TabsTrigger>
           )}
           <TabsTrigger value="academic" className="rounded-md flex-1">
@@ -227,8 +133,6 @@ export function StudentDashboard() {
           <TabsContent value="gamification" className="space-y-6 mt-0">
             <div className="grid gap-6 md:grid-cols-12">
               <div className="md:col-span-8 space-y-6">
-                <GamificationOverview />
-                <AchievementsGallery />
                 <TaekwondoQuiz />
                 <LearningPanel />
                 <KnowledgeBattles />
@@ -252,7 +156,7 @@ export function StudentDashboard() {
                 >
                   {user.belt}
                 </div>
-                <p className="text-muted-foreground font-medium">Equipe: {user.team}</p>
+                <p className="text-muted-foreground font-medium text-center">Equipe: {user.team}</p>
               </CardContent>
             </Card>
 

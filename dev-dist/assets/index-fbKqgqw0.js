@@ -19484,13 +19484,6 @@ var CreditCard = createLucideIcon("credit-card", [["rect", {
 	y2: "10",
 	key: "1b3vmo"
 }]]);
-var Crown = createLucideIcon("crown", [["path", {
-	d: "M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z",
-	key: "1vdc57"
-}], ["path", {
-	d: "M5 21h14",
-	key: "11awu3"
-}]]);
 var Download = createLucideIcon("download", [
 	["path", {
 		d: "M12 15V3",
@@ -19787,40 +19780,6 @@ var Settings$1 = createLucideIcon("settings", [["path", {
 	r: "3",
 	key: "1v7zrd"
 }]]);
-var Share2 = createLucideIcon("share-2", [
-	["circle", {
-		cx: "18",
-		cy: "5",
-		r: "3",
-		key: "gq8acd"
-	}],
-	["circle", {
-		cx: "6",
-		cy: "12",
-		r: "3",
-		key: "w7nqdw"
-	}],
-	["circle", {
-		cx: "18",
-		cy: "19",
-		r: "3",
-		key: "1xt0gg"
-	}],
-	["line", {
-		x1: "8.59",
-		x2: "15.42",
-		y1: "13.51",
-		y2: "17.49",
-		key: "47mynk"
-	}],
-	["line", {
-		x1: "15.41",
-		x2: "8.59",
-		y1: "6.51",
-		y2: "10.49",
-		key: "1n3mei"
-	}]
-]);
 var ShieldAlert = createLucideIcon("shield-alert", [
 	["path", {
 		d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
@@ -33187,6 +33146,428 @@ function Badge({ className, variant, ...props }) {
 	});
 }
 //#endregion
+//#region src/components/dashboard/PaymentInline.tsx
+function PaymentInline({ examId }) {
+	const { registerPayment } = useAppStore();
+	const [file, setFile] = (0, import_react.useState)(null);
+	const handleUpload = () => {
+		if (!file) return;
+		registerPayment(examId);
+		toast$1({
+			title: "Comprovante Enviado",
+			description: "Seu comprovante foi enviado e está em análise."
+		});
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/components/dashboard/PaymentInline.tsx:23:5",
+		"data-prohibitions": "[editContent]",
+		className: "bg-white p-6 sm:p-8 rounded-xl border-2 border-amber-200 shadow-sm animate-in fade-in zoom-in-95 relative overflow-hidden",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"data-uid": "src/components/dashboard/PaymentInline.tsx:24:7",
+				"data-prohibitions": "[editContent]",
+				className: "absolute top-0 right-0 w-32 h-32 bg-amber-100 rounded-bl-full -z-10 opacity-50"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/dashboard/PaymentInline.tsx:26:7",
+				"data-prohibitions": "[]",
+				className: "flex items-center gap-3 mb-6",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					"data-uid": "src/components/dashboard/PaymentInline.tsx:27:9",
+					"data-prohibitions": "[]",
+					className: "bg-amber-100 p-2.5 rounded-full",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CreditCard, {
+						"data-uid": "src/components/dashboard/PaymentInline.tsx:28:11",
+						"data-prohibitions": "[editContent]",
+						className: "w-6 h-6 text-amber-600"
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/dashboard/PaymentInline.tsx:30:9",
+					"data-prohibitions": "[]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						"data-uid": "src/components/dashboard/PaymentInline.tsx:31:11",
+						"data-prohibitions": "[]",
+						className: "text-xl font-bold text-amber-950",
+						children: "Taxa de Exame"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						"data-uid": "src/components/dashboard/PaymentInline.tsx:32:11",
+						"data-prohibitions": "[]",
+						className: "text-sm text-amber-700 font-medium",
+						children: "Libere a Missão Final (Prova Teórica)"
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/dashboard/PaymentInline.tsx:38:7",
+				"data-prohibitions": "[editContent]",
+				className: "grid sm:grid-cols-2 gap-6",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/dashboard/PaymentInline.tsx:39:9",
+					"data-prohibitions": "[]",
+					className: "bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/dashboard/PaymentInline.tsx:40:11",
+						"data-prohibitions": "[]",
+						className: "flex justify-between items-center text-sm border-b border-slate-200 pb-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"data-uid": "src/components/dashboard/PaymentInline.tsx:41:13",
+							"data-prohibitions": "[]",
+							className: "text-slate-500 font-bold uppercase tracking-wider",
+							children: "Valor do Exame:"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"data-uid": "src/components/dashboard/PaymentInline.tsx:44:13",
+							"data-prohibitions": "[]",
+							className: "text-2xl font-black text-slate-800",
+							children: "R$ 150,00"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/dashboard/PaymentInline.tsx:46:11",
+						"data-prohibitions": "[]",
+						className: "space-y-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
+							"data-uid": "src/components/dashboard/PaymentInline.tsx:47:13",
+							"data-prohibitions": "[]",
+							className: "text-xs text-slate-500 font-bold uppercase tracking-wider",
+							children: "Chave PIX (CNPJ)"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/dashboard/PaymentInline.tsx:50:13",
+							"data-prohibitions": "[]",
+							className: "flex gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+								"data-uid": "src/components/dashboard/PaymentInline.tsx:51:15",
+								"data-prohibitions": "[editContent]",
+								readOnly: true,
+								value: "31752041000168",
+								className: "bg-white font-mono font-bold text-center tracking-widest"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								"data-uid": "src/components/dashboard/PaymentInline.tsx:56:15",
+								"data-prohibitions": "[]",
+								variant: "outline",
+								className: "shrink-0 border-indigo-200 text-indigo-700 hover:bg-indigo-50",
+								onClick: () => {
+									navigator.clipboard.writeText("31752041000168");
+									toast$1({ title: "Chave copiada!" });
+								},
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, {
+									"data-uid": "src/components/dashboard/PaymentInline.tsx:64:17",
+									"data-prohibitions": "[editContent]",
+									className: "w-5 h-5"
+								})
+							})]
+						})]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/dashboard/PaymentInline.tsx:70:9",
+					"data-prohibitions": "[editContent]",
+					className: "space-y-3 flex flex-col justify-center",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
+						"data-uid": "src/components/dashboard/PaymentInline.tsx:71:11",
+						"data-prohibitions": "[]",
+						className: "font-bold text-slate-700",
+						children: "Anexar Comprovante de Pagamento"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/dashboard/PaymentInline.tsx:72:11",
+						"data-prohibitions": "[editContent]",
+						className: "border-2 border-dashed border-indigo-200 rounded-xl p-6 flex flex-col items-center justify-center bg-indigo-50/30 hover:bg-indigo-50 transition-colors relative cursor-pointer group flex-1",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+								"data-uid": "src/components/dashboard/PaymentInline.tsx:73:13",
+								"data-prohibitions": "[editContent]",
+								type: "file",
+								accept: "image/*,.pdf",
+								className: "absolute inset-0 w-full h-full opacity-0 cursor-pointer",
+								onChange: (e) => setFile(e.target.files?.[0] || null)
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudUpload, {
+								"data-uid": "src/components/dashboard/PaymentInline.tsx:79:13",
+								"data-prohibitions": "[editContent]",
+								className: "w-8 h-8 text-indigo-400 mb-2 group-hover:scale-110 transition-transform"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/components/dashboard/PaymentInline.tsx:80:13",
+								"data-prohibitions": "[editContent]",
+								className: "text-sm font-bold text-indigo-900 text-center px-2",
+								children: file ? file.name : "Clique para selecionar o arquivo"
+							})
+						]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"data-uid": "src/components/dashboard/PaymentInline.tsx:87:7",
+				"data-prohibitions": "[]",
+				className: "mt-6 pt-6 border-t border-slate-100 flex justify-end",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+					"data-uid": "src/components/dashboard/PaymentInline.tsx:88:9",
+					"data-prohibitions": "[]",
+					className: "w-full sm:w-auto h-12 text-base font-bold bg-indigo-600 hover:bg-indigo-700 shadow-md",
+					disabled: !file,
+					onClick: handleUpload,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, {
+						"data-uid": "src/components/dashboard/PaymentInline.tsx:93:11",
+						"data-prohibitions": "[editContent]",
+						className: "w-4 h-4 mr-2"
+					}), " Confirmar Pagamento"]
+				})
+			})
+		]
+	});
+}
+//#endregion
+//#region ../../cache/modules/sistema-de-gestao-atkdgv-9986a/node_modules/.pnpm/@radix-ui+react-radio-group@1.3.8_@types+react-dom@19.2.3_@types+react@19.2.14__@types+_cc2a70da647cefa06e7f90fd9b481f08/node_modules/@radix-ui/react-radio-group/dist/index.mjs
+var RADIO_NAME = "Radio";
+var [createRadioContext, createRadioScope] = createContextScope$1(RADIO_NAME);
+var [RadioProvider, useRadioContext] = createRadioContext(RADIO_NAME);
+var Radio = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeRadio, name, checked = false, required, disabled, value = "on", onCheck, form, ...radioProps } = props;
+	const [button, setButton] = import_react.useState(null);
+	const composedRefs = useComposedRefs(forwardedRef, (node) => setButton(node));
+	const hasConsumerStoppedPropagationRef = import_react.useRef(false);
+	const isFormControl = button ? form || !!button.closest("form") : true;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(RadioProvider, {
+		scope: __scopeRadio,
+		checked,
+		disabled,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.button, {
+			type: "button",
+			role: "radio",
+			"aria-checked": checked,
+			"data-state": getState$1(checked),
+			"data-disabled": disabled ? "" : void 0,
+			disabled,
+			value,
+			...radioProps,
+			ref: composedRefs,
+			onClick: composeEventHandlers(props.onClick, (event) => {
+				if (!checked) onCheck?.();
+				if (isFormControl) {
+					hasConsumerStoppedPropagationRef.current = event.isPropagationStopped();
+					if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation();
+				}
+			})
+		}), isFormControl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RadioBubbleInput, {
+			control: button,
+			bubbles: !hasConsumerStoppedPropagationRef.current,
+			name,
+			value,
+			checked,
+			required,
+			disabled,
+			form,
+			style: { transform: "translateX(-100%)" }
+		})]
+	});
+});
+Radio.displayName = RADIO_NAME;
+var INDICATOR_NAME$1 = "RadioIndicator";
+var RadioIndicator = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeRadio, forceMount, ...indicatorProps } = props;
+	const context = useRadioContext(INDICATOR_NAME$1, __scopeRadio);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Presence, {
+		present: forceMount || context.checked,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.span, {
+			"data-state": getState$1(context.checked),
+			"data-disabled": context.disabled ? "" : void 0,
+			...indicatorProps,
+			ref: forwardedRef
+		})
+	});
+});
+RadioIndicator.displayName = INDICATOR_NAME$1;
+var BUBBLE_INPUT_NAME$2 = "RadioBubbleInput";
+var RadioBubbleInput = import_react.forwardRef(({ __scopeRadio, control, checked, bubbles = true, ...props }, forwardedRef) => {
+	const ref = import_react.useRef(null);
+	const composedRefs = useComposedRefs(ref, forwardedRef);
+	const prevChecked = usePrevious(checked);
+	const controlSize = useSize(control);
+	import_react.useEffect(() => {
+		const input = ref.current;
+		if (!input) return;
+		const inputProto = window.HTMLInputElement.prototype;
+		const setChecked = Object.getOwnPropertyDescriptor(inputProto, "checked").set;
+		if (prevChecked !== checked && setChecked) {
+			const event = new Event("click", { bubbles });
+			setChecked.call(input, checked);
+			input.dispatchEvent(event);
+		}
+	}, [
+		prevChecked,
+		checked,
+		bubbles
+	]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.input, {
+		type: "radio",
+		"aria-hidden": true,
+		defaultChecked: checked,
+		...props,
+		tabIndex: -1,
+		ref: composedRefs,
+		style: {
+			...props.style,
+			...controlSize,
+			position: "absolute",
+			pointerEvents: "none",
+			opacity: 0,
+			margin: 0
+		}
+	});
+});
+RadioBubbleInput.displayName = BUBBLE_INPUT_NAME$2;
+function getState$1(checked) {
+	return checked ? "checked" : "unchecked";
+}
+var ARROW_KEYS$1 = [
+	"ArrowUp",
+	"ArrowDown",
+	"ArrowLeft",
+	"ArrowRight"
+];
+var RADIO_GROUP_NAME = "RadioGroup";
+var [createRadioGroupContext, createRadioGroupScope] = createContextScope$1(RADIO_GROUP_NAME, [createRovingFocusGroupScope, createRadioScope]);
+var useRovingFocusGroupScope$1 = createRovingFocusGroupScope();
+var useRadioScope = createRadioScope();
+var [RadioGroupProvider, useRadioGroupContext] = createRadioGroupContext(RADIO_GROUP_NAME);
+var RadioGroup$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeRadioGroup, name, defaultValue, value: valueProp, required = false, disabled = false, orientation, dir, loop = true, onValueChange, ...groupProps } = props;
+	const rovingFocusGroupScope = useRovingFocusGroupScope$1(__scopeRadioGroup);
+	const direction = useDirection(dir);
+	const [value, setValue] = useControllableState({
+		prop: valueProp,
+		defaultProp: defaultValue ?? null,
+		onChange: onValueChange,
+		caller: RADIO_GROUP_NAME
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RadioGroupProvider, {
+		scope: __scopeRadioGroup,
+		name,
+		required,
+		disabled,
+		value,
+		onValueChange: setValue,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root$6, {
+			asChild: true,
+			...rovingFocusGroupScope,
+			orientation,
+			dir: direction,
+			loop,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.div, {
+				role: "radiogroup",
+				"aria-required": required,
+				"aria-orientation": orientation,
+				"data-disabled": disabled ? "" : void 0,
+				dir: direction,
+				...groupProps,
+				ref: forwardedRef
+			})
+		})
+	});
+});
+RadioGroup$1.displayName = RADIO_GROUP_NAME;
+var ITEM_NAME$1 = "RadioGroupItem";
+var RadioGroupItem$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeRadioGroup, disabled, ...itemProps } = props;
+	const context = useRadioGroupContext(ITEM_NAME$1, __scopeRadioGroup);
+	const isDisabled = context.disabled || disabled;
+	const rovingFocusGroupScope = useRovingFocusGroupScope$1(__scopeRadioGroup);
+	const radioScope = useRadioScope(__scopeRadioGroup);
+	const ref = import_react.useRef(null);
+	const composedRefs = useComposedRefs(forwardedRef, ref);
+	const checked = context.value === itemProps.value;
+	const isArrowKeyPressedRef = import_react.useRef(false);
+	import_react.useEffect(() => {
+		const handleKeyDown = (event) => {
+			if (ARROW_KEYS$1.includes(event.key)) isArrowKeyPressedRef.current = true;
+		};
+		const handleKeyUp = () => isArrowKeyPressedRef.current = false;
+		document.addEventListener("keydown", handleKeyDown);
+		document.addEventListener("keyup", handleKeyUp);
+		return () => {
+			document.removeEventListener("keydown", handleKeyDown);
+			document.removeEventListener("keyup", handleKeyUp);
+		};
+	}, []);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item$1, {
+		asChild: true,
+		...rovingFocusGroupScope,
+		focusable: !isDisabled,
+		active: checked,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, {
+			disabled: isDisabled,
+			required: context.required,
+			checked,
+			...radioScope,
+			...itemProps,
+			name: context.name,
+			ref: composedRefs,
+			onCheck: () => context.onValueChange(itemProps.value),
+			onKeyDown: composeEventHandlers((event) => {
+				if (event.key === "Enter") event.preventDefault();
+			}),
+			onFocus: composeEventHandlers(itemProps.onFocus, () => {
+				if (isArrowKeyPressedRef.current) ref.current?.click();
+			})
+		})
+	});
+});
+RadioGroupItem$1.displayName = ITEM_NAME$1;
+var INDICATOR_NAME2 = "RadioGroupIndicator";
+var RadioGroupIndicator = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeRadioGroup, ...indicatorProps } = props;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RadioIndicator, {
+		...useRadioScope(__scopeRadioGroup),
+		...indicatorProps,
+		ref: forwardedRef
+	});
+});
+RadioGroupIndicator.displayName = INDICATOR_NAME2;
+var Root2$1 = RadioGroup$1;
+var Item2$1 = RadioGroupItem$1;
+var Indicator$1 = RadioGroupIndicator;
+//#endregion
+//#region src/components/ui/radio-group.tsx
+var RadioGroup = import_react.forwardRef(({ className, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root2$1, {
+		"data-uid": "src/components/ui/radio-group.tsx:12:10",
+		"data-prohibitions": "[editContent]",
+		className: cn$1("grid gap-2", className),
+		...props,
+		ref
+	});
+});
+RadioGroup.displayName = Root2$1.displayName;
+var RadioGroupItem = import_react.forwardRef(({ className, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item2$1, {
+		"data-uid": "src/components/ui/radio-group.tsx:21:5",
+		"data-prohibitions": "[editContent]",
+		ref,
+		className: cn$1("aspect-square h-4 w-4 rounded-full border border-primary text-primary ring-offset-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50", className),
+		...props,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Indicator$1, {
+			"data-uid": "src/components/ui/radio-group.tsx:29:7",
+			"data-prohibitions": "[]",
+			className: "flex items-center justify-center",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Circle, {
+				"data-uid": "src/components/ui/radio-group.tsx:30:9",
+				"data-prohibitions": "[editContent]",
+				className: "h-2.5 w-2.5 fill-current text-current"
+			})
+		})
+	});
+});
+RadioGroupItem.displayName = Item2$1.displayName;
+//#endregion
+//#region src/components/ui/textarea.tsx
+var Textarea = import_react.forwardRef(({ className, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+		"data-uid": "src/components/ui/textarea.tsx:9:7",
+		"data-prohibitions": "[editContent]",
+		className: cn$1("flex min-h-[80px] w-full rounded-md border border-input bg-background", "px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground", "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", "disabled:cursor-not-allowed disabled:opacity-50 md:text-sm", className),
+		ref,
+		...props
+	});
+});
+Textarea.displayName = "Textarea";
+//#endregion
 //#region ../../cache/modules/sistema-de-gestao-atkdgv-9986a/node_modules/.pnpm/@radix-ui+react-progress@1.1.8_@types+react-dom@19.2.3_@types+react@19.2.14__@types+rea_7258c0b550570cef5cd6f2d2227aa6b9/node_modules/@radix-ui/react-progress/dist/index.mjs
 var PROGRESS_NAME = "Progress";
 var DEFAULT_MAX = 100;
@@ -33218,10 +33599,10 @@ var Progress$1 = import_react.forwardRef((props, forwardedRef) => {
 	});
 });
 Progress$1.displayName = PROGRESS_NAME;
-var INDICATOR_NAME$1 = "ProgressIndicator";
+var INDICATOR_NAME = "ProgressIndicator";
 var ProgressIndicator = import_react.forwardRef((props, forwardedRef) => {
 	const { __scopeProgress, ...indicatorProps } = props;
-	const context = useProgressContext(INDICATOR_NAME$1, __scopeProgress);
+	const context = useProgressContext(INDICATOR_NAME, __scopeProgress);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.div, {
 		"data-state": getProgressState(context.value, context.max),
 		"data-value": context.value ?? void 0,
@@ -33230,7 +33611,7 @@ var ProgressIndicator = import_react.forwardRef((props, forwardedRef) => {
 		ref: forwardedRef
 	});
 });
-ProgressIndicator.displayName = INDICATOR_NAME$1;
+ProgressIndicator.displayName = INDICATOR_NAME;
 function defaultGetValueLabel(value, max) {
 	return `${Math.round(value / max * 100)}%`;
 }
@@ -33258,7 +33639,7 @@ function getInvalidValueError(propValue, componentName) {
 Defaulting to \`null\`.`;
 }
 var Root$4 = Progress$1;
-var Indicator$1 = ProgressIndicator;
+var Indicator = ProgressIndicator;
 //#endregion
 //#region src/components/ui/progress.tsx
 var Progress = import_react.forwardRef(({ className, value, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root$4, {
@@ -33267,7 +33648,7 @@ var Progress = import_react.forwardRef(({ className, value, ...props }, ref) => 
 	ref,
 	className: cn$1("relative h-4 w-full overflow-hidden rounded-full bg-secondary", className),
 	...props,
-	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Indicator$1, {
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Indicator, {
 		"data-uid": "src/components/ui/progress.tsx:16:5",
 		"data-prohibitions": "[editContent]",
 		className: "h-full w-full flex-1 bg-primary transition-all",
@@ -33276,230 +33657,708 @@ var Progress = import_react.forwardRef(({ className, value, ...props }, ref) => 
 }));
 Progress.displayName = Root$4.displayName;
 //#endregion
-//#region src/components/dashboard/ShareBadgeDialog.tsx
-function ShareBadgeDialog({ isOpen, onClose, badgeName }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		"data-uid": "src/components/dashboard/ShareBadgeDialog.tsx:18:5",
+//#region src/components/dashboard/TheoryQuestions.ts
+var amarelaQuestions = [
+	{
+		id: 1,
+		type: "radio",
+		text: "Sabendo-se que a Mestra responsável pela equipe é a Manuela Feliz e ela atualmente é 6º DAN de Taekwondo, como se cumprimenta um mestre em coreano?",
+		options: [
+			"KYOSANIM KIUNHÊ",
+			"DJOKIONIM KIUNHÊ",
+			"SABONIM KIUNHÊ",
+			"KWANDJANIM KIUNHÊ"
+		],
+		answer: 2
+	},
+	{
+		id: 2,
+		type: "radio",
+		text: "Qual é a ordem correta da hierarquia (maior para o menor) do Taekwondo?",
+		options: [
+			"Kwandjanim - Sabonim - Kyosanim - Djokionim",
+			"Sabonim - Kwandjanim - Kyosanim - Djokionim",
+			"Djokionim - Kyosanim - Sabonim - Kwandjanim",
+			"Kwandjanim - Kyosanim - Sabonim - Djokionim"
+		],
+		answer: 0
+	},
+	{
+		id: 3,
+		type: "radio",
+		text: "Qual é o significado da Faixa Amarela?",
+		options: [
+			"Céu e Luz",
+			"Trovão e Vento",
+			"Fogo e Ar",
+			"Lago"
+		],
+		answer: 0
+	},
+	{
+		id: 4,
+		type: "radio",
+		text: "Marque a alternativa FALSA em relação ao Poomsae.",
+		options: [
+			"Melhora a concentração",
+			"Desenvolve o equilíbrio",
+			"Melhora no paladar",
+			"Aprimora a técnica"
+		],
+		answer: 2
+	},
+	{
+		id: 5,
+		type: "radio",
+		text: "Assinale a alternativa referente ao PRÓXIMO movimento do Poomsae TAEGUK IL JANG (após o Joon-bi).",
+		options: [
+			"Defesa embaixo (Arae Makgo) para a esquerda",
+			"Soco no meio (Momtong Jireugi)",
+			"Defesa em cima (Olgul Makgo)",
+			"Chute frontal (Ap Chagi)"
+		],
+		answer: 0
+	},
+	{
+		id: 6,
+		type: "radio",
+		text: "Quantos movimentos possui o TAEGUK IL JANG?",
+		options: [
+			"16",
+			"18",
+			"20",
+			"22"
+		],
+		answer: 2
+	},
+	{
+		id: 7,
+		type: "checkbox",
+		text: "Marque quais SÃO as técnicas de Defesa e Ataque da Faixa Amarela (Duas respostas corretas).",
+		options: [
+			"Arae Makgo",
+			"Momtong Jireugi",
+			"Olgul Makgo",
+			"Sonnal Mok Chigi"
+		],
+		answer: [0, 1]
+	},
+	{
+		id: 8,
+		type: "radio",
+		text: "Qual é a tradução correta de MONTONG AN MAKGO?",
+		options: [
+			"Defesa para dentro com a mão contrária da perna",
+			"Defesa embaixo",
+			"Defesa em cima",
+			"Soco no rosto"
+		],
+		answer: 0
+	},
+	{
+		id: 9,
+		type: "text",
+		text: "Descreva a aplicação - AP SEOGI, ARAE MAKGO, AP SEOGI, MONTONG BANDAE JIREUGI."
+	},
+	{
+		id: 10,
+		type: "text",
+		text: "Escreva a pronúncia correta: AP SEOGI, OELGUL MAKGI, DWIT BAL AP CHAGI, AP SEOGI, MONTONG BANDAE JIREUGI."
+	},
+	{
+		id: 11,
+		type: "text",
+		text: "Descreva a aplicação - AP GUBI, ARAE MAKGO, AP GUBI, MONTONG BANDAE JIREUGI."
+	},
+	{
+		id: 12,
+		type: "checkbox",
+		text: "Marque quais SÃO os chutes da Faixa Amarela (Duas respostas corretas).",
+		options: [
+			"Ap Chagi",
+			"Dollyo Chagi",
+			"Naeryo Chagi",
+			"Bandal Chagi"
+		],
+		answer: [0, 1]
+	},
+	{
+		id: 13,
+		type: "text",
+		text: "Descreva a aplicação - DWIT BAL, TIGO CHAGI."
+	},
+	{
+		id: 14,
+		type: "text",
+		text: "Escreva a tradução - TTWIEO DWIT BAL, AP CHAGI."
+	},
+	{
+		id: 15,
+		type: "text",
+		text: "Descreva a aplicação - AP BAL, AP CHAGO, DWIT BAL, AN CHAGI."
+	},
+	{
+		id: 16,
+		type: "text",
+		text: "Escreva a pronúncia - AP BAL, MIREO CHAGO, DWIT BAL, BAKKAN CHAGI."
+	},
+	{
+		id: 17,
+		type: "radio",
+		text: "Sambo Gyeorugi - Quantidade de Ataques:",
+		options: [
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		answer: 3
+	},
+	{
+		id: 18,
+		type: "radio",
+		text: "Movimentos do Sambo Gyeorugi:",
+		options: [
+			"1º ao 3º",
+			"1º ao 4º",
+			"1º ao 5º",
+			"1º ao 6º"
+		],
+		answer: 2
+	},
+	{
+		id: 19,
+		type: "radio",
+		text: "Duração da Luta:",
+		options: [
+			"02 rds/02 min",
+			"03 rds/03 min",
+			"03 rds/02 min",
+			"02 rds/03 min"
+		],
+		answer: 2
+	},
+	{
+		id: 20,
+		type: "text",
+		text: "Reflexão Pessoal sobre os benefícios e próximos objetivos no Taekwondo."
+	}
+];
+//#endregion
+//#region src/components/dashboard/TheoryExamInline.tsx
+function TheoryExamInline({ examId, onComplete }) {
+	const { submitTheory } = useAppStore();
+	const [currentQ, setCurrentQ] = (0, import_react.useState)(0);
+	const [answers, setAnswers] = (0, import_react.useState)({});
+	const handleNext = () => {
+		if (currentQ < amarelaQuestions.length - 1) setCurrentQ((prev) => prev + 1);
+		else {
+			submitTheory(examId, 100);
+			onComplete();
+		}
+	};
+	const q = amarelaQuestions[currentQ];
+	const progress = currentQ / amarelaQuestions.length * 100;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/components/dashboard/TheoryExamInline.tsx:35:5",
 		"data-prohibitions": "[editContent]",
-		open: isOpen,
-		onOpenChange: onClose,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			"data-uid": "src/components/dashboard/ShareBadgeDialog.tsx:19:7",
-			"data-prohibitions": "[editContent]",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
-				"data-uid": "src/components/dashboard/ShareBadgeDialog.tsx:20:9",
+		className: "bg-white rounded-xl border border-slate-200 shadow-sm p-6 animate-in fade-in slide-in-from-bottom-4",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/dashboard/TheoryExamInline.tsx:36:7",
 				"data-prohibitions": "[editContent]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-					"data-uid": "src/components/dashboard/ShareBadgeDialog.tsx:21:11",
-					"data-prohibitions": "[]",
-					children: "Compartilhar Conquista"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogDescription, {
-					"data-uid": "src/components/dashboard/ShareBadgeDialog.tsx:22:11",
+				className: "mb-6 space-y-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/dashboard/TheoryExamInline.tsx:37:9",
 					"data-prohibitions": "[editContent]",
-					children: [
-						"Você está prestes a compartilhar sua conquista ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-							"data-uid": "src/components/dashboard/ShareBadgeDialog.tsx:23:60",
-							"data-prohibitions": "[editContent]",
-							children: badgeName
-						}),
-						"."
-					]
+					className: "flex justify-between text-xs font-bold text-slate-500 uppercase tracking-wider",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						"data-uid": "src/components/dashboard/TheoryExamInline.tsx:38:11",
+						"data-prohibitions": "[]",
+						children: "Missão Final (Teórica)"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						"data-uid": "src/components/dashboard/TheoryExamInline.tsx:39:11",
+						"data-prohibitions": "[editContent]",
+						children: [
+							"Questão ",
+							currentQ + 1,
+							" de ",
+							amarelaQuestions.length
+						]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Progress, {
+					"data-uid": "src/components/dashboard/TheoryExamInline.tsx:43:9",
+					"data-prohibitions": "[editContent]",
+					value: progress,
+					className: "h-2 bg-slate-100 [&>div]:bg-indigo-600"
 				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/dashboard/ShareBadgeDialog.tsx:26:9",
-				"data-prohibitions": "[]",
-				className: "flex justify-end mt-4",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-					"data-uid": "src/components/dashboard/ShareBadgeDialog.tsx:27:11",
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/dashboard/TheoryExamInline.tsx:46:7",
+				"data-prohibitions": "[editContent]",
+				className: "min-h-[220px]",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+						"data-uid": "src/components/dashboard/TheoryExamInline.tsx:47:9",
+						"data-prohibitions": "[editContent]",
+						className: "text-lg font-bold text-slate-800 leading-relaxed mb-4",
+						children: q.text
+					}),
+					q.type === "radio" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RadioGroup, {
+						"data-uid": "src/components/dashboard/TheoryExamInline.tsx:50:11",
+						"data-prohibitions": "[editContent]",
+						value: answers[q.id]?.toString(),
+						onValueChange: (val) => setAnswers((prev) => ({
+							...prev,
+							[q.id]: parseInt(val)
+						})),
+						className: "space-y-3",
+						children: q.options?.map((opt, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/dashboard/TheoryExamInline.tsx:56:15",
+							"data-prohibitions": "[editContent]",
+							className: "flex items-center space-x-3 border p-3 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RadioGroupItem, {
+								"data-uid": "src/components/dashboard/TheoryExamInline.tsx:60:17",
+								"data-prohibitions": "[editContent]",
+								value: idx.toString(),
+								id: `r-${idx}`,
+								className: "text-indigo-600 border-indigo-300"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
+								"data-uid": "src/components/dashboard/TheoryExamInline.tsx:65:17",
+								"data-prohibitions": "[editContent]",
+								htmlFor: `r-${idx}`,
+								className: "text-sm font-medium flex-1 cursor-pointer",
+								children: opt
+							})]
+						}, idx))
+					}),
+					q.type === "checkbox" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						"data-uid": "src/components/dashboard/TheoryExamInline.tsx:74:11",
+						"data-prohibitions": "[editContent]",
+						className: "space-y-3",
+						children: q.options?.map((opt, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/dashboard/TheoryExamInline.tsx:76:15",
+							"data-prohibitions": "[editContent]",
+							className: "flex items-center space-x-3 border p-3 rounded-lg hover:bg-slate-50 transition-colors",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Checkbox, {
+								"data-uid": "src/components/dashboard/TheoryExamInline.tsx:80:17",
+								"data-prohibitions": "[editContent]",
+								id: `c-${idx}`,
+								checked: (answers[q.id] || []).includes(idx),
+								className: "data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600 border-indigo-300",
+								onCheckedChange: (c) => {
+									const curr = answers[q.id] || [];
+									if (c) setAnswers((prev) => ({
+										...prev,
+										[q.id]: [...curr, idx]
+									}));
+									else setAnswers((prev) => ({
+										...prev,
+										[q.id]: curr.filter((v) => v !== idx)
+									}));
+								}
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
+								"data-uid": "src/components/dashboard/TheoryExamInline.tsx:94:17",
+								"data-prohibitions": "[editContent]",
+								htmlFor: `c-${idx}`,
+								className: "text-sm font-medium flex-1 cursor-pointer",
+								children: opt
+							})]
+						}, idx))
+					}),
+					q.type === "text" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Textarea, {
+						"data-uid": "src/components/dashboard/TheoryExamInline.tsx:103:11",
+						"data-prohibitions": "[editContent]",
+						className: "min-h-[120px] text-sm resize-none focus-visible:ring-indigo-500",
+						placeholder: "Digite sua resposta descritiva aqui...",
+						value: answers[q.id] || "",
+						onChange: (e) => setAnswers((prev) => ({
+							...prev,
+							[q.id]: e.target.value
+						}))
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/dashboard/TheoryExamInline.tsx:112:7",
+				"data-prohibitions": "[editContent]",
+				className: "mt-8 flex justify-between pt-4 border-t border-slate-100",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+					"data-uid": "src/components/dashboard/TheoryExamInline.tsx:113:9",
 					"data-prohibitions": "[]",
-					onClick: onClose,
-					children: "Concluir"
-				})
-			})]
-		})
+					variant: "outline",
+					disabled: currentQ === 0,
+					onClick: () => setCurrentQ((prev) => prev - 1),
+					children: "Anterior"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+					"data-uid": "src/components/dashboard/TheoryExamInline.tsx:120:9",
+					"data-prohibitions": "[editContent]",
+					className: "bg-indigo-600 hover:bg-indigo-700",
+					onClick: handleNext,
+					children: currentQ === amarelaQuestions.length - 1 ? "Enviar Prova" : "Próxima"
+				})]
+			})
+		]
 	});
 }
 //#endregion
-//#region src/components/dashboard/GamificationOverview.tsx
-function GamificationOverview() {
-	const { user } = useAppStore();
-	const [shareOpen, setShareOpen] = (0, import_react.useState)(false);
-	const [selectedBadge, setSelectedBadge] = (0, import_react.useState)(void 0);
-	if (!user || !user.gamification) return null;
-	const { points, level, badges } = user.gamification;
-	const nextLevelPoints = level * 300;
-	const progress = points / nextLevelPoints * 100;
-	const handleShare = (badge) => {
-		setSelectedBadge(badge);
-		setShareOpen(true);
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-		"data-uid": "src/components/dashboard/GamificationOverview.tsx:28:7",
-		"data-prohibitions": "[editContent]",
-		className: "bg-slate-900 text-white border-slate-800 shadow-lg overflow-hidden relative group",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/dashboard/GamificationOverview.tsx:29:9",
-				"data-prohibitions": "[]",
-				className: "absolute -right-6 -top-6 opacity-10 rotate-12 transition-transform duration-700 group-hover:rotate-45",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shield, {
-					"data-uid": "src/components/dashboard/GamificationOverview.tsx:30:11",
+//#region src/components/dashboard/AchievementsGallery.tsx
+var AREAS = [
+	{
+		id: "Poomsae",
+		label: "Poomsae",
+		icon: Activity,
+		color: "text-blue-500",
+		bg: "bg-blue-100 border-blue-300"
+	},
+	{
+		id: "Chute",
+		label: "Chutes",
+		icon: Zap,
+		color: "text-red-500",
+		bg: "bg-red-100 border-red-300"
+	},
+	{
+		id: "Defesa",
+		label: "Defesa",
+		icon: Shield,
+		color: "text-emerald-500",
+		bg: "bg-emerald-100 border-emerald-300"
+	},
+	{
+		id: "Sambô",
+		label: "Luta",
+		icon: Swords,
+		color: "text-orange-500",
+		bg: "bg-orange-100 border-orange-300"
+	},
+	{
+		id: "Geral",
+		label: "Teoria",
+		icon: BookOpen,
+		color: "text-purple-500",
+		bg: "bg-purple-100 border-purple-300"
+	}
+];
+function AchievementsGallery() {
+	const { user, exams } = useAppStore();
+	const [takeExam, setTakeExam] = (0, import_react.useState)(false);
+	if (!user) return null;
+	const activeExam = exams.find((e) => e.studentId === user.id && e.status !== "approved" && e.status !== "rejected");
+	const evaluations = activeExam?.arenaEvaluations || {};
+	const renderStatusContent = () => {
+		if (!activeExam) return null;
+		switch (activeExam.status) {
+			case "evaluating":
+			case "pending_technical_approval":
+				const count = Object.keys(evaluations).length;
+				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:80:11",
 					"data-prohibitions": "[editContent]",
-					className: "w-40 h-40"
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardHeader, {
-				"data-uid": "src/components/dashboard/GamificationOverview.tsx:32:9",
-				"data-prohibitions": "[]",
-				className: "pb-2",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/dashboard/GamificationOverview.tsx:33:11",
-					"data-prohibitions": "[]",
-					className: "flex justify-between items-center z-10 relative",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/components/dashboard/GamificationOverview.tsx:34:13",
-						"data-prohibitions": "[]",
-						className: "text-slate-400 font-medium text-xs tracking-widest uppercase",
-						children: "Visão Geral - Portal Gamificado"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-						"data-uid": "src/components/dashboard/GamificationOverview.tsx:37:13",
-						"data-prohibitions": "[]",
-						variant: "ghost",
-						size: "sm",
-						className: "h-8 text-slate-300 hover:text-white hover:bg-slate-800 gap-1.5",
-						onClick: () => handleShare(),
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, {
-							"data-uid": "src/components/dashboard/GamificationOverview.tsx:43:15",
+					className: "bg-slate-50 border border-slate-200 rounded-lg p-5 flex items-center gap-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, {
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:81:13",
+						"data-prohibitions": "[editContent]",
+						className: "w-8 h-8 text-slate-400"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:82:13",
+						"data-prohibitions": "[editContent]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:83:15",
+							"data-prohibitions": "[]",
+							className: "font-bold text-slate-700",
+							children: "Avaliação Técnica em Andamento"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:84:15",
 							"data-prohibitions": "[editContent]",
-							className: "w-3.5 h-3.5"
-						}), "Compartilhar Perfil"]
+							className: "text-sm text-slate-500",
+							children: [
+								"Seu professor validou ",
+								count,
+								" de 5 itens necessários."
+							]
+						})]
 					})]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-				"data-uid": "src/components/dashboard/GamificationOverview.tsx:48:9",
+				});
+			case "authorized_for_payment": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PaymentInline, {
+				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:91:16",
 				"data-prohibitions": "[editContent]",
-				className: "space-y-6 relative z-10",
+				examId: activeExam.id
+			});
+			case "payment_under_review": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:94:11",
+				"data-prohibitions": "[]",
+				className: "bg-amber-50 border border-amber-200 rounded-lg p-5 flex items-center gap-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, {
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:95:13",
+					"data-prohibitions": "[editContent]",
+					className: "w-8 h-8 text-amber-500"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:96:13",
+					"data-prohibitions": "[]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:97:15",
+						"data-prohibitions": "[]",
+						className: "font-bold text-amber-800",
+						children: "Pagamento em Análise"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:98:15",
+						"data-prohibitions": "[]",
+						className: "text-sm text-amber-700",
+						children: "Seu comprovante foi enviado. Aguarde a liberação da Missão Final pelo administrativo."
+					})]
+				})]
+			});
+			case "theory_unlocked":
+				if (takeExam) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TheoryExamInline, {
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:107:18",
+					"data-prohibitions": "[editContent]",
+					examId: activeExam.id,
+					onComplete: () => setTakeExam(false)
+				});
+				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:109:11",
+					"data-prohibitions": "[]",
+					className: "bg-indigo-50 border border-indigo-200 rounded-lg p-6 flex flex-col sm:flex-row items-center justify-between gap-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:110:13",
+						"data-prohibitions": "[]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:111:15",
+							"data-prohibitions": "[]",
+							className: "font-bold text-indigo-900 text-lg",
+							children: "Missão Final Desbloqueada!"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:112:15",
+							"data-prohibitions": "[]",
+							className: "text-sm text-indigo-700 font-medium mt-1",
+							children: "Conclua o exame teórico digital para prosseguir."
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:116:13",
+						"data-prohibitions": "[]",
+						size: "lg",
+						className: "bg-indigo-600 hover:bg-indigo-700 shadow-md w-full sm:w-auto",
+						onClick: () => setTakeExam(true),
+						children: "Iniciar Missão Final"
+					})]
+				});
+			case "theory_done": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:127:11",
+				"data-prohibitions": "[]",
+				className: "bg-green-50 border border-green-200 rounded-lg p-6 flex items-center gap-4 animate-in fade-in",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, {
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:128:13",
+					"data-prohibitions": "[editContent]",
+					className: "w-10 h-10 text-green-500 shrink-0"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:129:13",
+					"data-prohibitions": "[]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:130:15",
+						"data-prohibitions": "[]",
+						className: "font-bold text-green-800 text-lg tracking-tight",
+						children: "Missão Final Concluída!"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:133:15",
+						"data-prohibitions": "[]",
+						className: "text-sm text-green-700 font-medium",
+						children: "Aguardando Exame Prático Presencial com a Mestra."
+					})]
+				})]
+			});
+			default: return null;
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Card, {
+		"data-uid": "src/components/dashboard/AchievementsGallery.tsx:145:5",
+		"data-prohibitions": "[editContent]",
+		className: "border-slate-200 shadow-sm overflow-hidden mb-6",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
+			"data-uid": "src/components/dashboard/AchievementsGallery.tsx:146:7",
+			"data-prohibitions": "[editContent]",
+			className: "p-6 sm:p-10",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:147:9",
+				"data-prohibitions": "[]",
+				className: "flex items-center gap-3 mb-10",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:148:11",
+					"data-prohibitions": "[]",
+					className: "bg-amber-100 p-3 rounded-full",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, {
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:149:13",
+						"data-prohibitions": "[editContent]",
+						className: "w-6 h-6 text-amber-600"
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:151:11",
+					"data-prohibitions": "[]",
+					className: "text-2xl font-black text-slate-800 tracking-tight",
+					children: "Galeria de Conquistas"
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:156:9",
+				"data-prohibitions": "[editContent]",
+				className: "relative pl-6 sm:pl-8 border-l-[3px] border-slate-200 ml-2 space-y-12 pb-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/dashboard/GamificationOverview.tsx:49:11",
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:157:11",
 						"data-prohibitions": "[editContent]",
-						className: "flex items-end justify-between",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/dashboard/GamificationOverview.tsx:50:13",
-							"data-prohibitions": "[editContent]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/dashboard/GamificationOverview.tsx:51:15",
-								"data-prohibitions": "[editContent]",
-								className: "text-5xl md:text-6xl font-black text-amber-400 drop-shadow-sm",
-								children: points
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/dashboard/GamificationOverview.tsx:54:15",
-								"data-prohibitions": "[]",
-								className: "text-slate-400 ml-2 font-medium",
-								children: "pts"
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/dashboard/GamificationOverview.tsx:56:13",
-							"data-prohibitions": "[editContent]",
-							className: "text-right",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								"data-uid": "src/components/dashboard/GamificationOverview.tsx:57:15",
-								"data-prohibitions": "[editContent]",
-								className: "block text-2xl font-bold text-white",
-								children: ["Nível ", level]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/dashboard/GamificationOverview.tsx:58:15",
-								"data-prohibitions": "[]",
-								className: "text-xs text-slate-400 block mt-1",
-								children: "Próxima Recompensa: Cinto Novo"
-							})]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/dashboard/GamificationOverview.tsx:64:11",
-						"data-prohibitions": "[editContent]",
-						className: "space-y-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/dashboard/GamificationOverview.tsx:65:13",
-							"data-prohibitions": "[editContent]",
-							className: "flex justify-between text-xs font-medium text-slate-400",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								"data-uid": "src/components/dashboard/GamificationOverview.tsx:66:15",
-								"data-prohibitions": "[editContent]",
-								children: ["Progresso para Nível ", level + 1]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								"data-uid": "src/components/dashboard/GamificationOverview.tsx:67:15",
-								"data-prohibitions": "[editContent]",
-								children: [
-									points,
-									" / ",
-									nextLevelPoints
-								]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Progress, {
-							"data-uid": "src/components/dashboard/GamificationOverview.tsx:71:13",
-							"data-prohibitions": "[editContent]",
-							value: progress,
-							className: "h-3 bg-slate-800 [&>div]:bg-amber-400 shadow-inner"
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/dashboard/GamificationOverview.tsx:77:11",
-						"data-prohibitions": "[editContent]",
-						className: "pt-5 border-t border-slate-800",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h4", {
-							"data-uid": "src/components/dashboard/GamificationOverview.tsx:78:13",
+						className: "relative animate-in fade-in slide-in-from-left-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:158:13",
 							"data-prohibitions": "[]",
-							className: "text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, {
-								"data-uid": "src/components/dashboard/GamificationOverview.tsx:79:15",
+							className: "absolute -left-[35px] sm:-left-[43px] bg-slate-200 p-1.5 rounded-full border-4 border-white shadow-sm",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
+								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:159:15",
 								"data-prohibitions": "[editContent]",
-								className: "w-4 h-4 text-amber-400"
-							}), " Conquistas Recentes"]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/dashboard/GamificationOverview.tsx:81:13",
+								className: "w-4 h-4 sm:w-5 sm:h-5 text-slate-500"
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:161:13",
 							"data-prohibitions": "[editContent]",
-							className: "flex flex-wrap gap-2",
-							children: badges.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/dashboard/GamificationOverview.tsx:83:17",
+							className: "bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm max-w-sm",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
+								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:162:15",
 								"data-prohibitions": "[]",
-								className: "text-xs text-slate-500",
-								children: "Nenhuma conquista ainda. Pratique para ganhar!"
-							}) : badges.map((b) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/components/dashboard/GamificationOverview.tsx:88:19",
+								variant: "secondary",
+								className: "mb-2 bg-slate-100 text-slate-600",
+								children: "Faixa Atual"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:165:15",
 								"data-prohibitions": "[editContent]",
-								className: "group/badge relative",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Badge, {
-									"data-uid": "src/components/dashboard/GamificationOverview.tsx:89:21",
+								className: "text-xl font-bold text-slate-800",
+								children: user.belt
+							})]
+						})]
+					}),
+					activeExam && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:170:13",
+						"data-prohibitions": "[editContent]",
+						className: "relative animate-in fade-in slide-in-from-left-4 duration-500 delay-150 fill-mode-both",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:171:15",
+							"data-prohibitions": "[]",
+							className: "absolute -left-[35px] sm:-left-[43px] bg-indigo-600 p-1.5 rounded-full border-4 border-white shadow-md z-10",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, {
+								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:172:17",
+								"data-prohibitions": "[editContent]",
+								className: "w-4 h-4 sm:w-5 sm:h-5 text-white animate-pulse"
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:175:15",
+							"data-prohibitions": "[editContent]",
+							className: "bg-white border-2 border-indigo-100 rounded-2xl p-5 sm:p-8 shadow-md relative overflow-hidden",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:176:17",
 									"data-prohibitions": "[editContent]",
-									variant: "secondary",
-									className: "bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700 flex gap-1.5 py-1.5 px-3 cursor-pointer",
-									onClick: () => handleShare(b),
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, {
-											"data-uid": "src/components/dashboard/GamificationOverview.tsx:94:23",
+									className: "absolute top-0 right-0 w-32 h-32 bg-indigo-50/50 rounded-bl-full -z-10"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
+									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:178:17",
+									"data-prohibitions": "[]",
+									className: "mb-3 bg-indigo-100 text-indigo-800 hover:bg-indigo-100 border-none px-3 py-1",
+									children: "Missão Ativa"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:181:17",
+									"data-prohibitions": "[editContent]",
+									className: "text-2xl sm:text-3xl font-black text-slate-800 tracking-tight mb-2",
+									children: ["Faixa ", activeExam.targetBelt]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:184:17",
+									"data-prohibitions": "[]",
+									className: "text-slate-500 text-sm font-medium mb-8",
+									children: "Acompanhe as validações técnicas e desbloqueie as etapas finais."
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:188:17",
+									"data-prohibitions": "[editContent]",
+									className: "grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-6 mb-10",
+									children: AREAS.map((area) => {
+										const isUnlocked = !!evaluations[area.id] || activeExam.status === "theory_unlocked" || activeExam.status === "theory_done" || activeExam.status === "payment_under_review" || activeExam.status === "authorized_for_payment";
+										const Icon = area.icon;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tooltip$1, {
+											"data-uid": "src/components/dashboard/AchievementsGallery.tsx:199:23",
 											"data-prohibitions": "[editContent]",
-											className: "w-3.5 h-3.5 text-amber-400 fill-amber-400"
-										}),
-										" ",
-										b
-									]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipTrigger, {
+												"data-uid": "src/components/dashboard/AchievementsGallery.tsx:200:25",
+												"data-prohibitions": "[editContent]",
+												asChild: true,
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													"data-uid": "src/components/dashboard/AchievementsGallery.tsx:201:27",
+													"data-prohibitions": "[editContent]",
+													className: `flex flex-col items-center gap-2 transition-all duration-500 ${isUnlocked ? "hover:-translate-y-1" : "grayscale opacity-40"}`,
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														"data-uid": "src/components/dashboard/AchievementsGallery.tsx:204:29",
+														"data-prohibitions": "[editContent]",
+														className: `w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center border-4 shadow-sm transition-colors duration-500 ${isUnlocked ? area.bg : "bg-slate-100 border-slate-200"}`,
+														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
+															"data-uid": "src/components/dashboard/AchievementsGallery.tsx:207:31",
+															"data-prohibitions": "[editContent]",
+															className: `w-6 h-6 sm:w-7 sm:h-7 ${isUnlocked ? area.color : "text-slate-400"}`
+														})
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+														"data-uid": "src/components/dashboard/AchievementsGallery.tsx:211:29",
+														"data-prohibitions": "[editContent]",
+														className: `text-[10px] sm:text-xs font-bold text-center leading-tight ${isUnlocked ? "text-slate-800" : "text-slate-500"}`,
+														children: area.label
+													})]
+												})
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TooltipContent, {
+												"data-uid": "src/components/dashboard/AchievementsGallery.tsx:218:25",
+												"data-prohibitions": "[editContent]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													"data-uid": "src/components/dashboard/AchievementsGallery.tsx:219:27",
+													"data-prohibitions": "[editContent]",
+													className: "font-bold",
+													children: area.label
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													"data-uid": "src/components/dashboard/AchievementsGallery.tsx:220:27",
+													"data-prohibitions": "[editContent]",
+													className: "text-xs",
+													children: isUnlocked ? "Validado pelo Professor" : "Aguardando Avaliação"
+												})]
+											})]
+										}, area.id);
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:229:17",
+									"data-prohibitions": "[editContent]",
+									className: "mt-4",
+									children: renderStatusContent()
 								})
-							}, b))
+							]
+						})]
+					}),
+					!activeExam && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:235:13",
+						"data-prohibitions": "[]",
+						className: "relative animate-in fade-in slide-in-from-left-4 duration-500 delay-150 fill-mode-both",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:236:15",
+							"data-prohibitions": "[]",
+							className: "absolute -left-[35px] sm:-left-[43px] bg-slate-100 p-1.5 rounded-full border-4 border-white z-10",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:237:17",
+								"data-prohibitions": "[editContent]",
+								className: "w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-slate-300"
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:239:15",
+							"data-prohibitions": "[]",
+							className: "bg-slate-50 border border-slate-200 border-dashed rounded-xl p-6 text-center text-slate-500 max-w-sm",
+							children: "Nenhuma avaliação em andamento no momento."
 						})]
 					})
 				]
-			})
-		]
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShareBadgeDialog, {
-		"data-uid": "src/components/dashboard/GamificationOverview.tsx:104:7",
-		"data-prohibitions": "[editContent]",
-		isOpen: shareOpen,
-		onClose: () => setShareOpen(false),
-		badgeName: selectedBadge
-	})] });
+			})]
+		})
+	});
 }
 //#endregion
 //#region src/components/dashboard/AnnouncementBoard.tsx
@@ -33592,251 +34451,6 @@ function AnnouncementBoard() {
 				className: "text-sm text-muted-foreground text-center py-4",
 				children: "Nenhum aviso no momento."
 			})]
-		})]
-	});
-}
-//#endregion
-//#region src/components/dashboard/AchievementsGallery.tsx
-var CORE_AREAS = [
-	{
-		id: "Poomsae",
-		label: "Poomsae",
-		desc: "Domínio das formas fundamentais.",
-		icon: Activity,
-		color: "text-blue-500",
-		bg: "bg-blue-100 border-blue-300"
-	},
-	{
-		id: "Chute",
-		label: "Chutes",
-		desc: "Técnica e precisão dos chutes.",
-		icon: Zap,
-		color: "text-red-500",
-		bg: "bg-red-100 border-red-300"
-	},
-	{
-		id: "Defesa",
-		label: "Defesa Pessoal",
-		desc: "Técnicas de imobilização e esquiva.",
-		icon: Shield,
-		color: "text-emerald-500",
-		bg: "bg-emerald-100 border-emerald-300"
-	},
-	{
-		id: "Sambô",
-		label: "Luta",
-		desc: "Combate e aplicação prática.",
-		icon: Swords,
-		color: "text-orange-500",
-		bg: "bg-orange-100 border-orange-300"
-	},
-	{
-		id: "Geral",
-		label: "Teoria",
-		desc: "História, filosofia e regras.",
-		icon: BookOpen,
-		color: "text-purple-500",
-		bg: "bg-purple-100 border-purple-300"
-	}
-];
-function AchievementsGallery() {
-	const { user } = useAppStore();
-	if (!user || !user.gamification) return null;
-	const evaluations = user.gamification.evaluations || {};
-	const allCompleted = CORE_AREAS.every((a) => !!evaluations[a.id]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-		"data-uid": "src/components/dashboard/AchievementsGallery.tsx:66:5",
-		"data-prohibitions": "[editContent]",
-		className: "overflow-hidden",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-			"data-uid": "src/components/dashboard/AchievementsGallery.tsx:67:7",
-			"data-prohibitions": "[]",
-			className: "bg-slate-50 border-b border-slate-100",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardTitle, {
-				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:68:9",
-				"data-prohibitions": "[]",
-				className: "flex items-center gap-2 text-lg",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Medal, {
-					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:69:11",
-					"data-prohibitions": "[editContent]",
-					className: "w-5 h-5 text-amber-500"
-				}), "Galeria de Conquistas"]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:72:9",
-				"data-prohibitions": "[]",
-				children: "Acompanhe seu progresso nas 5 áreas de avaliação. Complete todas para desbloquear a Badge Especial."
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-			"data-uid": "src/components/dashboard/AchievementsGallery.tsx:77:7",
-			"data-prohibitions": "[editContent]",
-			className: "pt-6",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:78:9",
-				"data-prohibitions": "[editContent]",
-				className: "grid grid-cols-3 md:grid-cols-6 gap-x-2 gap-y-6 sm:gap-6",
-				children: [CORE_AREAS.map((area) => {
-					const completionDate = evaluations[area.id];
-					const isUnlocked = !!completionDate;
-					const Icon = area.icon;
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tooltip$1, {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:85:15",
-						"data-prohibitions": "[editContent]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipTrigger, {
-							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:86:17",
-							"data-prohibitions": "[editContent]",
-							asChild: true,
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:87:19",
-								"data-prohibitions": "[editContent]",
-								className: `flex flex-col items-center gap-2.5 transition-all cursor-default ${!isUnlocked ? "grayscale opacity-60" : "hover:-translate-y-1"}`,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:92:21",
-									"data-prohibitions": "[editContent]",
-									className: `relative w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-4 shadow-sm transition-colors duration-500 ${isUnlocked ? area.bg : "bg-slate-100 border-slate-200"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
-										"data-uid": "src/components/dashboard/AchievementsGallery.tsx:97:23",
-										"data-prohibitions": "[editContent]",
-										className: `w-7 h-7 sm:w-8 sm:h-8 ${isUnlocked ? area.color : "text-slate-400"}`
-									}), !isUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										"data-uid": "src/components/dashboard/AchievementsGallery.tsx:101:25",
-										"data-prohibitions": "[]",
-										className: "absolute -bottom-1 -right-1 bg-slate-600 rounded-full p-1 border-2 border-white shadow-sm",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, {
-											"data-uid": "src/components/dashboard/AchievementsGallery.tsx:102:27",
-											"data-prohibitions": "[editContent]",
-											className: "w-3 h-3 text-white"
-										})
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:106:21",
-									"data-prohibitions": "[editContent]",
-									className: "text-center px-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										"data-uid": "src/components/dashboard/AchievementsGallery.tsx:107:23",
-										"data-prohibitions": "[editContent]",
-										className: `text-xs sm:text-sm font-bold leading-tight ${isUnlocked ? "text-slate-800" : "text-slate-500"}`,
-										children: area.label
-									}), isUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										"data-uid": "src/components/dashboard/AchievementsGallery.tsx:115:25",
-										"data-prohibitions": "[editContent]",
-										className: "text-[10px] text-muted-foreground mt-0.5 font-medium",
-										children: new Date(completionDate).toLocaleDateString("pt-BR")
-									})]
-								})]
-							})
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TooltipContent, {
-							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:122:17",
-							"data-prohibitions": "[editContent]",
-							className: "text-center max-w-[180px]",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:123:19",
-									"data-prohibitions": "[editContent]",
-									className: "font-semibold",
-									children: area.label
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:124:19",
-									"data-prohibitions": "[editContent]",
-									className: "text-sm text-slate-200 mb-1",
-									children: area.desc
-								}),
-								isUnlocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:126:21",
-									"data-prohibitions": "[editContent]",
-									className: "text-xs text-green-400 font-medium",
-									children: ["Concluída em ", new Date(completionDate).toLocaleDateString("pt-BR")]
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:130:21",
-									"data-prohibitions": "[]",
-									className: "text-xs text-amber-400 font-medium",
-									children: "Aguardando Professor"
-								})
-							]
-						})]
-					}, area.id);
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tooltip$1, {
-					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:138:11",
-					"data-prohibitions": "[editContent]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipTrigger, {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:139:13",
-						"data-prohibitions": "[editContent]",
-						asChild: true,
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:140:15",
-							"data-prohibitions": "[editContent]",
-							className: `flex flex-col items-center gap-2.5 transition-all cursor-default ${!allCompleted ? "grayscale opacity-50" : "hover:-translate-y-1"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:145:17",
-								"data-prohibitions": "[editContent]",
-								className: `relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl flex items-center justify-center border-4 shadow-md transition-colors duration-700 ${allCompleted ? "bg-gradient-to-br from-amber-300 via-yellow-400 to-orange-500 border-yellow-200 animate-in zoom-in" : "bg-slate-100 border-slate-200"}`,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crown, {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:152:19",
-									"data-prohibitions": "[editContent]",
-									className: `w-8 h-8 sm:w-10 sm:h-10 ${allCompleted ? "text-white drop-shadow-md fill-white/20" : "text-slate-400"}`
-								}), !allCompleted && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:158:21",
-									"data-prohibitions": "[]",
-									className: "absolute -bottom-1.5 -right-1.5 bg-slate-700 rounded-full p-1 border-2 border-white shadow-sm",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, {
-										"data-uid": "src/components/dashboard/AchievementsGallery.tsx:159:23",
-										"data-prohibitions": "[editContent]",
-										className: "w-3 h-3 text-white"
-									})
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:163:17",
-								"data-prohibitions": "[editContent]",
-								className: "text-center px-1",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:164:19",
-									"data-prohibitions": "[editContent]",
-									className: `text-xs sm:text-sm font-extrabold leading-tight ${allCompleted ? "text-amber-600" : "text-slate-500"}`,
-									children: "Badge Especial"
-								}), allCompleted && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:172:21",
-									"data-prohibitions": "[]",
-									className: "text-[10px] text-amber-600/80 font-bold mt-0.5 uppercase tracking-wider",
-									children: "Desbloqueada!"
-								})]
-							})]
-						})
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TooltipContent, {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:179:13",
-						"data-prohibitions": "[editContent]",
-						className: "text-center max-w-[200px]",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:180:15",
-								"data-prohibitions": "[]",
-								className: "font-semibold text-amber-400 flex items-center justify-center gap-1",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crown, {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:181:17",
-									"data-prohibitions": "[editContent]",
-									className: "w-4 h-4"
-								}), " Badge Especial"]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:183:15",
-								"data-prohibitions": "[]",
-								className: "text-sm text-slate-200 mb-1",
-								children: "Mestre das 5 áreas fundamentais do Taekwondo."
-							}),
-							allCompleted ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:187:17",
-								"data-prohibitions": "[]",
-								className: "text-xs text-green-400 font-bold mt-1 tracking-wide",
-								children: "⭐ CONQUISTA DESBLOQUEADA ⭐"
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:191:17",
-								"data-prohibitions": "[]",
-								className: "text-xs text-amber-400 font-medium mt-1",
-								children: "Complete todas as 5 áreas para desbloquear."
-							})
-						]
-					})]
-				})]
-			})
 		})]
 	});
 }
@@ -61234,17 +61848,12 @@ function LittleMasterMissions() {
 //#endregion
 //#region src/components/dashboard/StudentDashboard.tsx
 function StudentDashboard() {
-	const { user, users, exams, messages, updateUser } = useAppStore();
-	const navigate = useNavigate();
+	const { user, users, messages, updateUser } = useAppStore();
+	useNavigate();
 	const [certFile, setCertFile] = (0, import_react.useState)(null);
 	const [certDate, setCertDate] = (0, import_react.useState)(user?.medicalCertificateExpirationDate ? new Date(user.medicalCertificateExpirationDate).toISOString().split("T")[0] : "");
 	const [chatOpen, setChatOpen] = (0, import_react.useState)(false);
 	if (!user) return null;
-	const activeExam = exams.filter((e) => e.studentId === user.id).find((e) => ![
-		"approved",
-		"rejected",
-		"theory_done"
-	].includes(e.status));
 	const teacher = users.find((u) => u.role === "teacher" && u.name === user.mentor);
 	const unreadCount = teacher ? messages.filter((m) => m.senderId === teacher.id && m.receiverId === user.id && !m.read).length : 0;
 	const certStatus = getCertificateStatus(user.medicalCertificateExpirationDate);
@@ -61266,286 +61875,122 @@ function StudentDashboard() {
 	};
 	const isLittleMaster = (user.birthDate ? (/* @__PURE__ */ new Date()).getFullYear() - new Date(user.birthDate).getFullYear() : 99) <= 8;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/components/dashboard/StudentDashboard.tsx:73:5",
+		"data-uid": "src/components/dashboard/StudentDashboard.tsx:66:5",
 		"data-prohibitions": "[editContent]",
 		className: "space-y-6 max-w-5xl mx-auto pb-10",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/dashboard/StudentDashboard.tsx:74:7",
+				"data-uid": "src/components/dashboard/StudentDashboard.tsx:67:7",
 				"data-prohibitions": "[editContent]",
 				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/dashboard/StudentDashboard.tsx:75:9",
+					"data-uid": "src/components/dashboard/StudentDashboard.tsx:68:9",
 					"data-prohibitions": "[editContent]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:76:11",
+						"data-uid": "src/components/dashboard/StudentDashboard.tsx:69:11",
 						"data-prohibitions": "[editContent]",
 						className: "text-3xl font-bold tracking-tight text-slate-800",
 						children: ["Olá, ", user.name]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AffiliateBadge, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:77:11",
+						"data-uid": "src/components/dashboard/StudentDashboard.tsx:70:11",
 						"data-prohibitions": "[editContent]",
 						code: user.affiliateCode
 					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/dashboard/StudentDashboard.tsx:79:9",
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					"data-uid": "src/components/dashboard/StudentDashboard.tsx:72:9",
 					"data-prohibitions": "[editContent]",
 					className: "flex gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:80:11",
-						"data-prohibitions": "[]",
-						onClick: () => navigate("/exames"),
-						className: "shrink-0 shadow-sm bg-indigo-600 hover:bg-indigo-700",
-						children: "Meu Exame de Faixa"
-					}), teacher && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:87:13",
+					children: teacher && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+						"data-uid": "src/components/dashboard/StudentDashboard.tsx:74:13",
 						"data-prohibitions": "[editContent]",
 						onClick: () => setChatOpen(true),
-						className: "relative shrink-0 shadow-sm",
+						className: "relative shrink-0 shadow-sm border-slate-300",
 						variant: "outline",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:92:15",
+								"data-uid": "src/components/dashboard/StudentDashboard.tsx:79:15",
 								"data-prohibitions": "[editContent]",
 								className: "w-4 h-4 mr-2"
 							}),
 							" Falar com Professor",
 							unreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:94:17",
+								"data-uid": "src/components/dashboard/StudentDashboard.tsx:81:17",
 								"data-prohibitions": "[editContent]",
 								variant: "destructive",
 								className: "absolute -top-2 -right-2 px-1.5 min-w-[20px] h-5 rounded-full border-2 border-white",
 								children: unreadCount
 							})
 						]
-					})]
-				})]
-			}),
-			activeExam?.status === "evaluating" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-				"data-uid": "src/components/dashboard/StudentDashboard.tsx:107:9",
-				"data-prohibitions": "[editContent]",
-				className: "border-indigo-200 bg-indigo-50/30 animate-fade-in-down shadow-sm",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-					"data-uid": "src/components/dashboard/StudentDashboard.tsx:108:11",
-					"data-prohibitions": "[]",
-					className: "pb-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:109:13",
-						"data-prohibitions": "[]",
-						className: "text-lg text-indigo-900",
-						children: "Arena de Avaliação em Andamento"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:112:13",
-						"data-prohibitions": "[]",
-						className: "text-indigo-700/80",
-						children: "Seu mestre está avaliando seu desempenho agora."
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-					"data-uid": "src/components/dashboard/StudentDashboard.tsx:116:11",
-					"data-prohibitions": "[editContent]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:117:13",
-						"data-prohibitions": "[editContent]",
-						className: "flex justify-between text-sm font-bold text-indigo-700 mb-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"data-uid": "src/components/dashboard/StudentDashboard.tsx:118:15",
-							"data-prohibitions": "[]",
-							children: "Progresso da Avaliação"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							"data-uid": "src/components/dashboard/StudentDashboard.tsx:119:15",
-							"data-prohibitions": "[editContent]",
-							children: [Object.keys(activeExam.arenaEvaluations || {}).length, " / 5 itens"]
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Progress, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:121:13",
-						"data-prohibitions": "[editContent]",
-						value: Object.keys(activeExam.arenaEvaluations || {}).length / 5 * 100,
-						className: "h-3"
-					})]
-				})]
-			}),
-			activeExam?.status === "payment_under_review" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Alert, {
-				"data-uid": "src/components/dashboard/StudentDashboard.tsx:130:9",
-				"data-prohibitions": "[editContent]",
-				className: "bg-amber-50 border-amber-200 animate-in fade-in slide-in-from-top-2",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:131:11",
-						"data-prohibitions": "[editContent]",
-						className: "h-5 w-5 text-amber-600"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertTitle, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:132:11",
-						"data-prohibitions": "[]",
-						className: "text-amber-800 font-bold text-lg",
-						children: "Aguardando Confirmação de Pagamento"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDescription, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:135:11",
-						"data-prohibitions": "[editContent]",
-						className: "text-amber-700 mt-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							"data-uid": "src/components/dashboard/StudentDashboard.tsx:136:13",
-							"data-prohibitions": "[editContent]",
-							children: [
-								"Recebemos seu comprovante, ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									"data-uid": "src/components/dashboard/StudentDashboard.tsx:137:42",
-									"data-prohibitions": "[editContent]",
-									children: user.name
-								}),
-								"! ⏳"
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							"data-uid": "src/components/dashboard/StudentDashboard.tsx:139:13",
-							"data-prohibitions": "[]",
-							className: "mt-1",
-							children: "Agora nosso administrativo irá validar o pagamento. Assim que aprovado, sua Prova de Graduação será liberada automaticamente no sistema. Fique atento às notificações!"
-						})]
 					})
-				]
-			}),
-			activeExam?.status === "theory_unlocked" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Alert, {
-				"data-uid": "src/components/dashboard/StudentDashboard.tsx:148:9",
-				"data-prohibitions": "[editContent]",
-				className: "bg-green-50 border-green-200 animate-in fade-in slide-in-from-top-2 shadow-sm",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:149:11",
-						"data-prohibitions": "[editContent]",
-						className: "h-6 w-6 text-green-600 mt-0.5"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertTitle, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:150:11",
-						"data-prohibitions": "[]",
-						className: "text-green-800 font-bold text-lg",
-						children: "Pagamento Validado - Exame Liberado!"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDescription, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:153:11",
-						"data-prohibitions": "[editContent]",
-						className: "text-green-700 mt-2 space-y-4",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:154:13",
-								"data-prohibitions": "[]",
-								className: "text-base font-medium",
-								children: "Tudo certo! Seu pagamento foi confirmado pelo sistema."
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:157:13",
-								"data-prohibitions": "[editContent]",
-								className: "bg-white p-4 rounded-xl border border-green-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/components/dashboard/StudentDashboard.tsx:158:15",
-									"data-prohibitions": "[editContent]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h4", {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:159:17",
-										"data-prohibitions": "[editContent]",
-										className: "font-bold text-slate-800",
-										children: ["Material de Estudo: Faixa ", activeExam.targetBelt]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:162:17",
-										"data-prohibitions": "[]",
-										className: "text-sm text-slate-500",
-										children: "Baixe o PDF oficial com a teoria exigida para sua nova graduação."
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-									"data-uid": "src/components/dashboard/StudentDashboard.tsx:166:15",
-									"data-prohibitions": "[]",
-									className: "bg-green-600 hover:bg-green-700 text-white shrink-0",
-									asChild: true,
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:167:17",
-										"data-prohibitions": "[]",
-										href: `/pdfs/teoria-${activeExam.targetBelt.toLowerCase().replace(/ /g, "-")}.pdf`,
-										target: "_blank",
-										download: true,
-										children: "Baixar PDF Teórico"
-									})
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:176:13",
-								"data-prohibitions": "[]",
-								className: "text-xs opacity-80 font-medium mt-2",
-								children: "Após estudar, você pode responder ao questionário final no módulo de exames."
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:179:13",
-								"data-prohibitions": "[]",
-								variant: "outline",
-								className: "mt-3 border-green-300 text-green-800 bg-green-100 hover:bg-green-200 w-full sm:w-auto font-semibold",
-								onClick: () => navigate(`/exames`),
-								children: "Ir para Módulo de Exames"
-							})
-						]
-					})
-				]
+				})]
 			}),
 			certStatus.status === "expired" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Alert, {
-				"data-uid": "src/components/dashboard/StudentDashboard.tsx:191:9",
+				"data-uid": "src/components/dashboard/StudentDashboard.tsx:94:9",
 				"data-prohibitions": "[]",
 				variant: "destructive",
 				className: "animate-in fade-in slide-in-from-top-2",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:192:11",
+						"data-uid": "src/components/dashboard/StudentDashboard.tsx:95:11",
 						"data-prohibitions": "[editContent]",
 						className: "h-4 w-4"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertTitle, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:193:11",
+						"data-uid": "src/components/dashboard/StudentDashboard.tsx:96:11",
 						"data-prohibitions": "[]",
 						children: "Atestado Vencido"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDescription, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:194:11",
+						"data-uid": "src/components/dashboard/StudentDashboard.tsx:97:11",
 						"data-prohibitions": "[]",
 						children: "Seu atestado médico venceu. Providencie um novo documento para continuar treinando."
 					})
 				]
 			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AchievementsGallery, {
+				"data-uid": "src/components/dashboard/StudentDashboard.tsx:104:7",
+				"data-prohibitions": "[editContent]"
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tabs, {
-				"data-uid": "src/components/dashboard/StudentDashboard.tsx:200:7",
+				"data-uid": "src/components/dashboard/StudentDashboard.tsx:106:7",
 				"data-prohibitions": "[editContent]",
 				defaultValue: isLittleMaster ? "littleMaster" : "gamification",
 				className: "w-full",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TabsList, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:201:9",
+						"data-uid": "src/components/dashboard/StudentDashboard.tsx:107:9",
 						"data-prohibitions": "[editContent]",
 						className: "flex flex-wrap w-full sm:grid sm:grid-cols-4 h-auto mb-6 bg-slate-200/50 p-1",
 						children: [
 							isLittleMaster ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsTrigger, {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:203:13",
+								"data-uid": "src/components/dashboard/StudentDashboard.tsx:109:13",
 								"data-prohibitions": "[]",
 								value: "littleMaster",
 								className: "rounded-md flex-1",
 								children: "Pequeno Mestre"
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsTrigger, {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:207:13",
+								"data-uid": "src/components/dashboard/StudentDashboard.tsx:113:13",
 								"data-prohibitions": "[]",
 								value: "gamification",
 								className: "rounded-md flex-1",
-								children: "Gamificação"
+								children: "Desafios e Estudo"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsTrigger, {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:211:11",
+								"data-uid": "src/components/dashboard/StudentDashboard.tsx:117:11",
 								"data-prohibitions": "[]",
 								value: "academic",
 								className: "rounded-md flex-1",
 								children: "Acadêmico"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsTrigger, {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:214:11",
+								"data-uid": "src/components/dashboard/StudentDashboard.tsx:120:11",
 								"data-prohibitions": "[]",
 								value: "ranking",
 								className: "rounded-md flex-1",
 								children: "Ranking"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsTrigger, {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:217:11",
+								"data-uid": "src/components/dashboard/StudentDashboard.tsx:123:11",
 								"data-prohibitions": "[]",
 								value: "memorial",
 								className: "rounded-md flex-1",
@@ -61554,172 +61999,164 @@ function StudentDashboard() {
 						]
 					}),
 					isLittleMaster ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsContent, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:223:11",
+						"data-uid": "src/components/dashboard/StudentDashboard.tsx:129:11",
 						"data-prohibitions": "[]",
 						value: "littleMaster",
 						className: "space-y-6 mt-0",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LittleMasterMissions, {
-							"data-uid": "src/components/dashboard/StudentDashboard.tsx:224:13",
+							"data-uid": "src/components/dashboard/StudentDashboard.tsx:130:13",
 							"data-prohibitions": "[editContent]"
 						})
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsContent, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:227:11",
+						"data-uid": "src/components/dashboard/StudentDashboard.tsx:133:11",
 						"data-prohibitions": "[]",
 						value: "gamification",
 						className: "space-y-6 mt-0",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/dashboard/StudentDashboard.tsx:228:13",
+							"data-uid": "src/components/dashboard/StudentDashboard.tsx:134:13",
 							"data-prohibitions": "[]",
 							className: "grid gap-6 md:grid-cols-12",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:229:15",
+								"data-uid": "src/components/dashboard/StudentDashboard.tsx:135:15",
 								"data-prohibitions": "[]",
 								className: "md:col-span-8 space-y-6",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GamificationOverview, {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:230:17",
-										"data-prohibitions": "[editContent]"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AchievementsGallery, {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:231:17",
-										"data-prohibitions": "[editContent]"
-									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TaekwondoQuiz, {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:232:17",
+										"data-uid": "src/components/dashboard/StudentDashboard.tsx:136:17",
 										"data-prohibitions": "[editContent]"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LearningPanel, {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:233:17",
+										"data-uid": "src/components/dashboard/StudentDashboard.tsx:137:17",
 										"data-prohibitions": "[editContent]"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KnowledgeBattles, {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:234:17",
+										"data-uid": "src/components/dashboard/StudentDashboard.tsx:138:17",
 										"data-prohibitions": "[editContent]"
 									})
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:236:15",
+								"data-uid": "src/components/dashboard/StudentDashboard.tsx:140:15",
 								"data-prohibitions": "[]",
 								className: "md:col-span-4 space-y-6",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnnouncementBoard, {
-									"data-uid": "src/components/dashboard/StudentDashboard.tsx:237:17",
+									"data-uid": "src/components/dashboard/StudentDashboard.tsx:141:17",
 									"data-prohibitions": "[editContent]"
 								})
 							})]
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsContent, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:243:9",
+						"data-uid": "src/components/dashboard/StudentDashboard.tsx:147:9",
 						"data-prohibitions": "[editContent]",
 						value: "academic",
 						className: "space-y-6 mt-0",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/dashboard/StudentDashboard.tsx:244:11",
+							"data-uid": "src/components/dashboard/StudentDashboard.tsx:148:11",
 							"data-prohibitions": "[editContent]",
 							className: "grid gap-6 md:grid-cols-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:245:13",
+								"data-uid": "src/components/dashboard/StudentDashboard.tsx:149:13",
 								"data-prohibitions": "[editContent]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardHeader, {
-									"data-uid": "src/components/dashboard/StudentDashboard.tsx:246:15",
+									"data-uid": "src/components/dashboard/StudentDashboard.tsx:150:15",
 									"data-prohibitions": "[]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:247:17",
+										"data-uid": "src/components/dashboard/StudentDashboard.tsx:151:17",
 										"data-prohibitions": "[]",
 										children: "Sua Graduação"
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-									"data-uid": "src/components/dashboard/StudentDashboard.tsx:249:15",
+									"data-uid": "src/components/dashboard/StudentDashboard.tsx:153:15",
 									"data-prohibitions": "[editContent]",
 									className: "flex flex-col items-center justify-center py-6",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:250:17",
+										"data-uid": "src/components/dashboard/StudentDashboard.tsx:154:17",
 										"data-prohibitions": "[editContent]",
 										className: `w-full max-w-[240px] h-16 rounded-md shadow-md flex items-center justify-center font-bold text-xl mb-4 ${getBeltClass(user.belt)}`,
 										children: user.belt
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:255:17",
+										"data-uid": "src/components/dashboard/StudentDashboard.tsx:159:17",
 										"data-prohibitions": "[editContent]",
-										className: "text-muted-foreground font-medium",
+										className: "text-muted-foreground font-medium text-center",
 										children: ["Equipe: ", user.team]
 									})]
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:259:13",
+								"data-uid": "src/components/dashboard/StudentDashboard.tsx:163:13",
 								"data-prohibitions": "[editContent]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-									"data-uid": "src/components/dashboard/StudentDashboard.tsx:260:15",
+									"data-uid": "src/components/dashboard/StudentDashboard.tsx:164:15",
 									"data-prohibitions": "[]",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:261:17",
+										"data-uid": "src/components/dashboard/StudentDashboard.tsx:165:17",
 										"data-prohibitions": "[]",
 										children: "Meus Documentos"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:262:17",
+										"data-uid": "src/components/dashboard/StudentDashboard.tsx:166:17",
 										"data-prohibitions": "[]",
 										children: "Status e envio do seu Atestado Médico."
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-									"data-uid": "src/components/dashboard/StudentDashboard.tsx:264:15",
+									"data-uid": "src/components/dashboard/StudentDashboard.tsx:168:15",
 									"data-prohibitions": "[editContent]",
 									className: "space-y-4",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										"data-uid": "src/components/dashboard/StudentDashboard.tsx:265:17",
+										"data-uid": "src/components/dashboard/StudentDashboard.tsx:169:17",
 										"data-prohibitions": "[editContent]",
 										className: "space-y-2",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-												"data-uid": "src/components/dashboard/StudentDashboard.tsx:266:19",
+												"data-uid": "src/components/dashboard/StudentDashboard.tsx:170:19",
 												"data-prohibitions": "[]",
 												children: "Atestado Médico Atual"
 											}),
 											user.medicalCertificateUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												"data-uid": "src/components/dashboard/StudentDashboard.tsx:268:21",
+												"data-uid": "src/components/dashboard/StudentDashboard.tsx:172:21",
 												"data-prohibitions": "[editContent]",
 												className: `flex items-center justify-between text-sm p-3 rounded-md border ${certStatus.bg} ${certStatus.color} border-current border-opacity-20`,
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													"data-uid": "src/components/dashboard/StudentDashboard.tsx:271:23",
+													"data-uid": "src/components/dashboard/StudentDashboard.tsx:175:23",
 													"data-prohibitions": "[editContent]",
 													className: "flex items-center gap-2",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, {
-														"data-uid": "src/components/dashboard/StudentDashboard.tsx:272:25",
+														"data-uid": "src/components/dashboard/StudentDashboard.tsx:176:25",
 														"data-prohibitions": "[editContent]",
 														className: "w-4 h-4 shrink-0"
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														"data-uid": "src/components/dashboard/StudentDashboard.tsx:273:25",
+														"data-uid": "src/components/dashboard/StudentDashboard.tsx:177:25",
 														"data-prohibitions": "[editContent]",
 														className: "truncate max-w-[180px]",
 														children: user.medicalCertificateUrl
 													})]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-													"data-uid": "src/components/dashboard/StudentDashboard.tsx:275:23",
+													"data-uid": "src/components/dashboard/StudentDashboard.tsx:179:23",
 													"data-prohibitions": "[editContent]",
 													variant: "outline",
 													className: `${certStatus.bg} ${certStatus.color} border-current border-opacity-30 shrink-0`,
 													children: certStatus.label
 												})]
 											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												"data-uid": "src/components/dashboard/StudentDashboard.tsx:283:21",
+												"data-uid": "src/components/dashboard/StudentDashboard.tsx:187:21",
 												"data-prohibitions": "[]",
 												className: "text-sm p-3 rounded-md bg-slate-100 text-slate-500 border border-slate-200",
 												children: "Nenhum documento enviado."
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												"data-uid": "src/components/dashboard/StudentDashboard.tsx:288:19",
+												"data-uid": "src/components/dashboard/StudentDashboard.tsx:192:19",
 												"data-prohibitions": "[]",
 												className: "flex flex-col sm:flex-row gap-3 items-end mt-4 pt-5 border-t border-slate-100",
 												children: [
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														"data-uid": "src/components/dashboard/StudentDashboard.tsx:289:21",
+														"data-uid": "src/components/dashboard/StudentDashboard.tsx:193:21",
 														"data-prohibitions": "[]",
 														className: "space-y-1 flex-1 w-full",
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-															"data-uid": "src/components/dashboard/StudentDashboard.tsx:290:23",
+															"data-uid": "src/components/dashboard/StudentDashboard.tsx:194:23",
 															"data-prohibitions": "[]",
 															className: "text-xs text-slate-500",
 															children: "Novo Arquivo"
 														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-															"data-uid": "src/components/dashboard/StudentDashboard.tsx:291:23",
+															"data-uid": "src/components/dashboard/StudentDashboard.tsx:195:23",
 															"data-prohibitions": "[editContent]",
 															type: "file",
 															accept: ".pdf,image/*",
@@ -61727,16 +62164,16 @@ function StudentDashboard() {
 														})]
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														"data-uid": "src/components/dashboard/StudentDashboard.tsx:297:21",
+														"data-uid": "src/components/dashboard/StudentDashboard.tsx:201:21",
 														"data-prohibitions": "[]",
 														className: "space-y-1 w-full sm:w-32",
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-															"data-uid": "src/components/dashboard/StudentDashboard.tsx:298:23",
+															"data-uid": "src/components/dashboard/StudentDashboard.tsx:202:23",
 															"data-prohibitions": "[]",
 															className: "text-xs text-slate-500",
 															children: "Validade"
 														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-															"data-uid": "src/components/dashboard/StudentDashboard.tsx:299:23",
+															"data-uid": "src/components/dashboard/StudentDashboard.tsx:203:23",
 															"data-prohibitions": "[editContent]",
 															type: "date",
 															value: certDate,
@@ -61744,7 +62181,7 @@ function StudentDashboard() {
 														})]
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-														"data-uid": "src/components/dashboard/StudentDashboard.tsx:305:21",
+														"data-uid": "src/components/dashboard/StudentDashboard.tsx:209:21",
 														"data-prohibitions": "[]",
 														onClick: handleSaveCert,
 														disabled: !certDate,
@@ -61760,34 +62197,34 @@ function StudentDashboard() {
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsContent, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:319:9",
+						"data-uid": "src/components/dashboard/StudentDashboard.tsx:223:9",
 						"data-prohibitions": "[]",
 						value: "ranking",
 						className: "mt-0",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/dashboard/StudentDashboard.tsx:320:11",
+							"data-uid": "src/components/dashboard/StudentDashboard.tsx:224:11",
 							"data-prohibitions": "[]",
 							className: "max-w-2xl mx-auto",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ranking, {
-								"data-uid": "src/components/dashboard/StudentDashboard.tsx:321:13",
+								"data-uid": "src/components/dashboard/StudentDashboard.tsx:225:13",
 								"data-prohibitions": "[editContent]"
 							})
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsContent, {
-						"data-uid": "src/components/dashboard/StudentDashboard.tsx:325:9",
+						"data-uid": "src/components/dashboard/StudentDashboard.tsx:229:9",
 						"data-prohibitions": "[]",
 						value: "memorial",
 						className: "mt-0",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemorialGallery, {
-							"data-uid": "src/components/dashboard/StudentDashboard.tsx:326:11",
+							"data-uid": "src/components/dashboard/StudentDashboard.tsx:230:11",
 							"data-prohibitions": "[editContent]"
 						})
 					})
 				]
 			}),
 			teacher && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChatDialog, {
-				"data-uid": "src/components/dashboard/StudentDashboard.tsx:330:19",
+				"data-uid": "src/components/dashboard/StudentDashboard.tsx:234:19",
 				"data-prohibitions": "[editContent]",
 				open: chatOpen,
 				onOpenChange: setChatOpen,
@@ -62886,7 +63323,7 @@ var Switch$1 = import_react.forwardRef((props, forwardedRef) => {
 			role: "switch",
 			"aria-checked": checked,
 			"aria-required": required,
-			"data-state": getState$1(checked),
+			"data-state": getState(checked),
 			"data-disabled": disabled ? "" : void 0,
 			disabled,
 			value,
@@ -62918,14 +63355,14 @@ var SwitchThumb = import_react.forwardRef((props, forwardedRef) => {
 	const { __scopeSwitch, ...thumbProps } = props;
 	const context = useSwitchContext(THUMB_NAME$1, __scopeSwitch);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.span, {
-		"data-state": getState$1(context.checked),
+		"data-state": getState(context.checked),
 		"data-disabled": context.disabled ? "" : void 0,
 		...thumbProps,
 		ref: forwardedRef
 	});
 });
 SwitchThumb.displayName = THUMB_NAME$1;
-var BUBBLE_INPUT_NAME$2 = "SwitchBubbleInput";
+var BUBBLE_INPUT_NAME$1 = "SwitchBubbleInput";
 var SwitchBubbleInput = import_react.forwardRef(({ __scopeSwitch, control, checked, bubbles = true, ...props }, forwardedRef) => {
 	const ref = import_react.useRef(null);
 	const composedRefs = useComposedRefs(ref, forwardedRef);
@@ -62963,8 +63400,8 @@ var SwitchBubbleInput = import_react.forwardRef(({ __scopeSwitch, control, check
 		}
 	});
 });
-SwitchBubbleInput.displayName = BUBBLE_INPUT_NAME$2;
-function getState$1(checked) {
+SwitchBubbleInput.displayName = BUBBLE_INPUT_NAME$1;
+function getState(checked) {
 	return checked ? "checked" : "unchecked";
 }
 var Root$2 = Switch$1;
@@ -63555,653 +63992,29 @@ function Settings() {
 	});
 }
 //#endregion
-//#region ../../cache/modules/sistema-de-gestao-atkdgv-9986a/node_modules/.pnpm/@radix-ui+react-radio-group@1.3.8_@types+react-dom@19.2.3_@types+react@19.2.14__@types+_cc2a70da647cefa06e7f90fd9b481f08/node_modules/@radix-ui/react-radio-group/dist/index.mjs
-var RADIO_NAME = "Radio";
-var [createRadioContext, createRadioScope] = createContextScope$1(RADIO_NAME);
-var [RadioProvider, useRadioContext] = createRadioContext(RADIO_NAME);
-var Radio = import_react.forwardRef((props, forwardedRef) => {
-	const { __scopeRadio, name, checked = false, required, disabled, value = "on", onCheck, form, ...radioProps } = props;
-	const [button, setButton] = import_react.useState(null);
-	const composedRefs = useComposedRefs(forwardedRef, (node) => setButton(node));
-	const hasConsumerStoppedPropagationRef = import_react.useRef(false);
-	const isFormControl = button ? form || !!button.closest("form") : true;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(RadioProvider, {
-		scope: __scopeRadio,
-		checked,
-		disabled,
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.button, {
-			type: "button",
-			role: "radio",
-			"aria-checked": checked,
-			"data-state": getState(checked),
-			"data-disabled": disabled ? "" : void 0,
-			disabled,
-			value,
-			...radioProps,
-			ref: composedRefs,
-			onClick: composeEventHandlers(props.onClick, (event) => {
-				if (!checked) onCheck?.();
-				if (isFormControl) {
-					hasConsumerStoppedPropagationRef.current = event.isPropagationStopped();
-					if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation();
-				}
-			})
-		}), isFormControl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RadioBubbleInput, {
-			control: button,
-			bubbles: !hasConsumerStoppedPropagationRef.current,
-			name,
-			value,
-			checked,
-			required,
-			disabled,
-			form,
-			style: { transform: "translateX(-100%)" }
-		})]
-	});
-});
-Radio.displayName = RADIO_NAME;
-var INDICATOR_NAME = "RadioIndicator";
-var RadioIndicator = import_react.forwardRef((props, forwardedRef) => {
-	const { __scopeRadio, forceMount, ...indicatorProps } = props;
-	const context = useRadioContext(INDICATOR_NAME, __scopeRadio);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Presence, {
-		present: forceMount || context.checked,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.span, {
-			"data-state": getState(context.checked),
-			"data-disabled": context.disabled ? "" : void 0,
-			...indicatorProps,
-			ref: forwardedRef
-		})
-	});
-});
-RadioIndicator.displayName = INDICATOR_NAME;
-var BUBBLE_INPUT_NAME$1 = "RadioBubbleInput";
-var RadioBubbleInput = import_react.forwardRef(({ __scopeRadio, control, checked, bubbles = true, ...props }, forwardedRef) => {
-	const ref = import_react.useRef(null);
-	const composedRefs = useComposedRefs(ref, forwardedRef);
-	const prevChecked = usePrevious(checked);
-	const controlSize = useSize(control);
-	import_react.useEffect(() => {
-		const input = ref.current;
-		if (!input) return;
-		const inputProto = window.HTMLInputElement.prototype;
-		const setChecked = Object.getOwnPropertyDescriptor(inputProto, "checked").set;
-		if (prevChecked !== checked && setChecked) {
-			const event = new Event("click", { bubbles });
-			setChecked.call(input, checked);
-			input.dispatchEvent(event);
-		}
-	}, [
-		prevChecked,
-		checked,
-		bubbles
-	]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.input, {
-		type: "radio",
-		"aria-hidden": true,
-		defaultChecked: checked,
-		...props,
-		tabIndex: -1,
-		ref: composedRefs,
-		style: {
-			...props.style,
-			...controlSize,
-			position: "absolute",
-			pointerEvents: "none",
-			opacity: 0,
-			margin: 0
-		}
-	});
-});
-RadioBubbleInput.displayName = BUBBLE_INPUT_NAME$1;
-function getState(checked) {
-	return checked ? "checked" : "unchecked";
-}
-var ARROW_KEYS$1 = [
-	"ArrowUp",
-	"ArrowDown",
-	"ArrowLeft",
-	"ArrowRight"
-];
-var RADIO_GROUP_NAME = "RadioGroup";
-var [createRadioGroupContext, createRadioGroupScope] = createContextScope$1(RADIO_GROUP_NAME, [createRovingFocusGroupScope, createRadioScope]);
-var useRovingFocusGroupScope$1 = createRovingFocusGroupScope();
-var useRadioScope = createRadioScope();
-var [RadioGroupProvider, useRadioGroupContext] = createRadioGroupContext(RADIO_GROUP_NAME);
-var RadioGroup$1 = import_react.forwardRef((props, forwardedRef) => {
-	const { __scopeRadioGroup, name, defaultValue, value: valueProp, required = false, disabled = false, orientation, dir, loop = true, onValueChange, ...groupProps } = props;
-	const rovingFocusGroupScope = useRovingFocusGroupScope$1(__scopeRadioGroup);
-	const direction = useDirection(dir);
-	const [value, setValue] = useControllableState({
-		prop: valueProp,
-		defaultProp: defaultValue ?? null,
-		onChange: onValueChange,
-		caller: RADIO_GROUP_NAME
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RadioGroupProvider, {
-		scope: __scopeRadioGroup,
-		name,
-		required,
-		disabled,
-		value,
-		onValueChange: setValue,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root$6, {
-			asChild: true,
-			...rovingFocusGroupScope,
-			orientation,
-			dir: direction,
-			loop,
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive$1.div, {
-				role: "radiogroup",
-				"aria-required": required,
-				"aria-orientation": orientation,
-				"data-disabled": disabled ? "" : void 0,
-				dir: direction,
-				...groupProps,
-				ref: forwardedRef
-			})
-		})
-	});
-});
-RadioGroup$1.displayName = RADIO_GROUP_NAME;
-var ITEM_NAME$1 = "RadioGroupItem";
-var RadioGroupItem$1 = import_react.forwardRef((props, forwardedRef) => {
-	const { __scopeRadioGroup, disabled, ...itemProps } = props;
-	const context = useRadioGroupContext(ITEM_NAME$1, __scopeRadioGroup);
-	const isDisabled = context.disabled || disabled;
-	const rovingFocusGroupScope = useRovingFocusGroupScope$1(__scopeRadioGroup);
-	const radioScope = useRadioScope(__scopeRadioGroup);
-	const ref = import_react.useRef(null);
-	const composedRefs = useComposedRefs(forwardedRef, ref);
-	const checked = context.value === itemProps.value;
-	const isArrowKeyPressedRef = import_react.useRef(false);
-	import_react.useEffect(() => {
-		const handleKeyDown = (event) => {
-			if (ARROW_KEYS$1.includes(event.key)) isArrowKeyPressedRef.current = true;
-		};
-		const handleKeyUp = () => isArrowKeyPressedRef.current = false;
-		document.addEventListener("keydown", handleKeyDown);
-		document.addEventListener("keyup", handleKeyUp);
-		return () => {
-			document.removeEventListener("keydown", handleKeyDown);
-			document.removeEventListener("keyup", handleKeyUp);
-		};
-	}, []);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item$1, {
-		asChild: true,
-		...rovingFocusGroupScope,
-		focusable: !isDisabled,
-		active: checked,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, {
-			disabled: isDisabled,
-			required: context.required,
-			checked,
-			...radioScope,
-			...itemProps,
-			name: context.name,
-			ref: composedRefs,
-			onCheck: () => context.onValueChange(itemProps.value),
-			onKeyDown: composeEventHandlers((event) => {
-				if (event.key === "Enter") event.preventDefault();
-			}),
-			onFocus: composeEventHandlers(itemProps.onFocus, () => {
-				if (isArrowKeyPressedRef.current) ref.current?.click();
-			})
-		})
-	});
-});
-RadioGroupItem$1.displayName = ITEM_NAME$1;
-var INDICATOR_NAME2 = "RadioGroupIndicator";
-var RadioGroupIndicator = import_react.forwardRef((props, forwardedRef) => {
-	const { __scopeRadioGroup, ...indicatorProps } = props;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RadioIndicator, {
-		...useRadioScope(__scopeRadioGroup),
-		...indicatorProps,
-		ref: forwardedRef
-	});
-});
-RadioGroupIndicator.displayName = INDICATOR_NAME2;
-var Root2$1 = RadioGroup$1;
-var Item2$1 = RadioGroupItem$1;
-var Indicator = RadioGroupIndicator;
-//#endregion
-//#region src/components/ui/radio-group.tsx
-var RadioGroup = import_react.forwardRef(({ className, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root2$1, {
-		"data-uid": "src/components/ui/radio-group.tsx:12:10",
-		"data-prohibitions": "[editContent]",
-		className: cn$1("grid gap-2", className),
-		...props,
-		ref
-	});
-});
-RadioGroup.displayName = Root2$1.displayName;
-var RadioGroupItem = import_react.forwardRef(({ className, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item2$1, {
-		"data-uid": "src/components/ui/radio-group.tsx:21:5",
-		"data-prohibitions": "[editContent]",
-		ref,
-		className: cn$1("aspect-square h-4 w-4 rounded-full border border-primary text-primary ring-offset-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50", className),
-		...props,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Indicator, {
-			"data-uid": "src/components/ui/radio-group.tsx:29:7",
-			"data-prohibitions": "[]",
-			className: "flex items-center justify-center",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Circle, {
-				"data-uid": "src/components/ui/radio-group.tsx:30:9",
-				"data-prohibitions": "[editContent]",
-				className: "h-2.5 w-2.5 fill-current text-current"
-			})
-		})
-	});
-});
-RadioGroupItem.displayName = Item2$1.displayName;
-//#endregion
-//#region src/components/ui/textarea.tsx
-var Textarea = import_react.forwardRef(({ className, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-		"data-uid": "src/components/ui/textarea.tsx:9:7",
-		"data-prohibitions": "[editContent]",
-		className: cn$1("flex min-h-[80px] w-full rounded-md border border-input bg-background", "px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground", "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", "disabled:cursor-not-allowed disabled:opacity-50 md:text-sm", className),
-		ref,
-		...props
-	});
-});
-Textarea.displayName = "Textarea";
-//#endregion
 //#region src/pages/exams/ExameTeorico.tsx
-var amarelaQuestions = [
-	{
-		id: 1,
-		type: "radio",
-		text: "Sabendo-se que a Mestra responsável pela equipe é a Manuela Feliz e ela atualmente é 6º DAN de Taekwondo, como se cumprimenta um mestre em coreano?",
-		options: [
-			"KYOSANIM KIUNHÊ",
-			"DJOKIONIM KIUNHÊ",
-			"SABONIM KIUNHÊ",
-			"KWANDJANIM KIUNHÊ"
-		],
-		answer: 2
-	},
-	{
-		id: 2,
-		type: "radio",
-		text: "Qual é a ordem correta da hierarquia (maior para o menor) do Taekwondo?",
-		options: [
-			"Kwandjanim - Sabonim - Kyosanim - Djokionim",
-			"Sabonim - Kwandjanim - Kyosanim - Djokionim",
-			"Djokionim - Kyosanim - Sabonim - Kwandjanim",
-			"Kwandjanim - Kyosanim - Sabonim - Djokionim"
-		],
-		answer: 0
-	},
-	{
-		id: 3,
-		type: "radio",
-		text: "Qual é o significado da Faixa Amarela?",
-		options: [
-			"Céu e Luz",
-			"Trovão e Vento",
-			"Fogo e Ar",
-			"Lago"
-		],
-		answer: 0
-	},
-	{
-		id: 4,
-		type: "radio",
-		text: "Marque a alternativa FALSA em relação ao Poomsae.",
-		options: [
-			"Melhora a concentração",
-			"Desenvolve o equilíbrio",
-			"Melhora no paladar",
-			"Aprimora a técnica"
-		],
-		answer: 2
-	},
-	{
-		id: 5,
-		type: "radio",
-		text: "Assinale a alternativa referente ao PRÓXIMO movimento do Poomsae TAEGUK IL JANG (após o Joon-bi).",
-		options: [
-			"Defesa embaixo (Arae Makgo) para a esquerda",
-			"Soco no meio (Momtong Jireugi)",
-			"Defesa em cima (Olgul Makgo)",
-			"Chute frontal (Ap Chagi)"
-		],
-		answer: 0
-	},
-	{
-		id: 6,
-		type: "radio",
-		text: "Quantos movimentos possui o TAEGUK IL JANG?",
-		options: [
-			"16",
-			"14",
-			"18",
-			"20"
-		],
-		answer: 3
-	},
-	{
-		id: 7,
-		type: "checkbox",
-		text: "Marque quais SÃO as técnicas de Defesa e Ataque da Faixa Amarela (Duas respostas corretas).",
-		options: [
-			"Arae Makgo",
-			"Momtong Jireugi",
-			"Olgul Makgo",
-			"Sonnal Mok Chigi"
-		],
-		answer: [0, 1]
-	},
-	{
-		id: 8,
-		type: "radio",
-		text: "Qual é a tradução correta de MONTONG AN MAKGO?",
-		options: [
-			"Defesa para dentro com a mão contrária da perna",
-			"Defesa embaixo",
-			"Defesa em cima",
-			"Soco no rosto"
-		],
-		answer: 0
-	},
-	{
-		id: 9,
-		type: "text",
-		text: "Descreva a aplicação - AP SEOGI, ARAE MAKGO..."
-	},
-	{
-		id: 10,
-		type: "text",
-		text: "Escreva a pronúncia correta da defesa de tronco para fora."
-	},
-	{
-		id: 11,
-		type: "text",
-		text: "Descreva a aplicação - AP GUBI, ARAE MAKGO..."
-	},
-	{
-		id: 12,
-		type: "checkbox",
-		text: "Marque quais SÃO os chutes da Faixa Amarela (Duas respostas corretas).",
-		options: [
-			"Ap Chagi",
-			"Dollyo Chagi",
-			"Naeryo Chagi",
-			"Bandal Chagi"
-		],
-		answer: [0, 1]
-	},
-	{
-		id: 13,
-		type: "text",
-		text: "Descreva a aplicação - DWIT BAL, TIGO CHAGI"
-	},
-	{
-		id: 14,
-		type: "text",
-		text: "Escreva a tradução - TTWIEO DWIT BAL, AP CHAGI"
-	},
-	{
-		id: 15,
-		type: "text",
-		text: "Descreva a aplicação - AP BAL, AP CHAGO..."
-	},
-	{
-		id: 16,
-		type: "text",
-		text: "Escreva a pronúncia - AP BAL, MIREO CHAGO..."
-	},
-	{
-		id: 17,
-		type: "radio",
-		text: "Sambo Gyeorugi - Quantidade de Ataques:",
-		options: [
-			"1",
-			"3",
-			"4",
-			"2"
-		],
-		answer: 2
-	},
-	{
-		id: 18,
-		type: "radio",
-		text: "Movimentos do Sambo Gyeorugi:",
-		options: [
-			"1",
-			"1º ao 3º",
-			"3º",
-			"1º ao 5º"
-		],
-		answer: 3
-	},
-	{
-		id: 19,
-		type: "radio",
-		text: "Duração da Luta:",
-		options: [
-			"02 rds/02 min",
-			"03 rds/03 min",
-			"03 rds/02 min",
-			"02 rds/03 min"
-		],
-		answer: 2
-	},
-	{
-		id: 20,
-		type: "text",
-		text: "Reflexão Pessoal sobre o Taekwondo:"
-	}
-];
 function ExameTeorico() {
 	const { id } = useParams();
 	const navigate = useNavigate();
-	const { exams, user, submitTheory } = useAppStore();
-	const [currentQ, setCurrentQ] = (0, import_react.useState)(0);
-	const [answers, setAnswers] = (0, import_react.useState)({});
-	const [finished, setFinished] = (0, import_react.useState)(false);
+	const { exams, user } = useAppStore();
 	if (!user) return null;
 	const exam = exams.find((e) => e.id === id);
 	if (user.role === "student" && exam?.studentId !== user.id) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-		"data-uid": "src/pages/exams/ExameTeorico.tsx:141:12",
+		"data-uid": "src/pages/exams/ExameTeorico.tsx:15:12",
 		"data-prohibitions": "[editContent]",
 		to: "/exames",
 		replace: true
 	});
-	const questions = amarelaQuestions;
-	const handleNext = () => {
-		if (currentQ < questions.length - 1) setCurrentQ((prev) => prev + 1);
-		else setFinished(true);
-	};
-	const handleFinish = () => {
-		submitTheory(id, 85);
-		toast$1({
-			title: "Prova enviada!",
-			description: "Aguardando Exame Prático Presencial com a Mestra."
-		});
-		navigate("/exames");
-	};
-	const q = questions[currentQ];
-	const progress = currentQ / questions.length * 100;
-	if (finished) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/pages/exams/ExameTeorico.tsx:168:7",
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		"data-uid": "src/pages/exams/ExameTeorico.tsx:19:5",
 		"data-prohibitions": "[]",
-		className: "max-w-2xl mx-auto mt-10",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-			"data-uid": "src/pages/exams/ExameTeorico.tsx:169:9",
-			"data-prohibitions": "[]",
-			className: "text-center py-10",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardHeader, {
-				"data-uid": "src/pages/exams/ExameTeorico.tsx:170:11",
-				"data-prohibitions": "[]",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-					"data-uid": "src/pages/exams/ExameTeorico.tsx:171:13",
-					"data-prohibitions": "[]",
-					className: "text-2xl",
-					children: "Trabalho Teórico Concluído!"
-				})
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-				"data-uid": "src/pages/exams/ExameTeorico.tsx:173:11",
-				"data-prohibitions": "[]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					"data-uid": "src/pages/exams/ExameTeorico.tsx:174:13",
-					"data-prohibitions": "[]",
-					className: "text-slate-600 mb-6",
-					children: "Suas respostas foram enviadas com sucesso para avaliação."
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-					"data-uid": "src/pages/exams/ExameTeorico.tsx:177:13",
-					"data-prohibitions": "[]",
-					onClick: handleFinish,
-					size: "lg",
-					children: "Retornar aos Exames"
-				})]
-			})]
+		className: "max-w-3xl mx-auto py-10 px-4",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TheoryExamInline, {
+			"data-uid": "src/pages/exams/ExameTeorico.tsx:20:7",
+			"data-prohibitions": "[editContent]",
+			examId: id,
+			onComplete: () => navigate("/dashboard")
 		})
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/exams/ExameTeorico.tsx:187:5",
-		"data-prohibitions": "[editContent]",
-		className: "max-w-3xl mx-auto space-y-6",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			"data-uid": "src/pages/exams/ExameTeorico.tsx:188:7",
-			"data-prohibitions": "[editContent]",
-			className: "space-y-2",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/pages/exams/ExameTeorico.tsx:189:9",
-				"data-prohibitions": "[editContent]",
-				className: "flex justify-between text-sm font-medium",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-					"data-uid": "src/pages/exams/ExameTeorico.tsx:190:11",
-					"data-prohibitions": "[editContent]",
-					children: [
-						"Questão ",
-						currentQ + 1,
-						" de ",
-						questions.length
-					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					"data-uid": "src/pages/exams/ExameTeorico.tsx:193:11",
-					"data-prohibitions": "[]",
-					children: "Tempo restante: 45:00"
-				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Progress, {
-				"data-uid": "src/pages/exams/ExameTeorico.tsx:195:9",
-				"data-prohibitions": "[editContent]",
-				value: progress,
-				className: "h-2"
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-			"data-uid": "src/pages/exams/ExameTeorico.tsx:198:7",
-			"data-prohibitions": "[editContent]",
-			className: "min-h-[400px] flex flex-col",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardHeader, {
-					"data-uid": "src/pages/exams/ExameTeorico.tsx:199:9",
-					"data-prohibitions": "[editContent]",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/pages/exams/ExameTeorico.tsx:200:11",
-						"data-prohibitions": "[editContent]",
-						className: "text-xl leading-relaxed",
-						children: q.text
-					})
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-					"data-uid": "src/pages/exams/ExameTeorico.tsx:202:9",
-					"data-prohibitions": "[editContent]",
-					className: "flex-1",
-					children: q.type === "radio" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RadioGroup, {
-						"data-uid": "src/pages/exams/ExameTeorico.tsx:204:13",
-						"data-prohibitions": "[editContent]",
-						value: answers[q.id]?.toString(),
-						onValueChange: (val) => setAnswers((prev) => ({
-							...prev,
-							[q.id]: parseInt(val)
-						})),
-						className: "space-y-4 mt-4",
-						children: q.options?.map((opt, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/exams/ExameTeorico.tsx:210:17",
-							"data-prohibitions": "[editContent]",
-							className: "flex items-center space-x-3 border p-4 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RadioGroupItem, {
-								"data-uid": "src/pages/exams/ExameTeorico.tsx:214:19",
-								"data-prohibitions": "[editContent]",
-								value: idx.toString(),
-								id: `r-${idx}`
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-								"data-uid": "src/pages/exams/ExameTeorico.tsx:215:19",
-								"data-prohibitions": "[editContent]",
-								htmlFor: `r-${idx}`,
-								className: "text-base flex-1 cursor-pointer",
-								children: opt
-							})]
-						}, idx))
-					}) : q.type === "checkbox" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/exams/ExameTeorico.tsx:222:13",
-						"data-prohibitions": "[editContent]",
-						className: "space-y-4 mt-4",
-						children: q.options?.map((opt, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/exams/ExameTeorico.tsx:224:17",
-							"data-prohibitions": "[editContent]",
-							className: "flex items-center space-x-3 border p-4 rounded-lg hover:bg-slate-50 transition-colors",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Checkbox, {
-								"data-uid": "src/pages/exams/ExameTeorico.tsx:228:19",
-								"data-prohibitions": "[editContent]",
-								id: `c-${idx}`,
-								checked: (answers[q.id] || []).includes(idx),
-								onCheckedChange: (c) => {
-									const curr = answers[q.id] || [];
-									if (c) setAnswers((prev) => ({
-										...prev,
-										[q.id]: [...curr, idx]
-									}));
-									else setAnswers((prev) => ({
-										...prev,
-										[q.id]: curr.filter((v) => v !== idx)
-									}));
-								}
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-								"data-uid": "src/pages/exams/ExameTeorico.tsx:243:19",
-								"data-prohibitions": "[editContent]",
-								htmlFor: `c-${idx}`,
-								className: "text-base flex-1 cursor-pointer",
-								children: opt
-							})]
-						}, idx))
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Textarea, {
-						"data-uid": "src/pages/exams/ExameTeorico.tsx:250:13",
-						"data-prohibitions": "[editContent]",
-						className: "min-h-[200px] mt-4 text-base",
-						placeholder: "Digite sua resposta aqui...",
-						value: answers[q.id] || "",
-						onChange: (e) => setAnswers((prev) => ({
-							...prev,
-							[q.id]: e.target.value
-						}))
-					})
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardFooter, {
-					"data-uid": "src/pages/exams/ExameTeorico.tsx:258:9",
-					"data-prohibitions": "[editContent]",
-					className: "flex justify-between border-t bg-slate-50 p-6",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						"data-uid": "src/pages/exams/ExameTeorico.tsx:259:11",
-						"data-prohibitions": "[]",
-						variant: "outline",
-						disabled: currentQ === 0,
-						onClick: () => setCurrentQ((prev) => prev - 1),
-						children: "Anterior"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						"data-uid": "src/pages/exams/ExameTeorico.tsx:266:11",
-						"data-prohibitions": "[editContent]",
-						onClick: handleNext,
-						children: currentQ === questions.length - 1 ? "Finalizar Prova" : "Próxima"
-					})]
-				})
-			]
-		})]
 	});
 }
 //#endregion
@@ -68766,4 +68579,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppProvider, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-BMDVT3fu.js.map
+//# sourceMappingURL=index-fbKqgqw0.js.map
