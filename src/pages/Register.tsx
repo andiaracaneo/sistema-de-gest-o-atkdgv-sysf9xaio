@@ -31,17 +31,27 @@ export default function Register() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [profile, setProfile] = useState('student')
+  const [profile, setProfile] = useState('')
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (!profile) {
+      toast({
+        title: 'Atenção',
+        description: 'Por favor, selecione um perfil de usuário.',
+        variant: 'destructive',
+      })
+      return
+    }
+
     setIsLoading(true)
     setTimeout(() => {
       const success = registerUser({
         name,
         email,
         password,
-        role: profile === 'responsavel' ? 'student' : (profile as any),
+        role: profile as 'student' | 'teacher',
       })
       setIsLoading(false)
 
@@ -102,12 +112,12 @@ export default function Register() {
               <div className="space-y-2">
                 <Label htmlFor="profile">Perfil de Usuário</Label>
                 <Select value={profile} onValueChange={setProfile}>
-                  <SelectTrigger>
+                  <SelectTrigger id="profile">
                     <SelectValue placeholder="Selecione um perfil" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="student">Aluno</SelectItem>
-                    <SelectItem value="responsavel">Responsável</SelectItem>
+                    <SelectItem value="teacher">Professor</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
