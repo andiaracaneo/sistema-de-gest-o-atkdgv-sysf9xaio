@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAppStore } from '@/stores/useAppStore'
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Flame, BrainCircuit, Check, X } from 'lucide-react'
@@ -39,9 +39,10 @@ export function TaekwondoQuiz() {
   if (!user || !user.gamification) return null
   const { quizStreak } = user.gamification
 
-  const handleAnswer = () => {
-    if (selected === null) return
-    const isCorrect = selected === questions[current].a
+  const handleSelect = (idx: number) => {
+    if (feedback !== null) return
+    setSelected(idx)
+    const isCorrect = idx === questions[current].a
     setFeedback(isCorrect ? 'correct' : 'wrong')
 
     setTimeout(() => {
@@ -86,7 +87,7 @@ export function TaekwondoQuiz() {
           </Badge>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4 flex-1 z-10 relative">
+      <CardContent className="space-y-4 flex-1 z-10 relative pb-6">
         <h3 className="text-lg font-medium leading-snug min-h-[60px] text-slate-800">{q.q}</h3>
         <div className="grid gap-2">
           {q.options.map((opt, i) => {
@@ -105,7 +106,7 @@ export function TaekwondoQuiz() {
                 key={i}
                 variant={selected === i ? 'default' : 'outline'}
                 className={`justify-start h-auto py-3 px-4 whitespace-normal text-left ${btnClass}`}
-                onClick={() => !feedback && setSelected(i)}
+                onClick={() => handleSelect(i)}
                 disabled={!!feedback}
               >
                 {opt}
@@ -118,15 +119,6 @@ export function TaekwondoQuiz() {
           })}
         </div>
       </CardContent>
-      <CardFooter className="z-10 relative border-t pt-4">
-        <Button
-          className="w-full"
-          disabled={selected === null || !!feedback}
-          onClick={handleAnswer}
-        >
-          Confirmar Resposta
-        </Button>
-      </CardFooter>
     </Card>
   )
 }

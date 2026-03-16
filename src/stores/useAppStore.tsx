@@ -238,7 +238,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const registerUser = (data: Omit<User, 'id' | 'affiliateCode'>) => {
     const isDuplicate = users.some(
       (u) =>
-        u.email === data.email && u.name.trim().toLowerCase() === data.name.trim().toLowerCase(),
+        (u.email === data.email &&
+          u.name.trim().toLowerCase() === data.name.trim().toLowerCase()) ||
+        (data.cpf && u.cpf === data.cpf),
     )
     if (isDuplicate) return false
 

@@ -21198,6 +21198,37 @@ var twMerge = /* @__PURE__ */ createTailwindMerge(getDefaultConfig);
 function cn$1(...inputs) {
 	return twMerge(clsx(inputs));
 }
+/**
+* Formats a string to standard CPF format (000.000.000-00)
+*/
+function formatCPF(value) {
+	const v = value.replace(/\D/g, "").slice(0, 11);
+	if (v.length >= 10) return v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+	if (v.length >= 7) return v.replace(/(\d{3})(\d{3})(\d{1,3})/, "$1.$2.$3");
+	if (v.length >= 4) return v.replace(/(\d{3})(\d{1,3})/, "$1.$2");
+	return v;
+}
+/**
+* Validates a Brazilian CPF using standard mathematical algorithm
+*/
+function validateCPF(cpf) {
+	if (!cpf) return false;
+	const cleanCpf = cpf.replace(/[^\d]+/g, "");
+	if (cleanCpf.length !== 11) return false;
+	if (/^(\d)\1+$/.test(cleanCpf)) return false;
+	let sum = 0;
+	let remainder;
+	for (let i = 1; i <= 9; i++) sum = sum + parseInt(cleanCpf.substring(i - 1, i)) * (11 - i);
+	remainder = sum * 10 % 11;
+	if (remainder === 10 || remainder === 11) remainder = 0;
+	if (remainder !== parseInt(cleanCpf.substring(9, 10))) return false;
+	sum = 0;
+	for (let i = 1; i <= 10; i++) sum = sum + parseInt(cleanCpf.substring(i - 1, i)) * (12 - i);
+	remainder = sum * 10 % 11;
+	if (remainder === 10 || remainder === 11) remainder = 0;
+	if (remainder !== parseInt(cleanCpf.substring(10, 11))) return false;
+	return true;
+}
 //#endregion
 //#region src/components/ui/toast.tsx
 var ToastProvider = Provider$1;
@@ -24915,7 +24946,7 @@ var AppProvider = ({ children }) => {
 		return { success: true };
 	};
 	const registerUser = (data) => {
-		if (users.some((u) => u.email === data.email && u.name.trim().toLowerCase() === data.name.trim().toLowerCase())) return false;
+		if (users.some((u) => u.email === data.email && u.name.trim().toLowerCase() === data.name.trim().toLowerCase() || data.cpf && u.cpf === data.cpf)) return false;
 		const affiliateCode = `ATK-${(/* @__PURE__ */ new Date()).getFullYear()}-${String(users.length + 1).padStart(3, "0")}`;
 		const isPendingAdmin = data.role === "admin";
 		const newUser = {
@@ -30763,15 +30794,15 @@ var STANDARD_BELTS = [
 	"Candidato a Faixa Preta"
 ];
 var InputRow = ({ f, l, t = "text", r = false, value, onChange }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-	"data-uid": "src/pages/Register.tsx:43:3",
+	"data-uid": "src/pages/Register.tsx:44:3",
 	"data-prohibitions": "[editContent]",
 	className: "space-y-1",
 	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Label$2, {
-		"data-uid": "src/pages/Register.tsx:44:5",
+		"data-uid": "src/pages/Register.tsx:45:5",
 		"data-prohibitions": "[editContent]",
 		children: [l, r && " *"]
 	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-		"data-uid": "src/pages/Register.tsx:48:5",
+		"data-uid": "src/pages/Register.tsx:49:5",
 		"data-prohibitions": "[editContent]",
 		type: t,
 		value: value || "",
@@ -30785,10 +30816,13 @@ function Register() {
 	const [successMsg, setSuccessMsg] = (0, import_react.useState)("");
 	const { registerUser } = useAppStore();
 	const navigate = useNavigate();
-	const update = (f, v) => setData((p) => ({
-		...p,
-		[f]: v
-	}));
+	const update = (f, v) => {
+		if (f === "cpf" || f === "responsibleCpf") v = formatCPF(v);
+		setData((p) => ({
+			...p,
+			[f]: v
+		}));
+	};
 	const age = (0, import_react.useMemo)(() => {
 		if (!data.birthDate) return null;
 		const b = new Date(data.birthDate), t = /* @__PURE__ */ new Date();
@@ -30801,7 +30835,11 @@ function Register() {
 		if (!data.name || !data.email || !data.password || !data.role) return setError("Preencha os campos obrigatórios básicos.");
 		if (data.role === "student") {
 			if (!data.birthDate || !data.cpf || !data.phone || !data.belt) return setError("Preencha os dados obrigatórios do aluno.");
-			if (age !== null && age < 18 && !data.responsibleCpf) return setError("CPF do responsável é obrigatório para menores.");
+			if (!validateCPF(data.cpf)) return setError("CPF inválido. Por favor, verifique os números digitados.");
+			if (age !== null && age < 18) {
+				if (!data.responsibleCpf) return setError("CPF do responsável é obrigatório para menores.");
+				if (!validateCPF(data.responsibleCpf)) return setError("CPF inválido. Por favor, verifique os números digitados.");
+			}
 			if (!data.termsAccepted) return setError("Você deve ler e aceitar os Termos de Responsabilidade.");
 		}
 		if (!registerUser({
@@ -30809,77 +30847,77 @@ function Register() {
 			role: data.role,
 			team: data.role !== "admin" ? "Equipe Padrão" : void 0,
 			belt: data.role === "student" ? data.belt : data.role === "teacher" ? "Preta" : void 0
-		})) return setError("Já existe um perfil com este mesmo nome e e-mail.");
+		})) return setError("Já existe um perfil com este mesmo nome, e-mail ou CPF.");
 		if (data.role === "admin") {
 			setSuccessMsg("Cadastro realizado! Requer aprovação manual.");
 			setTimeout(() => navigate("/"), 6e3);
 		} else navigate("/dashboard");
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/Register.tsx:110:5",
+		"data-uid": "src/pages/Register.tsx:127:5",
 		"data-prohibitions": "[editContent]",
 		className: "min-h-screen flex items-center justify-center bg-slate-100 relative py-10",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-uid": "src/pages/Register.tsx:111:7",
+			"data-uid": "src/pages/Register.tsx:128:7",
 			"data-prohibitions": "[editContent]",
 			className: "absolute inset-0 z-0 opacity-10 bg-[url('https://img.usecurling.com/p/1200/800?q=martial%20arts&color=blue')] bg-cover bg-center mix-blend-multiply"
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-uid": "src/pages/Register.tsx:112:7",
+			"data-uid": "src/pages/Register.tsx:129:7",
 			"data-prohibitions": "[editContent]",
 			className: "z-10 w-full max-w-4xl p-4 animate-fade-in-up",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-				"data-uid": "src/pages/Register.tsx:113:9",
+				"data-uid": "src/pages/Register.tsx:130:9",
 				"data-prohibitions": "[editContent]",
 				className: "border-0 shadow-xl",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-					"data-uid": "src/pages/Register.tsx:114:11",
+					"data-uid": "src/pages/Register.tsx:131:11",
 					"data-prohibitions": "[]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-						"data-uid": "src/pages/Register.tsx:115:13",
+						"data-uid": "src/pages/Register.tsx:132:13",
 						"data-prohibitions": "[]",
 						children: "Crie sua Conta"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-						"data-uid": "src/pages/Register.tsx:116:13",
+						"data-uid": "src/pages/Register.tsx:133:13",
 						"data-prohibitions": "[]",
 						children: "Cadastre-se para obter seu Código de Filiado."
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-					"data-uid": "src/pages/Register.tsx:118:11",
+					"data-uid": "src/pages/Register.tsx:135:11",
 					"data-prohibitions": "[editContent]",
 					children: [
 						error && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Register.tsx:120:15",
+							"data-uid": "src/pages/Register.tsx:137:15",
 							"data-prohibitions": "[editContent]",
 							className: "mb-4 flex gap-2 text-sm text-red-600 bg-red-50 p-3 rounded-md",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, {
-								"data-uid": "src/pages/Register.tsx:121:17",
+								"data-uid": "src/pages/Register.tsx:138:17",
 								"data-prohibitions": "[editContent]",
 								className: "w-4 h-4 shrink-0"
 							}), error]
 						}),
 						successMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Register.tsx:126:15",
+							"data-uid": "src/pages/Register.tsx:143:15",
 							"data-prohibitions": "[editContent]",
 							className: "mb-4 flex gap-2 text-sm text-green-700 bg-green-50 p-3 rounded-md",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, {
-								"data-uid": "src/pages/Register.tsx:127:17",
+								"data-uid": "src/pages/Register.tsx:144:17",
 								"data-prohibitions": "[editContent]",
 								className: "w-5 h-5 shrink-0"
 							}), successMsg]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-							"data-uid": "src/pages/Register.tsx:132:13",
+							"data-uid": "src/pages/Register.tsx:149:13",
 							"data-prohibitions": "[editContent]",
 							onSubmit,
 							className: `space-y-6 ${successMsg ? "opacity-50 pointer-events-none" : ""}`,
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/pages/Register.tsx:136:15",
+									"data-uid": "src/pages/Register.tsx:153:15",
 									"data-prohibitions": "[]",
 									className: "grid grid-cols-1 md:grid-cols-2 gap-4",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
-											"data-uid": "src/pages/Register.tsx:137:17",
+											"data-uid": "src/pages/Register.tsx:154:17",
 											"data-prohibitions": "[editContent]",
 											f: "name",
 											l: "Nome Completo (Identificador Único)",
@@ -30888,7 +30926,7 @@ function Register() {
 											onChange: update
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
-											"data-uid": "src/pages/Register.tsx:144:17",
+											"data-uid": "src/pages/Register.tsx:161:17",
 											"data-prohibitions": "[editContent]",
 											f: "email",
 											l: "E-mail",
@@ -30898,7 +30936,7 @@ function Register() {
 											onChange: update
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
-											"data-uid": "src/pages/Register.tsx:145:17",
+											"data-uid": "src/pages/Register.tsx:162:17",
 											"data-prohibitions": "[editContent]",
 											f: "password",
 											l: "Senha",
@@ -30908,15 +30946,15 @@ function Register() {
 											onChange: update
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											"data-uid": "src/pages/Register.tsx:153:17",
+											"data-uid": "src/pages/Register.tsx:170:17",
 											"data-prohibitions": "[]",
 											className: "space-y-1",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-												"data-uid": "src/pages/Register.tsx:154:19",
+												"data-uid": "src/pages/Register.tsx:171:19",
 												"data-prohibitions": "[]",
 												children: "Perfil de Acesso *"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select, {
-												"data-uid": "src/pages/Register.tsx:155:19",
+												"data-uid": "src/pages/Register.tsx:172:19",
 												"data-prohibitions": "[]",
 												onValueChange: (v) => {
 													update("role", v);
@@ -30924,31 +30962,31 @@ function Register() {
 												},
 												required: true,
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-													"data-uid": "src/pages/Register.tsx:162:21",
+													"data-uid": "src/pages/Register.tsx:179:21",
 													"data-prohibitions": "[]",
 													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-														"data-uid": "src/pages/Register.tsx:163:23",
+														"data-uid": "src/pages/Register.tsx:180:23",
 														"data-prohibitions": "[editContent]",
 														placeholder: "Selecione..."
 													})
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SelectContent, {
-													"data-uid": "src/pages/Register.tsx:165:21",
+													"data-uid": "src/pages/Register.tsx:182:21",
 													"data-prohibitions": "[]",
 													children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-															"data-uid": "src/pages/Register.tsx:166:23",
+															"data-uid": "src/pages/Register.tsx:183:23",
 															"data-prohibitions": "[]",
 															value: "student",
 															children: "Aluno"
 														}),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-															"data-uid": "src/pages/Register.tsx:167:23",
+															"data-uid": "src/pages/Register.tsx:184:23",
 															"data-prohibitions": "[]",
 															value: "teacher",
 															children: "Professor"
 														}),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-															"data-uid": "src/pages/Register.tsx:168:23",
+															"data-uid": "src/pages/Register.tsx:185:23",
 															"data-prohibitions": "[]",
 															value: "admin",
 															children: "Administrativo"
@@ -30960,23 +30998,23 @@ function Register() {
 									]
 								}),
 								data.role === "student" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/pages/Register.tsx:175:17",
+									"data-uid": "src/pages/Register.tsx:192:17",
 									"data-prohibitions": "[editContent]",
 									className: "space-y-4 border-t pt-4",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											"data-uid": "src/pages/Register.tsx:176:19",
+											"data-uid": "src/pages/Register.tsx:193:19",
 											"data-prohibitions": "[]",
 											className: "font-semibold text-lg text-slate-800",
 											children: "Dados do Aluno"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											"data-uid": "src/pages/Register.tsx:177:19",
+											"data-uid": "src/pages/Register.tsx:194:19",
 											"data-prohibitions": "[editContent]",
 											className: "grid grid-cols-1 md:grid-cols-3 gap-4",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
-													"data-uid": "src/pages/Register.tsx:178:21",
+													"data-uid": "src/pages/Register.tsx:195:21",
 													"data-prohibitions": "[editContent]",
 													f: "birthDate",
 													l: "Data de Nascimento",
@@ -30986,7 +31024,7 @@ function Register() {
 													onChange: update
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
-													"data-uid": "src/pages/Register.tsx:186:21",
+													"data-uid": "src/pages/Register.tsx:203:21",
 													"data-prohibitions": "[editContent]",
 													f: "cpf",
 													l: "CPF",
@@ -30994,8 +31032,17 @@ function Register() {
 													value: data.cpf,
 													onChange: update
 												}),
+												age !== null && age < 18 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
+													"data-uid": "src/pages/Register.tsx:205:23",
+													"data-prohibitions": "[editContent]",
+													f: "responsibleCpf",
+													l: "CPF do Responsável",
+													r: true,
+													value: data.responsibleCpf,
+													onChange: update
+												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InputRow, {
-													"data-uid": "src/pages/Register.tsx:187:21",
+													"data-uid": "src/pages/Register.tsx:213:21",
 													"data-prohibitions": "[editContent]",
 													f: "phone",
 													l: "Telefone/WhatsApp",
@@ -31004,33 +31051,33 @@ function Register() {
 													onChange: update
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													"data-uid": "src/pages/Register.tsx:194:21",
+													"data-uid": "src/pages/Register.tsx:220:21",
 													"data-prohibitions": "[editContent]",
 													className: "space-y-1",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-														"data-uid": "src/pages/Register.tsx:195:23",
+														"data-uid": "src/pages/Register.tsx:221:23",
 														"data-prohibitions": "[]",
 														children: "Graduação *"
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select, {
-														"data-uid": "src/pages/Register.tsx:196:23",
+														"data-uid": "src/pages/Register.tsx:222:23",
 														"data-prohibitions": "[editContent]",
 														disabled: age === null,
 														onValueChange: (v) => update("belt", v),
 														value: data.belt || "",
 														required: true,
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-															"data-uid": "src/pages/Register.tsx:202:25",
+															"data-uid": "src/pages/Register.tsx:228:25",
 															"data-prohibitions": "[]",
 															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-																"data-uid": "src/pages/Register.tsx:203:27",
+																"data-uid": "src/pages/Register.tsx:229:27",
 																"data-prohibitions": "[editContent]",
 																placeholder: age === null ? "Informe nascimento" : "Selecione..."
 															})
 														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectContent, {
-															"data-uid": "src/pages/Register.tsx:207:25",
+															"data-uid": "src/pages/Register.tsx:233:25",
 															"data-prohibitions": "[editContent]",
 															children: (age !== null && age <= 6 ? KIDS_BELTS : STANDARD_BELTS).map((b) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-																"data-uid": "src/pages/Register.tsx:209:29",
+																"data-uid": "src/pages/Register.tsx:235:29",
 																"data-prohibitions": "[editContent]",
 																value: b,
 																children: b
@@ -31041,38 +31088,38 @@ function Register() {
 											]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											"data-uid": "src/pages/Register.tsx:218:19",
+											"data-uid": "src/pages/Register.tsx:244:19",
 											"data-prohibitions": "[]",
 											className: "font-semibold text-md mt-4 text-slate-800",
 											children: "Termos de Responsabilidade"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											"data-uid": "src/pages/Register.tsx:221:19",
+											"data-uid": "src/pages/Register.tsx:247:19",
 											"data-prohibitions": "[]",
 											className: "bg-slate-50 p-4 rounded-md text-sm text-slate-600 h-24 overflow-y-auto border border-slate-200",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												"data-uid": "src/pages/Register.tsx:222:21",
+												"data-uid": "src/pages/Register.tsx:248:21",
 												"data-prohibitions": "[]",
 												className: "font-semibold mb-1",
 												children: "TERMO DE RESPONSABILIDADE E ACEITE DE RISCOS"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												"data-uid": "src/pages/Register.tsx:225:21",
+												"data-uid": "src/pages/Register.tsx:251:21",
 												"data-prohibitions": "[]",
 												children: "Declaro estar apto para a prática de artes marciais. Isento a Associação de qualquer responsabilidade por eventuais lesões decorrentes da prática esportiva em treinamentos ou competições."
 											})]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											"data-uid": "src/pages/Register.tsx:231:19",
+											"data-uid": "src/pages/Register.tsx:257:19",
 											"data-prohibitions": "[editContent]",
 											className: "flex items-start space-x-2 bg-white p-3 border rounded-md shadow-sm",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Checkbox, {
-												"data-uid": "src/pages/Register.tsx:232:21",
+												"data-uid": "src/pages/Register.tsx:258:21",
 												"data-prohibitions": "[editContent]",
 												id: "terms",
 												checked: !!data.termsAccepted,
 												onCheckedChange: (c) => update("termsAccepted", c)
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-												"data-uid": "src/pages/Register.tsx:237:21",
+												"data-uid": "src/pages/Register.tsx:263:21",
 												"data-prohibitions": "[editContent]",
 												htmlFor: "terms",
 												className: "text-sm font-medium leading-none cursor-pointer mt-0.5",
@@ -31087,7 +31134,7 @@ function Register() {
 									]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-									"data-uid": "src/pages/Register.tsx:247:15",
+									"data-uid": "src/pages/Register.tsx:273:15",
 									"data-prohibitions": "[]",
 									type: "submit",
 									className: "w-full h-12 text-lg font-medium mt-4",
@@ -31096,14 +31143,14 @@ function Register() {
 							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Register.tsx:251:13",
+							"data-uid": "src/pages/Register.tsx:277:13",
 							"data-prohibitions": "[]",
 							className: "mt-6 text-center text-sm text-slate-600",
 							children: [
 								"Já possui conta?",
 								" ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-									"data-uid": "src/pages/Register.tsx:253:15",
+									"data-uid": "src/pages/Register.tsx:279:15",
 									"data-prohibitions": "[]",
 									to: "/",
 									className: "text-primary font-semibold hover:underline",
@@ -32520,9 +32567,10 @@ function TaekwondoQuiz() {
 	const [feedback, setFeedback] = (0, import_react.useState)(null);
 	if (!user || !user.gamification) return null;
 	const { quizStreak } = user.gamification;
-	const handleAnswer = () => {
-		if (selected === null) return;
-		const isCorrect = selected === questions[current].a;
+	const handleSelect = (idx) => {
+		if (feedback !== null) return;
+		setSelected(idx);
+		const isCorrect = idx === questions[current].a;
 		setFeedback(isCorrect ? "correct" : "wrong");
 		setTimeout(() => {
 			answerQuiz(user.id, isCorrect);
@@ -32547,44 +32595,44 @@ function TaekwondoQuiz() {
 	};
 	const q = questions[current];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-		"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:74:5",
+		"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:75:5",
 		"data-prohibitions": "[editContent]",
 		className: "relative overflow-hidden flex flex-col h-full",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:75:7",
+				"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:76:7",
 				"data-prohibitions": "[]",
 				className: "absolute top-0 right-0 p-4 opacity-[0.03]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrainCircuit, {
-					"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:76:9",
+					"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:77:9",
 					"data-prohibitions": "[editContent]",
 					className: "w-32 h-32"
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardHeader, {
-				"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:78:7",
+				"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:79:7",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:79:9",
+					"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:80:9",
 					"data-prohibitions": "[editContent]",
 					className: "flex justify-between items-center z-10 relative",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardTitle, {
-						"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:80:11",
+						"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:81:11",
 						"data-prohibitions": "[]",
 						className: "text-lg flex items-center gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrainCircuit, {
-							"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:81:13",
+							"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:82:13",
 							"data-prohibitions": "[editContent]",
 							className: "w-5 h-5 text-primary"
 						}), "Quiz Interativo"]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Badge, {
-						"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:84:11",
+						"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:85:11",
 						"data-prohibitions": "[editContent]",
 						variant: "secondary",
 						className: "bg-orange-100 text-orange-700 flex gap-1",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Flame, {
-								"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:85:13",
+								"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:86:13",
 								"data-prohibitions": "[editContent]",
 								className: "w-3 h-3"
 							}),
@@ -32595,16 +32643,16 @@ function TaekwondoQuiz() {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-				"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:89:7",
+				"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:90:7",
 				"data-prohibitions": "[editContent]",
-				className: "space-y-4 flex-1 z-10 relative",
+				className: "space-y-4 flex-1 z-10 relative pb-6",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-					"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:90:9",
+					"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:91:9",
 					"data-prohibitions": "[editContent]",
 					className: "text-lg font-medium leading-snug min-h-[60px] text-slate-800",
 					children: q.q
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:91:9",
+					"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:92:9",
 					"data-prohibitions": "[editContent]",
 					className: "grid gap-2",
 					children: q.options.map((opt, i) => {
@@ -32612,21 +32660,21 @@ function TaekwondoQuiz() {
 						if (feedback && selected === i) btnClass = feedback === "correct" ? "bg-green-500 hover:bg-green-600 text-white" : "bg-red-500 hover:bg-red-600 text-white";
 						else if (feedback && i === q.a) btnClass = "bg-green-100 border-green-500 text-green-800";
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-							"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:104:15",
+							"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:105:15",
 							"data-prohibitions": "[editContent]",
 							variant: selected === i ? "default" : "outline",
 							className: `justify-start h-auto py-3 px-4 whitespace-normal text-left ${btnClass}`,
-							onClick: () => !feedback && setSelected(i),
+							onClick: () => handleSelect(i),
 							disabled: !!feedback,
 							children: [
 								opt,
 								feedback && i === q.a && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
-									"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:112:43",
+									"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:113:43",
 									"data-prohibitions": "[editContent]",
 									className: "ml-auto shrink-0 w-4 h-4"
 								}),
 								feedback && selected === i && feedback === "wrong" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
-									"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:114:19",
+									"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:115:19",
 									"data-prohibitions": "[editContent]",
 									className: "ml-auto shrink-0 w-4 h-4"
 								})
@@ -32634,19 +32682,6 @@ function TaekwondoQuiz() {
 						}, i);
 					})
 				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardFooter, {
-				"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:121:7",
-				"data-prohibitions": "[]",
-				className: "z-10 relative border-t pt-4",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-					"data-uid": "src/components/dashboard/TaekwondoQuiz.tsx:122:9",
-					"data-prohibitions": "[]",
-					className: "w-full",
-					disabled: selected === null || !!feedback,
-					onClick: handleAnswer,
-					children: "Confirmar Resposta"
-				})
 			})
 		]
 	});
@@ -63703,4 +63738,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppProvider, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-DY8PdhPt.js.map
+//# sourceMappingURL=index-XO8y0_sX.js.map

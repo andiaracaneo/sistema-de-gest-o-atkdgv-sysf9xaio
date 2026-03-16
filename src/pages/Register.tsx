@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Role, Belt } from '@/types'
+import { validateCPF, formatCPF } from '@/lib/utils'
 
 const KIDS_BELTS = ['Kids Branca', 'Kids Amarela', 'Kids Azul', 'Kids Vermelha']
 const STANDARD_BELTS = [
@@ -61,7 +62,12 @@ export default function Register() {
   const { registerUser } = useAppStore()
   const navigate = useNavigate()
 
-  const update = (f: string, v: any) => setData((p) => ({ ...p, [f]: v }))
+  const update = (f: string, v: any) => {
+    if (f === 'cpf' || f === 'responsibleCpf') {
+      v = formatCPF(v)
+    }
+    setData((p) => ({ ...p, [f]: v }))
+  }
 
   const age = useMemo(() => {
     if (!data.birthDate) return null
@@ -77,14 +83,24 @@ export default function Register() {
     e.preventDefault()
     if (!data.name || !data.email || !data.password || !data.role)
       return setError('Preencha os campos obrigatórios básicos.')
+
     if (data.role === 'student') {
       if (!data.birthDate || !data.cpf || !data.phone || !data.belt)
         return setError('Preencha os dados obrigatórios do aluno.')
-      if (age !== null && age < 18 && !data.responsibleCpf)
-        return setError('CPF do responsável é obrigatório para menores.')
+
+      if (!validateCPF(data.cpf))
+        return setError('CPF inválido. Por favor, verifique os números digitados.')
+
+      if (age !== null && age < 18) {
+        if (!data.responsibleCpf) return setError('CPF do responsável é obrigatório para menores.')
+        if (!validateCPF(data.responsibleCpf))
+          return setError('CPF inválido. Por favor, verifique os números digitados.')
+      }
+
       if (!data.termsAccepted)
         return setError('Você deve ler e aceitar os Termos de Responsabilidade.')
     }
+
     const ok = registerUser({
       ...data,
       role: data.role as Role,
@@ -96,7 +112,8 @@ export default function Register() {
             ? 'Preta'
             : undefined,
     } as any)
-    if (!ok) return setError('Já existe um perfil com este mesmo nome e e-mail.')
+
+    if (!ok) return setError('Já existe um perfil com este mesmo nome, e-mail ou CPF.')
 
     if (data.role === 'admin') {
       setSuccessMsg('Cadastro realizado! Requer aprovação manual.')
@@ -184,6 +201,15 @@ export default function Register() {
                       onChange={update}
                     />
                     <InputRow f="cpf" l="CPF" r value={data.cpf} onChange={update} />
+                    {age !== null && age < 18 && (
+                      <InputRow
+                        f="responsibleCpf"
+                        l="CPF do Responsável"
+                        r
+                        value={data.responsibleCpf}
+                        onChange={update}
+                      />
+                    )}
                     <InputRow
                       f="phone"
                       l="Telefone/WhatsApp"
