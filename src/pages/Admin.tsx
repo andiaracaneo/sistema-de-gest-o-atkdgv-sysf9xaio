@@ -36,7 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { ShieldAlert, UserPlus, UploadCloud, X } from 'lucide-react'
+import { ShieldAlert, UserPlus, UploadCloud, X, Lock } from 'lucide-react'
 import { StudentList } from '@/components/StudentList'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { GuideCategory } from '@/types'
@@ -69,6 +69,7 @@ export default function Admin() {
     addTechnicalGuide,
     approveAdmin,
     rejectAdmin,
+    updateSystemPassword,
   } = useAppStore()
 
   const [newInstructorName, setNewInstructorName] = useState('')
@@ -77,6 +78,7 @@ export default function Admin() {
   const [guideCategory, setGuideCategory] = useState<GuideCategory>('Poomsae')
   const [guideType, setGuideType] = useState<'video' | 'pdf'>('video')
   const [guideUrl, setGuideUrl] = useState('')
+  const [masterPassword, setMasterPassword] = useState('')
 
   if (user?.role !== 'admin') {
     return <Navigate to="/dashboard" replace />
@@ -126,15 +128,42 @@ export default function Admin() {
     })
   }
 
+  const handleUpdateMasterPassword = () => {
+    if (!masterPassword || masterPassword.length < 6) {
+      toast({
+        title: 'Senha Inválida',
+        description: 'A nova senha deve ter no mínimo 6 caracteres.',
+        variant: 'destructive',
+      })
+      return
+    }
+    updateSystemPassword(masterPassword)
+    setMasterPassword('')
+    toast({
+      title: 'Senha Atualizada',
+      description: 'A senha mestre dos painéis foi alterada com sucesso.',
+      className: 'bg-green-50 text-green-800 border-green-200',
+    })
+  }
+
   return (
     <div className="space-y-6 pb-12">
       <h2 className="text-2xl font-bold tracking-tight">Painel Administrativo</h2>
 
       <Tabs defaultValue="geral" className="w-full">
-        <TabsList className="mb-6 grid w-full md:w-auto md:inline-grid grid-cols-3">
-          <TabsTrigger value="geral">Visão Geral</TabsTrigger>
-          <TabsTrigger value="guias">Guia Técnico</TabsTrigger>
-          <TabsTrigger value="professores">Professores</TabsTrigger>
+        <TabsList className="mb-6 grid w-full md:w-auto md:inline-grid grid-cols-2 sm:grid-cols-4 h-auto">
+          <TabsTrigger value="geral" className="py-2">
+            Visão Geral
+          </TabsTrigger>
+          <TabsTrigger value="guias" className="py-2">
+            Guia Técnico
+          </TabsTrigger>
+          <TabsTrigger value="professores" className="py-2">
+            Professores
+          </TabsTrigger>
+          <TabsTrigger value="acesso" className="py-2">
+            Config. de Acesso
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="geral" className="space-y-6 mt-0">
@@ -399,6 +428,39 @@ export default function Admin() {
                     </Badge>
                   ))}
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="acesso" className="space-y-6 mt-0">
+          <Card>
+            <CardHeader className="border-b bg-slate-50">
+              <CardTitle className="flex items-center gap-2">
+                <Lock className="w-5 h-5 text-primary" /> Senha Mestre Institucional
+              </CardTitle>
+              <CardDescription>
+                Atualize a senha de acesso unificada para os perfis de Administrativo e da Mestra
+                (Manoela Feliz). Esta senha será usada para entrar no painel de Gestão Interna.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <div className="max-w-md space-y-4">
+                <div className="space-y-2">
+                  <Label>Nova Senha Mestre</Label>
+                  <Input
+                    type="password"
+                    value={masterPassword}
+                    onChange={(e) => setMasterPassword(e.target.value)}
+                    placeholder="Digite a nova senha..."
+                  />
+                  <p className="text-xs text-muted-foreground pt-1">
+                    A senha antiga será invalidada imediatamente após a alteração.
+                  </p>
+                </div>
+                <Button onClick={handleUpdateMasterPassword} className="w-full sm:w-auto">
+                  Salvar Alteração
+                </Button>
               </div>
             </CardContent>
           </Card>

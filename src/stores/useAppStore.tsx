@@ -42,6 +42,7 @@ interface AppState {
   logout: () => void
   registerUser: (data: Omit<User, 'id' | 'affiliateCode'>) => boolean
   updateUser: (id: string, updates: Partial<User>) => void
+  updateSystemPassword: (newPassword: string) => void
   updateExamStatus: (
     id: string,
     status: ExamRecord['status'],
@@ -255,7 +256,7 @@ const mockUsers: User[] = [
     id: '4',
     name: 'Gestão ATKDGV',
     email: 'admin@atkdgv.com',
-    password: '123',
+    password: 'Impulsionamento2026',
     role: 'admin',
     affiliateCode: 'ATK-0000-001',
     status: 'active',
@@ -263,9 +264,9 @@ const mockUsers: User[] = [
   },
   {
     id: '7',
-    name: 'Mestra Manuela Feliz',
+    name: 'Mestra Manoela Feliz',
     email: 'manuela@atkdgv.com',
-    password: '123',
+    password: 'Impulsionamento2026',
     role: 'master',
     belt: 'Preta',
     team: 'Direção',
@@ -478,6 +479,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const updateUser = (id: string, updates: Partial<User>) => {
     setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, ...updates } : u)))
     setUser((prev) => (prev?.id === id ? { ...prev, ...updates } : prev))
+  }
+
+  const updateSystemPassword = (newPassword: string) => {
+    setUsers((prev) =>
+      prev.map((u) =>
+        u.role === 'admin' || u.role === 'master' ? { ...u, password: newPassword } : u,
+      ),
+    )
   }
 
   const updateGamification = (userId: string, cb: (g: GamificationData) => GamificationData) => {
@@ -876,6 +885,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         logout: () => setUser(null),
         registerUser,
         updateUser,
+        updateSystemPassword,
         updateExamStatus,
         requestExam,
         startArenaEvaluation,
