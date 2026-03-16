@@ -64,7 +64,7 @@ function InputField({ label, id, ...props }: any) {
 
 export default function Register() {
   const navigate = useNavigate()
-  const { registerUser, instructors } = useAppStore()
+  const { registerUser, instructors, users } = useAppStore()
   const [isLoading, setIsLoading] = useState(false)
 
   const [f, setF] = useState({
@@ -110,6 +110,10 @@ export default function Register() {
     setF((prev) => {
       const next = { ...prev, [field]: value }
       if (field === 'birthDate') next.belt = ''
+      if (field === 'profile') {
+        next.name = ''
+        if (value === 'teacher') next.mentor = ''
+      }
       return next
     })
   }
@@ -117,11 +121,28 @@ export default function Register() {
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!f.profile || !f.mentor || !f.team || !f.belt || !f.birthDate) {
+    if (!f.profile) {
       toast({
         title: 'Atenção',
-        description:
-          'Por favor, preencha todos os campos obrigatórios e seleções (Data de Nascimento, Perfil, Professor, Academia e Faixa Atual).',
+        description: 'Por favor, selecione o Perfil de Usuário.',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    if (!f.name || !f.team || !f.belt || !f.birthDate) {
+      toast({
+        title: 'Atenção',
+        description: 'Por favor, preencha todos os campos obrigatórios e seleções.',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    if (f.profile === 'student' && !f.mentor) {
+      toast({
+        title: 'Atenção',
+        description: 'Por favor, selecione o Professor Responsável.',
         variant: 'destructive',
       })
       return
@@ -136,6 +157,23 @@ export default function Register() {
       return
     }
 
+    if (f.profile === 'teacher') {
+      const teacherExists = users.some(
+        (u) =>
+          (u.role === 'teacher' || u.role === 'master') &&
+          u.name === f.name &&
+          u.status !== 'rejected',
+      )
+      if (teacherExists) {
+        toast({
+          title: 'Erro',
+          description: 'Este professor já possui um cadastro ativo no sistema.',
+          variant: 'destructive',
+        })
+        return
+      }
+    }
+
     setIsLoading(true)
     setTimeout(() => {
       const success = registerUser({
@@ -147,7 +185,7 @@ export default function Register() {
 
       if (success) {
         toast({ title: 'Conta criada!', description: 'Você já pode acessar o portal.' })
-        navigate('/')
+        navigate('/dashboard')
       } else {
         toast({ title: 'Erro', description: 'Usuário já cadastrado.', variant: 'destructive' })
       }
@@ -176,16 +214,56 @@ export default function Register() {
             <CardContent className="space-y-6 max-h-[60vh] overflow-y-auto pr-2">
               <div className="space-y-3">
                 <h3 className="text-sm font-semibold uppercase text-muted-foreground tracking-wider">
+                  Tipo de Conta
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="profile">Perfil de Usuário</Label>
+                    <Select value={f.profile} onValueChange={(v) => handleChange('profile', v)}>
+                      <SelectTrigger id="profile">
+                        <SelectValue placeholder="Selecione..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="student">Aluno</SelectItem>
+                        <SelectItem value="teacher">Professor</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold uppercase text-muted-foreground tracking-wider">
                   Dados Pessoais
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <InputField
-                    label="Nome Completo"
-                    id="name"
-                    value={f.name}
-                    onChange={(e: any) => handleChange('name', e.target.value)}
-                    required
-                  />
+                  {f.profile === 'teacher' ? (
+                    <div className="space-y-2">
+                      <Label htmlFor="name">Nome completo do professor</Label>
+                      <Select value={f.name} onValueChange={(v) => handleChange('name', v)}>
+                        <SelectTrigger id="name">
+                          <SelectValue placeholder="Selecione seu nome..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {instructors.map((inst) => (
+                            <SelectItem key={inst} value={inst}>
+                              {inst}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  ) : (
+                    <InputField
+                      label="Nome Completo"
+                      id="name"
+                      value={f.name}
+                      onChange={(e: any) => handleChange('name', e.target.value)}
+                      required
+                      disabled={!f.profile}
+                      placeholder={!f.profile ? 'Selecione o perfil primeiro' : ''}
+                    />
+                  )}
                   <InputField
                     label="E-mail"
                     id="email"
@@ -273,34 +351,23 @@ export default function Register() {
                   Informações da Academia
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="profile">Perfil de Usuário</Label>
-                    <Select value={f.profile} onValueChange={(v) => handleChange('profile', v)}>
-                      <SelectTrigger id="profile">
-                        <SelectValue placeholder="Selecione..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="student">Aluno</SelectItem>
-                        <SelectItem value="teacher">Professor</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="mentor">Professor Responsável</Label>
-                    <Select value={f.mentor} onValueChange={(v) => handleChange('mentor', v)}>
-                      <SelectTrigger id="mentor">
-                        <SelectValue placeholder="Selecione..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {instructors.map((inst) => (
-                          <SelectItem key={inst} value={inst}>
-                            {inst}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  {f.profile === 'student' && (
+                    <div className="space-y-2">
+                      <Label htmlFor="mentor">Professor Responsável</Label>
+                      <Select value={f.mentor} onValueChange={(v) => handleChange('mentor', v)}>
+                        <SelectTrigger id="mentor">
+                          <SelectValue placeholder="Selecione..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {instructors.map((inst) => (
+                            <SelectItem key={inst} value={inst}>
+                              {inst}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
 
                   <div className="space-y-2">
                     <Label htmlFor="team">Academia / Unidade</Label>

@@ -264,7 +264,7 @@ const mockUsers: User[] = [
   },
   {
     id: '7',
-    name: 'Mestra Manoela Feliz',
+    name: 'Mestra Manuela Feliz',
     email: 'manuela@atkdgv.com',
     password: 'Impulsionamento2026',
     role: 'master',
