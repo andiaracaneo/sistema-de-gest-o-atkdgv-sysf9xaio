@@ -36,8 +36,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle, PlayCircle, Plus } from 'lucide-react'
-import { Belt } from '@/types'
+import { Award, PlayCircle, Plus } from 'lucide-react'
+import { Belt, ExamRecord } from '@/types'
 import { toast } from '@/hooks/use-toast'
 
 export const BELT_SEQUENCE: Belt[] = [
@@ -76,6 +76,58 @@ export default function Exames() {
       title: 'Convite enviado!',
       description: 'O aluno foi notificado com sucesso no sistema.',
     })
+  }
+
+  const generateCertificate = (exam: ExamRecord) => {
+    const html = `
+      <html>
+        <head>
+          <title>Certificado de Graduação - ${exam.studentName}</title>
+          <style>
+            @page { size: landscape; margin: 0; }
+            body { font-family: 'Georgia', serif; margin: 0; padding: 40px; background: #fff; color: #1e293b; display: flex; align-items: center; justify-content: center; height: 100vh; box-sizing: border-box; }
+            .cert-container { border: 12px double #d4af37; padding: 60px 40px; text-align: center; width: 100%; max-width: 900px; background: #fafaf9; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+            h1 { font-size: 48px; color: #d4af37; margin: 0 0 20px 0; text-transform: uppercase; letter-spacing: 2px; }
+            .subtitle { font-size: 24px; color: #475569; margin-bottom: 40px; font-style: italic; }
+            .name { font-size: 42px; font-weight: bold; color: #0f172a; margin: 20px 0; border-bottom: 2px solid #cbd5e1; display: inline-block; padding: 0 40px 10px; }
+            .body-text { font-size: 22px; color: #334155; margin: 30px 0; line-height: 1.5; }
+            .belt { font-size: 36px; font-weight: bold; color: #b91c1c; margin: 10px 0; text-transform: uppercase; }
+            .footer { margin-top: 80px; display: flex; justify-content: space-around; align-items: flex-end; }
+            .signature { border-top: 2px solid #0f172a; padding-top: 10px; width: 300px; }
+            .signature p { margin: 5px 0; font-size: 16px; color: #475569; }
+            .date { font-size: 18px; color: #64748b; margin-top: 40px; }
+          </style>
+        </head>
+        <body>
+          <div class="cert-container">
+            <h1>Certificado de Graduação</h1>
+            <div class="subtitle">Associação de Taekwondo da Grande Vitória</div>
+            <div class="body-text">Certificamos com honra e mérito que</div>
+            <div class="name">${exam.studentName}</div>
+            <div class="body-text">
+              concluiu com êxito os requisitos teóricos e práticos, sendo aprovado(a) para a graduação de
+              <div class="belt">Faixa ${exam.targetBelt}</div>
+            </div>
+            <div class="date">Vitória - ES, ${new Date(exam.date).toLocaleDateString('pt-BR')}</div>
+            <div class="footer">
+              <div class="signature">
+                <p><strong>Mestra Manuela Feliz</strong></p>
+                <p>Avaliadora Oficial - Faixa Preta</p>
+              </div>
+            </div>
+          </div>
+        </body>
+      </html>
+    `
+    const printWin = window.open('', '_blank')
+    if (printWin) {
+      printWin.document.write(html)
+      printWin.document.close()
+      printWin.focus()
+      setTimeout(() => {
+        printWin.print()
+      }, 250)
+    }
   }
 
   const getStatusBadge = (status: string) => {
@@ -154,9 +206,10 @@ export default function Exames() {
                   {exam.status === 'approved' && (
                     <Button
                       variant="outline"
-                      className="text-green-600 border-green-200 hover:bg-green-50"
+                      className="text-green-600 border-green-200 hover:bg-green-50 shadow-sm"
+                      onClick={() => generateCertificate(exam)}
                     >
-                      <CheckCircle className="w-4 h-4 mr-2" /> Baixar Certificado
+                      <Award className="w-4 h-4 mr-2" /> Baixar Certificado
                     </Button>
                   )}
                 </CardFooter>
@@ -168,7 +221,7 @@ export default function Exames() {
     )
   }
 
-  // Teacher, Admin or Master View: Scoped data
+  // Teacher, Admin or Master View
   const relevantExams =
     user.role === 'admin' || user.role === 'master'
       ? exams
@@ -283,6 +336,16 @@ export default function Exames() {
                       </Button>
                     )}
                     {exam.status === 'approved' && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-green-200 text-green-700 bg-green-50 hover:bg-green-100 hover:text-green-800"
+                        onClick={() => generateCertificate(exam)}
+                      >
+                        <Award className="w-4 h-4 mr-1.5" /> Certificado PDF
+                      </Button>
+                    )}
+                    {exam.status === 'rejected' && (
                       <Button size="sm" variant="outline" disabled>
                         Finalizado
                       </Button>

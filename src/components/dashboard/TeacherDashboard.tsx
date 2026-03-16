@@ -5,6 +5,7 @@ import { Calendar, HeartPulse, Medal, Users } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { AffiliateBadge, getCertificateStatus } from './DashboardUtils'
 import { StudentList } from '../StudentList'
+import { SpecialAttentionPanel } from './SpecialAttentionPanel'
 
 export function TeacherDashboard() {
   const { user, users, exams } = useAppStore()
@@ -23,7 +24,7 @@ export function TeacherDashboard() {
   })
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-10">
       <div>
         <h2 className="text-2xl font-bold tracking-tight">Painel do Professor</h2>
         <AffiliateBadge code={user.affiliateCode} />
@@ -90,6 +91,8 @@ export function TeacherDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <SpecialAttentionPanel scopedExams={relevantExams} />
 
       <StudentList students={myStudents} title="Meus Alunos (Saúde e Documentos)" />
     </div>

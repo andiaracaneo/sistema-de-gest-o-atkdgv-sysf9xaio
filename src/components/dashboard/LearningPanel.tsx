@@ -2,6 +2,7 @@ import { useAppStore } from '@/stores/useAppStore'
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card'
 import { BookOpen, Lightbulb, CheckCircle2, Award, MessageSquare } from 'lucide-react'
 import { QUIZ_QUESTIONS } from './quizData'
+import { EvolutionChart } from '../exams/EvolutionChart'
 
 export function LearningPanel() {
   const { user, exams } = useAppStore()
@@ -11,13 +12,17 @@ export function LearningPanel() {
   const incorrectIds = user.gamification.incorrectQuizzes || []
   const incorrectQuestions = QUIZ_QUESTIONS.filter((q) => incorrectIds.includes(q.id))
 
-  const myExams = exams.filter(
-    (e) =>
-      e.studentId === user.id &&
-      (e.status === 'approved' || e.status === 'rejected') &&
-      e.criteriaDetails,
-  )
+  const myExams = exams
+    .filter(
+      (e) =>
+        e.studentId === user.id &&
+        (e.status === 'approved' || e.status === 'rejected') &&
+        e.criteriaDetails,
+    )
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+
   const latestExam = myExams[myExams.length - 1]
+  const previousExam = myExams.length > 1 ? myExams[myExams.length - 2] : undefined
 
   const hasFeedback = !!latestExam
   const hasQuizzes = incorrectQuestions.length > 0
@@ -52,8 +57,8 @@ export function LearningPanel() {
           Painel de Aprendizado
         </CardTitle>
         <CardDescription className="text-indigo-700/80">
-          Revise as perguntas que você errou nos quizzes e acompanhe o feedback técnico do seu
-          último exame.
+          Revise as perguntas que você errou nos quizzes e acompanhe o feedback técnico da sua
+          graduação.
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-6 space-y-8 relative z-10">
@@ -90,34 +95,51 @@ export function LearningPanel() {
         )}
 
         {hasFeedback && (
-          <div className="space-y-4">
-            <h4 className="font-semibold text-slate-800 border-b pb-2 flex items-center gap-2">
-              <Award className="w-5 h-5 text-primary" /> Feedback do Mestre - Exame de{' '}
-              {latestExam.targetBelt}
-            </h4>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {Object.entries(latestExam.criteriaDetails!).map(([criterion, data]) => (
-                <div
-                  key={criterion}
-                  className="bg-slate-50 rounded-lg p-4 border border-slate-200 shadow-sm hover:shadow-md transition-all"
-                >
-                  <div className="flex justify-between items-center mb-3">
-                    <span className="font-bold text-slate-800">{criterion}</span>
-                    <span
-                      className={`px-2 py-1 rounded text-xs font-bold ${data.score >= 7 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}
-                    >
-                      Nota: {data.score}
-                    </span>
+          <div className="space-y-8">
+            <div className="space-y-4">
+              <h4 className="font-semibold text-slate-800 border-b pb-2 flex items-center gap-2">
+                <Award className="w-5 h-5 text-primary" /> Feedback do Mestre - Exame de{' '}
+                {latestExam.targetBelt}
+              </h4>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {Object.entries(latestExam.criteriaDetails!).map(([criterion, data]) => (
+                  <div
+                    key={criterion}
+                    className="bg-slate-50 rounded-lg p-4 border border-slate-200 shadow-sm hover:shadow-md transition-all"
+                  >
+                    <div className="flex justify-between items-center mb-3">
+                      <span className="font-bold text-slate-800">{criterion}</span>
+                      <span
+                        className={`px-2 py-1 rounded text-xs font-bold ${data.score >= 7 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}
+                      >
+                        Nota: {data.score}
+                      </span>
+                    </div>
+                    {data.comment && (
+                      <p className="text-sm text-slate-600 flex items-start gap-2 bg-white p-3 rounded-md border border-slate-100">
+                        <MessageSquare className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
+                        <span className="italic leading-relaxed">"{data.comment}"</span>
+                      </p>
+                    )}
                   </div>
-                  {data.comment && (
-                    <p className="text-sm text-slate-600 flex items-start gap-2 bg-white p-3 rounded-md border border-slate-100">
-                      <MessageSquare className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
-                      <span className="italic leading-relaxed">"{data.comment}"</span>
-                    </p>
-                  )}
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
+
+            {previousExam && (
+              <div className="space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <h4 className="font-semibold text-slate-800 flex items-center gap-2">
+                  Evolução Técnica
+                </h4>
+                <p className="text-sm text-slate-600">
+                  Gráfico comparativo entre o seu exame atual e o anterior.
+                </p>
+                <EvolutionChart
+                  currentScores={latestExam.criteriaDetails!}
+                  previousScores={previousExam.criteriaDetails}
+                />
+              </div>
+            )}
           </div>
         )}
       </CardContent>

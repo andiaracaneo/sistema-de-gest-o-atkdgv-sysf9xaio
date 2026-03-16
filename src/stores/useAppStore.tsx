@@ -251,6 +251,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       },
     },
     {
+      id: 'e5_old',
+      studentId: '5',
+      studentName: 'Pedro Costa',
+      currentBelt: 'Kids Branca',
+      targetBelt: 'Kids Amarela',
+      status: 'rejected',
+      date: '2025-12-15',
+      practicalScore: 6,
+      criteriaDetails: {
+        'Kibon Dodjá': { score: 7, comment: 'Base ainda um pouco instável.' },
+        Chagi: { score: 6, comment: 'Chute muito baixo.' },
+        Raquete: { score: 6, comment: 'Sem foco no alvo.' },
+        Flexibilidade: { score: 7, comment: 'Precisa alongar mais.' },
+      },
+    },
+    {
       id: 'e5',
       studentId: '5',
       studentName: 'Pedro Costa',
