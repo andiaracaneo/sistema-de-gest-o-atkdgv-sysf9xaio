@@ -85,11 +85,25 @@ export default function Exames() {
           <title>Certificado de Graduação - ${exam.studentName}</title>
           <style>
             @page { size: landscape; margin: 0; }
-            body { font-family: 'Georgia', serif; margin: 0; padding: 40px; background: #fff; color: #1e293b; display: flex; align-items: center; justify-content: center; height: 100vh; box-sizing: border-box; }
-            .cert-container { border: 12px double #d4af37; padding: 60px 40px; text-align: center; width: 100%; max-width: 900px; background: #fafaf9; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+            body { 
+              font-family: 'Georgia', serif; margin: 0; padding: 40px; 
+              background: #fff; color: #1e293b; display: flex; 
+              align-items: center; justify-content: center; 
+              height: 100vh; box-sizing: border-box; 
+            }
+            .cert-container { 
+              border: 12px double #d4af37; padding: 60px 40px; 
+              text-align: center; width: 100%; max-width: 900px; 
+              background: #fafaf9; position: relative; 
+              box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            }
             h1 { font-size: 48px; color: #d4af37; margin: 0 0 20px 0; text-transform: uppercase; letter-spacing: 2px; }
             .subtitle { font-size: 24px; color: #475569; margin-bottom: 40px; font-style: italic; }
-            .name { font-size: 42px; font-weight: bold; color: #0f172a; margin: 20px 0; border-bottom: 2px solid #cbd5e1; display: inline-block; padding: 0 40px 10px; }
+            .name { 
+              font-size: 42px; font-weight: bold; color: #0f172a; 
+              margin: 20px 0; border-bottom: 2px solid #cbd5e1; 
+              display: inline-block; padding: 0 40px 10px; 
+            }
             .body-text { font-size: 22px; color: #334155; margin: 30px 0; line-height: 1.5; }
             .belt { font-size: 36px; font-weight: bold; color: #b91c1c; margin: 10px 0; text-transform: uppercase; }
             .footer { margin-top: 80px; display: flex; justify-content: space-around; align-items: flex-end; }
