@@ -35,10 +35,6 @@ export default function MasterEvaluation() {
   const [selectedExam, setSelectedExam] = useState<any>(null)
   const [scores, setScores] = useState<Record<string, number>>({})
 
-  if (user?.role !== 'master') {
-    return <Navigate to="/dashboard" replace />
-  }
-
   const authorizedExams = exams.filter((e) => e.status === 'authorized_by_professor')
 
   const examsByBelt = useMemo(() => {
@@ -49,6 +45,10 @@ export default function MasterEvaluation() {
     })
     return groups
   }, [authorizedExams])
+
+  if (user?.role !== 'master') {
+    return <Navigate to="/dashboard" replace />
+  }
 
   const openEvaluation = (exam: any) => {
     setSelectedExam(exam)

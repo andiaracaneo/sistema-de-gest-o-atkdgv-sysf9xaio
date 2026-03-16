@@ -37628,12 +37628,6 @@ function MasterEvaluation() {
 	const { user, exams, masterEvaluateExam } = useAppStore();
 	const [selectedExam, setSelectedExam] = (0, import_react.useState)(null);
 	const [scores, setScores] = (0, import_react.useState)({});
-	if (user?.role !== "master") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-		"data-uid": "src/pages/exams/MasterEvaluation.tsx:39:12",
-		"data-prohibitions": "[editContent]",
-		to: "/dashboard",
-		replace: true
-	});
 	const authorizedExams = exams.filter((e) => e.status === "authorized_by_professor");
 	const examsByBelt = (0, import_react.useMemo)(() => {
 		const groups = {};
@@ -37643,6 +37637,12 @@ function MasterEvaluation() {
 		});
 		return groups;
 	}, [authorizedExams]);
+	if (user?.role !== "master") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
+		"data-uid": "src/pages/exams/MasterEvaluation.tsx:50:12",
+		"data-prohibitions": "[editContent]",
+		to: "/dashboard",
+		replace: true
+	});
 	const openEvaluation = (exam) => {
 		setSelectedExam(exam);
 		const criteria = CRITERIA_MAP[exam.currentBelt] || CRITERIA_MAP["default"];
@@ -64626,4 +64626,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppProvider, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-YZAAvVNH.js.map
+//# sourceMappingURL=index-D2V7shXI.js.map
