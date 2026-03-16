@@ -77,7 +77,7 @@ const mockUsers: User[] = [
       points: 150,
       level: 1,
       badges: ['Iniciante'],
-      evaluations: { Poomsae: true },
+      evaluations: { Poomsae: new Date().toISOString() },
       attendanceCount: 5,
       quizStreak: 0,
     },
@@ -119,7 +119,7 @@ const mockUsers: User[] = [
       points: 580,
       level: 2,
       badges: ['Mestre do Quiz', 'Veterano'],
-      evaluations: { Poomsae: true, Kicks: true },
+      evaluations: { Poomsae: new Date().toISOString(), Kicks: new Date().toISOString() },
       attendanceCount: 20,
       quizStreak: 0,
     },
@@ -157,8 +157,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [battles, setBattles] = useState<Battle[]>([
     {
       id: 'mock-b1',
-      challengerId: '2', // Maria
-      opponentId: '1', // João
+      challengerId: '2',
+      opponentId: '1',
       status: 'pending',
       createdAt: new Date().toISOString(),
     },
@@ -257,7 +257,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const completeEvaluation = (userId: string, area: EvaluationArea) =>
     updateGamification(userId, (g) => {
       if (g.evaluations[area]) return g
-      g.evaluations[area] = true
+      g.evaluations[area] = new Date().toISOString()
       g.points += 100
       const allAreas: EvaluationArea[] = [
         'Poomsae',
@@ -266,11 +266,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         'Sambo',
         'General Knowledge',
       ]
-      if (
-        allAreas.every((a) => g.evaluations[a]) &&
-        !g.badges.includes('Special Achievement Badge')
-      ) {
-        g.badges = [...g.badges, 'Special Achievement Badge']
+      if (allAreas.every((a) => !!g.evaluations[a]) && !g.badges.includes('Badge Especial')) {
+        g.badges = [...g.badges, 'Badge Especial']
       }
       g.level = Math.floor(g.points / 300) + 1
       return g
@@ -291,7 +288,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       return g
     })
 
-  // Battle Logic
   const createBattle = (challengerId: string, opponentId: string) => {
     const newBattle: Battle = {
       id: `b${Date.now()}`,
@@ -320,9 +316,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       if (isChallenger) battle.challengerScore = score
       else battle.opponentScore = score
 
-      // Mock opponent auto-play feature for immediate feedback
       if (battle.challengerScore !== undefined && battle.opponentScore === undefined) {
-        battle.opponentScore = Math.floor(Math.random() * 6) // Simulate score 0-5
+        battle.opponentScore = Math.floor(Math.random() * 6)
       } else if (battle.opponentScore !== undefined && battle.challengerScore === undefined) {
         battle.challengerScore = Math.floor(Math.random() * 6)
       }
@@ -333,7 +328,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         else if (battle.opponentScore > battle.challengerScore) battle.winnerId = battle.opponentId
         else battle.winnerId = 'draw'
 
-        // Distribute Points asynchronously to avoid state tearing here
         setTimeout(() => {
           if (battle.winnerId === 'draw') {
             updateGamification(battle.challengerId, (g) => ({
@@ -367,7 +361,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     })
   }
 
-  // Simple mocks
   const updateExamStatus = (
     id: string,
     status: ExamRecord['status'],

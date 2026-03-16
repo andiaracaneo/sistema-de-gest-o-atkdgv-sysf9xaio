@@ -10,7 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
-import { FileDown, HeartPulse, FileText, UploadCloud, MessageSquare } from 'lucide-react'
+import { FileDown, HeartPulse, FileText, UploadCloud, MessageSquare, Award } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { toast } from '@/hooks/use-toast'
 import {
@@ -24,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { getCertificateStatus } from './dashboard/DashboardUtils'
 import { cn } from '@/lib/utils'
 import { ChatDialog } from './ChatDialog'
+import { StudentEvaluationDialog } from './StudentEvaluationDialog'
 
 interface StudentListProps {
   students: User[]
@@ -33,9 +34,10 @@ interface StudentListProps {
 export function StudentList({ students, title = 'Lista de Alunos' }: StudentListProps) {
   const { messages, user: currentUser } = useAppStore()
   const [chatUser, setChatUser] = useState<User | null>(null)
+  const [evalUser, setEvalUser] = useState<User | null>(null)
 
   const exportCSV = () => {
-    /* Export logic omitted for brevity */ toast({ title: 'Download Iniciado' })
+    toast({ title: 'Download Iniciado' })
   }
 
   return (
@@ -117,6 +119,14 @@ export function StudentList({ students, title = 'Lista de Alunos' }: StudentList
                           <Button
                             variant="ghost"
                             size="sm"
+                            className="h-8 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
+                            onClick={() => setEvalUser(student)}
+                          >
+                            <Award className="w-4 h-4 mr-1" /> Avaliar
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             onClick={() => setChatUser(student)}
                             className="relative h-8"
                           >
@@ -176,6 +186,7 @@ export function StudentList({ students, title = 'Lista de Alunos' }: StudentList
           onOpenChange={(o) => !o && setChatUser(null)}
           otherUser={chatUser}
         />
+        <StudentEvaluationDialog user={evalUser} onClose={() => setEvalUser(null)} />
       </CardContent>
     </Card>
   )

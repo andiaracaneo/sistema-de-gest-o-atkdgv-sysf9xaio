@@ -1,10 +1,8 @@
 import { useAppStore } from '@/stores/useAppStore'
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import { CheckCircle2, Circle, Trophy } from 'lucide-react'
+import { CheckCircle2, Clock, Trophy } from 'lucide-react'
 import { EvaluationArea } from '@/types'
-import { toast } from '@/hooks/use-toast'
 
 const areas: { id: EvaluationArea; label: string; desc: string }[] = [
   { id: 'Poomsae', label: 'Formas (Poomsae)', desc: 'Domínio das formas fundamentais' },
@@ -15,17 +13,12 @@ const areas: { id: EvaluationArea; label: string; desc: string }[] = [
 ]
 
 export function EvaluationAreas() {
-  const { user, completeEvaluation } = useAppStore()
+  const { user } = useAppStore()
   if (!user || !user.gamification) return null
   const { evaluations } = user.gamification
 
-  const completedCount = areas.filter((a) => evaluations[a.id]).length
+  const completedCount = areas.filter((a) => !!evaluations[a.id]).length
   const progress = (completedCount / areas.length) * 100
-
-  const handleComplete = (id: EvaluationArea) => {
-    completeEvaluation(user.id, id)
-    toast({ title: 'Área Concluída!', description: '+100 Pontos adicionados ao seu perfil!' })
-  }
 
   return (
     <Card>
@@ -35,7 +28,8 @@ export function EvaluationAreas() {
           Sistema de Avaliação
         </CardTitle>
         <CardDescription>
-          Complete as 5 áreas em qualquer ordem para ganhar a badge especial e avançar.
+          Acompanhe suas áreas de conhecimento. Apenas o professor pode autorizar a conclusão para
+          desbloquear a Badge Especial.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -49,35 +43,43 @@ export function EvaluationAreas() {
 
         <div className="grid gap-3">
           {areas.map((a) => {
-            const isDone = !!evaluations[a.id]
+            const completionDate = evaluations[a.id]
+            const isDone = !!completionDate
             return (
               <div
                 key={a.id}
-                className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${isDone ? 'bg-green-50 border-green-200' : 'bg-slate-50 border-slate-200 hover:border-slate-300'}`}
+                className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
+                  isDone
+                    ? 'bg-green-50 border-green-200'
+                    : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                }`}
               >
                 <div className="flex flex-col pr-4">
                   <span
-                    className={`font-semibold text-sm ${isDone ? 'text-green-800' : 'text-slate-700'}`}
+                    className={`font-semibold text-sm ${
+                      isDone ? 'text-green-800' : 'text-slate-700'
+                    }`}
                   >
                     {a.label}
                   </span>
                   <span className="text-xs text-slate-500 mt-0.5">{a.desc}</span>
                 </div>
-                <Button
-                  size="sm"
-                  variant={isDone ? 'ghost' : 'outline'}
-                  disabled={isDone}
-                  onClick={() => handleComplete(a.id)}
-                  className={`shrink-0 ${isDone ? 'text-green-600 hover:text-green-700 bg-transparent' : ''}`}
-                >
+                <div className="shrink-0 text-right">
                   {isDone ? (
-                    <CheckCircle2 className="w-5 h-5" />
+                    <div className="flex flex-col items-end text-green-700">
+                      <span className="flex items-center gap-1 font-semibold text-sm">
+                        <CheckCircle2 className="w-4 h-4" /> Concluída
+                      </span>
+                      <span className="text-[10px] text-green-600/80 font-medium mt-0.5">
+                        em {new Date(completionDate as string).toLocaleDateString()}
+                      </span>
+                    </div>
                   ) : (
-                    <>
-                      <Circle className="w-4 h-4 mr-2" /> Avaliar
-                    </>
+                    <div className="flex items-center gap-1.5 text-amber-600 bg-amber-50 px-2.5 py-1.5 rounded-md border border-amber-200 text-xs font-semibold shadow-sm">
+                      <Clock className="w-3.5 h-3.5" /> Aguardando Professor
+                    </div>
                   )}
-                </Button>
+                </div>
               </div>
             )
           })}
