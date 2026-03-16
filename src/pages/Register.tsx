@@ -166,7 +166,7 @@ export default function Register() {
             : undefined,
     } as any)
 
-    if (!ok) return setError('Já existe um perfil com este mesmo nome, e-mail ou CPF.')
+    if (!ok) return setError('Já existe um perfil cadastrado com este mesmo nome e e-mail.')
 
     if (isManagement) {
       setSuccessMsg('Cadastro aprovado! Redirecionando...')

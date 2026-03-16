@@ -876,10 +876,6 @@ body{
   margin-left: -1rem;
 }
 
-.-ml-6{
-  margin-left: -1.5rem;
-}
-
 .-mr-8{
   margin-right: -2rem;
 }
@@ -1061,10 +1057,6 @@ body{
 .size-\[--cell-size\]{
   width: var(--cell-size);
   height: var(--cell-size);
-}
-
-.h-1{
-  height: 0.25rem;
 }
 
 .h-1\.5{
@@ -1649,6 +1641,17 @@ body{
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
+@keyframes spin{
+
+  to{
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin{
+  animation: spin 1s linear infinite;
+}
+
 .cursor-default{
   cursor: default;
 }
@@ -2133,11 +2136,6 @@ body{
   border-color: rgb(238 242 255 / var(--tw-border-opacity, 1));
 }
 
-.border-indigo-600{
-  --tw-border-opacity: 1;
-  border-color: rgb(79 70 229 / var(--tw-border-opacity, 1));
-}
-
 .border-input{
   border-color: hsl(var(--input));
 }
@@ -2284,6 +2282,11 @@ body{
   background-color: rgb(255 251 235 / 0.5);
 }
 
+.bg-amber-500{
+  --tw-bg-opacity: 1;
+  background-color: rgb(245 158 11 / var(--tw-bg-opacity, 1));
+}
+
 .bg-background{
   background-color: hsl(var(--background));
 }
@@ -2372,11 +2375,6 @@ body{
 .bg-indigo-100{
   --tw-bg-opacity: 1;
   background-color: rgb(224 231 255 / var(--tw-bg-opacity, 1));
-}
-
-.bg-indigo-200{
-  --tw-bg-opacity: 1;
-  background-color: rgb(199 210 254 / var(--tw-bg-opacity, 1));
 }
 
 .bg-indigo-50{
@@ -2906,10 +2904,6 @@ body{
 
 .pt-0{
   padding-top: 0px;
-}
-
-.pt-1{
-  padding-top: 0.25rem;
 }
 
 .pt-10{
@@ -3725,10 +3719,6 @@ body{
   --tw-enter-scale: .95;
 }
 
-.slide-in-from-bottom-4{
-  --tw-enter-translate-y: 1rem;
-}
-
 .slide-in-from-top-2{
   --tw-enter-translate-y: -0.5rem;
 }
@@ -3896,6 +3886,10 @@ body{
   border-color: rgb(165 180 252 / var(--tw-border-opacity, 1));
 }
 
+.hover\:border-primary\/30:hover{
+  border-color: hsl(var(--primary) / 0.3);
+}
+
 .hover\:border-primary\/40:hover{
   border-color: hsl(var(--primary) / 0.4);
 }
@@ -3923,9 +3917,9 @@ body{
   background-color: rgb(253 230 138 / var(--tw-bg-opacity, 1));
 }
 
-.hover\:bg-amber-50:hover{
+.hover\:bg-amber-600:hover{
   --tw-bg-opacity: 1;
-  background-color: rgb(255 251 235 / var(--tw-bg-opacity, 1));
+  background-color: rgb(217 119 6 / var(--tw-bg-opacity, 1));
 }
 
 .hover\:bg-blue-50:hover{
@@ -3949,11 +3943,6 @@ body{
 .hover\:bg-green-200:hover{
   --tw-bg-opacity: 1;
   background-color: rgb(187 247 208 / var(--tw-bg-opacity, 1));
-}
-
-.hover\:bg-green-50:hover{
-  --tw-bg-opacity: 1;
-  background-color: rgb(240 253 244 / var(--tw-bg-opacity, 1));
 }
 
 .hover\:bg-green-600:hover{
@@ -4087,11 +4076,6 @@ body{
 .hover\:text-green-700:hover{
   --tw-text-opacity: 1;
   color: rgb(21 128 61 / var(--tw-text-opacity, 1));
-}
-
-.hover\:text-green-800:hover{
-  --tw-text-opacity: 1;
-  color: rgb(22 101 52 / var(--tw-text-opacity, 1));
 }
 
 .hover\:text-indigo-700:hover{
@@ -5150,10 +5134,6 @@ body{
     max-width: 450px;
   }
 
-  .sm\:max-w-\[550px\]{
-    max-width: 550px;
-  }
-
   .sm\:max-w-\[800px\]{
     max-width: 800px;
   }
@@ -5204,6 +5184,10 @@ body{
 
   .sm\:gap-6{
     gap: 1.5rem;
+  }
+
+  .sm\:gap-8{
+    gap: 2rem;
   }
 
   .sm\:space-x-2 > :not([hidden]) ~ :not([hidden]){
@@ -5280,11 +5264,6 @@ body{
   .sm\:text-xl{
     font-size: 1.25rem;
     line-height: 1.75rem;
-  }
-
-  .sm\:text-xs{
-    font-size: 0.75rem;
-    line-height: 1rem;
   }
 
   .data-\[state\=open\]\:sm\:slide-in-from-bottom-full[data-state="open"]{
