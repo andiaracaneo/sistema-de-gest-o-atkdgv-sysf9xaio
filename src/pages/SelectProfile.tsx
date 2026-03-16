@@ -87,7 +87,9 @@ export default function SelectProfile() {
             >
               <CardContent className="p-6 flex flex-col items-center text-center space-y-4">
                 <Avatar className="h-24 w-24 border-4 border-white shadow-sm">
-                  <AvatarImage src={`https://img.usecurling.com/ppl/thumbnail?seed=${acc.id}`} />
+                  <AvatarImage
+                    src={acc.avatar || `https://img.usecurling.com/ppl/thumbnail?seed=${acc.id}`}
+                  />
                   <AvatarFallback className="text-2xl bg-primary text-primary-foreground">
                     {acc.name.substring(0, 2).toUpperCase()}
                   </AvatarFallback>

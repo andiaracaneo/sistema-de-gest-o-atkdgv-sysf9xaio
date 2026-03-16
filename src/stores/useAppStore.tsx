@@ -84,6 +84,7 @@ const mockUsers: User[] = [
       attendanceCount: 5,
       quizStreak: 0,
     },
+    notificationPreferences: { progressUpdates: true, evaluationStatus: true },
   },
   {
     id: '6',
@@ -105,6 +106,7 @@ const mockUsers: User[] = [
       attendanceCount: 2,
       quizStreak: 0,
     },
+    notificationPreferences: { progressUpdates: true, evaluationStatus: true },
   },
   {
     id: '2',
@@ -247,6 +249,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       id: String(Date.now()),
       affiliateCode,
       status: isPendingAdmin ? 'pending' : 'active',
+      notificationPreferences: {
+        progressUpdates: true,
+        evaluationStatus: true,
+      },
       gamification: {
         points: 0,
         level: 1,
@@ -302,7 +308,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       return g
     })
 
-  const completeEvaluation = (userId: string, area: EvaluationArea) =>
+  const completeEvaluation = (userId: string, area: EvaluationArea) => {
     updateGamification(userId, (g) => {
       if (g.evaluations[area]) return g
       g.evaluations[area] = new Date().toISOString()
@@ -320,6 +326,28 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       g.level = Math.floor(g.points / 300) + 1
       return g
     })
+
+    setTimeout(() => {
+      setUsers((prev) => {
+        const student = prev.find((u) => u.id === userId)
+        if (student) {
+          console.log(`
+          ===========================================
+          [EMAIL AUTOMÁTICO]
+          Para: andiaracaneo10@gmail.com
+          Assunto: Aprovação de Área - ${student.name}
+          Corpo: A área técnica "${area}" foi validada para o aluno ${student.name} em ${new Date().toLocaleString()}.
+          ===========================================
+          `)
+          toast({
+            title: 'Notificação Administrativa Enviada',
+            description: `Email enviado para andiaracaneo10@gmail.com.`,
+          })
+        }
+        return prev
+      })
+    }, 150)
+  }
 
   const answerQuiz = (userId: string, correct: boolean) =>
     updateGamification(userId, (g) => {

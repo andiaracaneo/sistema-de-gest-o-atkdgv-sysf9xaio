@@ -58,6 +58,11 @@ export interface Message {
   read: boolean
 }
 
+export interface NotificationPreferences {
+  progressUpdates: boolean
+  evaluationStatus: boolean
+}
+
 export interface User {
   id: string
   name: string
@@ -91,6 +96,7 @@ export interface User {
   medicalCertificateExpirationDate?: string
   termsAccepted?: boolean
   gamification?: GamificationData
+  notificationPreferences?: NotificationPreferences
 }
 
 export interface ExamRecord {

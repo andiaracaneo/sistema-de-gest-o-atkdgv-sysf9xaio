@@ -13,7 +13,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar'
 import { Home, ClipboardList, Wallet, FileBarChart, LogOut, Settings, Users } from 'lucide-react'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,13 +41,32 @@ export default function Layout() {
   }
 
   const navItems = [
-    { title: 'Início', icon: Home, path: '/dashboard', roles: ['student', 'teacher', 'admin'] },
-    { title: 'Exames', icon: ClipboardList, path: '/exames', roles: ['student', 'teacher'] },
-    { title: 'Financeiro', icon: Wallet, path: '/financeiro', roles: ['admin'] },
-    { title: 'Gestão', icon: FileBarChart, path: '/admin', roles: ['admin'] },
+    {
+      title: 'Início',
+      icon: Home,
+      path: '/dashboard',
+      roles: ['student', 'teacher', 'admin'],
+      show: true,
+    },
+    {
+      title: 'Painel Familiar',
+      icon: Users,
+      path: '/family',
+      roles: ['student'],
+      show: hasMultipleProfiles,
+    },
+    {
+      title: 'Exames',
+      icon: ClipboardList,
+      path: '/exames',
+      roles: ['student', 'teacher'],
+      show: true,
+    },
+    { title: 'Financeiro', icon: Wallet, path: '/financeiro', roles: ['admin'], show: true },
+    { title: 'Gestão', icon: FileBarChart, path: '/admin', roles: ['admin'], show: true },
   ]
 
-  const filteredNav = navItems.filter((item) => item.roles.includes(user.role))
+  const filteredNav = navItems.filter((item) => item.roles.includes(user.role) && item.show)
 
   return (
     <SidebarProvider>
@@ -90,6 +109,7 @@ export default function Layout() {
           <SidebarFooter className="p-4 border-t border-slate-200">
             <div className="flex items-center gap-3">
               <Avatar className="h-9 w-9 border border-slate-200">
+                {user.avatar && <AvatarImage src={user.avatar} />}
                 <AvatarFallback className="bg-primary text-primary-foreground">
                   {user.name.substring(0, 2).toUpperCase()}
                 </AvatarFallback>
@@ -137,6 +157,7 @@ export default function Layout() {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                   <Avatar className="h-10 w-10 border border-slate-200">
+                    {user.avatar && <AvatarImage src={user.avatar} />}
                     <AvatarFallback className="bg-primary text-primary-foreground">
                       {user.name.substring(0, 2).toUpperCase()}
                     </AvatarFallback>
@@ -151,13 +172,14 @@ export default function Layout() {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/settings')} className="cursor-pointer">
                   <Settings className="mr-2 h-4 w-4" />
                   <span>Configurações</span>
                 </DropdownMenuItem>
                 {hasMultipleProfiles && (
                   <DropdownMenuItem
                     onClick={() => navigate('/select-profile', { state: { email: user.email } })}
+                    className="cursor-pointer"
                   >
                     <Users className="mr-2 h-4 w-4" />
                     <span>Trocar Perfil</span>
@@ -165,7 +187,7 @@ export default function Layout() {
                 )}
                 <DropdownMenuItem
                   onClick={handleLogout}
-                  className="text-red-600 focus:text-red-600"
+                  className="text-red-600 focus:text-red-600 cursor-pointer"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Sair do sistema</span>
