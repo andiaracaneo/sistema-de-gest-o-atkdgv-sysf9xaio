@@ -5,30 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Flame, BrainCircuit, Check, X } from 'lucide-react'
 import { toast } from '@/hooks/use-toast'
-
-const questions = [
-  { q: "Qual a tradução da palavra 'Tae'?", options: ['Mão', 'Pé', 'Caminho', 'Espírito'], a: 1 },
-  {
-    q: 'Em qual país o Taekwondo foi criado?',
-    options: ['Japão', 'China', 'Coreia', 'Tailândia'],
-    a: 2,
-  },
-  {
-    q: "Como se diz 'Obrigado' em coreano no Dojang?",
-    options: ['Kamsahamnida', 'Sayonara', 'Arigato', 'Charyot'],
-    a: 0,
-  },
-  {
-    q: "O que significa 'Dojang'?",
-    options: ['Uniforme', 'Professor', 'Local de treino', 'Chute'],
-    a: 2,
-  },
-  {
-    q: 'Qual a contagem correta para o número 3 em coreano?',
-    options: ['Hana', 'Dul', 'Set', 'Net'],
-    a: 2,
-  },
-]
+import { QUIZ_QUESTIONS } from './quizData'
 
 export function TaekwondoQuiz() {
   const { user, answerQuiz } = useAppStore()
@@ -42,11 +19,13 @@ export function TaekwondoQuiz() {
   const handleSelect = (idx: number) => {
     if (feedback !== null) return
     setSelected(idx)
-    const isCorrect = idx === questions[current].a
+
+    const q = QUIZ_QUESTIONS[current]
+    const isCorrect = idx === q.a
     setFeedback(isCorrect ? 'correct' : 'wrong')
 
     setTimeout(() => {
-      answerQuiz(user.id, isCorrect)
+      answerQuiz(user.id, isCorrect, q.id)
       if (isCorrect) {
         if (quizStreak === 4)
           toast({
@@ -58,18 +37,18 @@ export function TaekwondoQuiz() {
       } else {
         toast({
           title: 'Resposta Errada',
-          description: 'O seu streak foi zerado.',
+          description: 'A pergunta foi salva no Painel de Aprendizado para revisão.',
           variant: 'destructive',
         })
       }
 
       setFeedback(null)
       setSelected(null)
-      setCurrent((p) => (p + 1) % questions.length)
-    }, 1500)
+      setCurrent((p) => (p + 1) % QUIZ_QUESTIONS.length)
+    }, 1800)
   }
 
-  const q = questions[current]
+  const q = QUIZ_QUESTIONS[current]
 
   return (
     <Card className="relative overflow-hidden flex flex-col h-full">

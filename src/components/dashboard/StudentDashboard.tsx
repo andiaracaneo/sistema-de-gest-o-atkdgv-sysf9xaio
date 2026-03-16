@@ -15,11 +15,11 @@ import { toast } from '@/hooks/use-toast'
 
 import { GamificationOverview } from './GamificationOverview'
 import { AnnouncementBoard } from './AnnouncementBoard'
-import { AttendanceGamification } from './AttendanceGamification'
 import { AchievementsGallery } from './AchievementsGallery'
 import { TaekwondoQuiz } from './TaekwondoQuiz'
 import { Ranking } from './Ranking'
 import { KnowledgeBattles } from './KnowledgeBattles'
+import { LearningPanel } from './LearningPanel'
 
 export function StudentDashboard() {
   const { user, users, exams, messages, updateUser } = useAppStore()
@@ -126,11 +126,11 @@ export function StudentDashboard() {
               <GamificationOverview />
               <AchievementsGallery />
               <TaekwondoQuiz />
+              <LearningPanel />
               <KnowledgeBattles />
             </div>
             <div className="md:col-span-4 space-y-6">
               <AnnouncementBoard />
-              <AttendanceGamification />
             </div>
           </div>
         </TabsContent>

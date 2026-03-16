@@ -44,8 +44,8 @@ export interface GamificationData {
   level: number
   badges: string[]
   evaluations: Partial<Record<EvaluationArea, string>>
-  attendanceCount: number
   quizStreak: number
+  incorrectQuizzes?: number[]
 }
 
 export interface Message {

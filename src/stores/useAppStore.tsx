@@ -52,9 +52,8 @@ interface AppState {
   rejectAdmin: (userId: string) => void
   sendMessage: (senderId: string, receiverId: string, content: string, context: ChatContext) => void
   markMessagesAsRead: (senderId: string, receiverId: string) => void
-  recordAttendance: (userId: string) => void
   completeEvaluation: (userId: string, area: EvaluationArea) => void
-  answerQuiz: (userId: string, correct: boolean) => void
+  answerQuiz: (userId: string, correct: boolean, questionId: number) => void
   createBattle: (challengerId: string, opponentId: string) => void
   acceptBattle: (battleId: string) => void
   submitBattleScore: (battleId: string, userId: string, score: number) => void
@@ -81,8 +80,8 @@ const mockUsers: User[] = [
       level: 1,
       badges: ['Iniciante'],
       evaluations: { Poomsae: new Date().toISOString() },
-      attendanceCount: 5,
       quizStreak: 0,
+      incorrectQuizzes: [],
     },
     notificationPreferences: { progressUpdates: true, evaluationStatus: true },
   },
@@ -103,8 +102,8 @@ const mockUsers: User[] = [
       level: 1,
       badges: [],
       evaluations: {},
-      attendanceCount: 2,
       quizStreak: 0,
+      incorrectQuizzes: [],
     },
     notificationPreferences: { progressUpdates: true, evaluationStatus: true },
   },
@@ -126,8 +125,8 @@ const mockUsers: User[] = [
       level: 1,
       badges: ['Estudiosa'],
       evaluations: {},
-      attendanceCount: 8,
       quizStreak: 2,
+      incorrectQuizzes: [],
     },
   },
   {
@@ -146,8 +145,8 @@ const mockUsers: User[] = [
       level: 2,
       badges: ['Mestre do Quiz', 'Veterano'],
       evaluations: { Poomsae: new Date().toISOString(), Kicks: new Date().toISOString() },
-      attendanceCount: 20,
       quizStreak: 0,
+      incorrectQuizzes: [],
     },
   },
   {
@@ -260,8 +259,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         level: 1,
         badges: [],
         evaluations: {},
-        attendanceCount: 0,
         quizStreak: 0,
+        incorrectQuizzes: [],
       },
     }
     setUsers((prev) => [...prev, newUser])
@@ -286,8 +285,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             level: 1,
             badges: [],
             evaluations: {},
-            attendanceCount: 0,
             quizStreak: 0,
+            incorrectQuizzes: [],
           }
           const updated = { ...u, gamification: cb({ ...currentG }) }
           me = updated
@@ -299,16 +298,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       return next
     })
   }
-
-  const recordAttendance = (userId: string) =>
-    updateGamification(userId, (g) => {
-      g.attendanceCount += 1
-      g.points += 10
-      if (g.attendanceCount % 5 === 0 && !g.badges.includes('Assíduo'))
-        g.badges = [...g.badges, 'Assíduo']
-      g.level = Math.floor(g.points / 300) + 1
-      return g
-    })
 
   const completeEvaluation = (userId: string, area: EvaluationArea) => {
     updateGamification(userId, (g) => {
@@ -333,14 +322,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       setUsers((prev) => {
         const student = prev.find((u) => u.id === userId)
         if (student) {
-          console.log(`
-          ===========================================
-          [EMAIL AUTOMÁTICO]
-          Para: andiaracaneo10@gmail.com
-          Assunto: Aprovação de Área - ${student.name}
-          Corpo: A área técnica "${area}" foi validada para o aluno ${student.name} em ${new Date().toLocaleString()}.
-          ===========================================
-          `)
           toast({
             title: 'Notificação Administrativa Enviada',
             description: `Email enviado para andiaracaneo10@gmail.com.`,
@@ -351,8 +332,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }, 150)
   }
 
-  const answerQuiz = (userId: string, correct: boolean) =>
+  const answerQuiz = (userId: string, correct: boolean, questionId: number) =>
     updateGamification(userId, (g) => {
+      if (!g.incorrectQuizzes) g.incorrectQuizzes = []
+
       if (correct) {
         g.points += 10
         g.quizStreak += 1
@@ -361,7 +344,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           g.quizStreak = 0
           if (!g.badges.includes('Mestre do Quiz')) g.badges = [...g.badges, 'Mestre do Quiz']
         }
-      } else g.quizStreak = 0
+        g.incorrectQuizzes = g.incorrectQuizzes.filter((id) => id !== questionId)
+      } else {
+        g.quizStreak = 0
+        if (!g.incorrectQuizzes.includes(questionId)) {
+          g.incorrectQuizzes.push(questionId)
+        }
+      }
       g.level = Math.floor(g.points / 300) + 1
       return g
     })
@@ -507,7 +496,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         rejectAdmin,
         sendMessage,
         markMessagesAsRead,
-        recordAttendance,
         completeEvaluation,
         answerQuiz,
         createBattle,
