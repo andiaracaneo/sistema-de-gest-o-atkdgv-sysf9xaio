@@ -62,6 +62,7 @@ export interface GamificationData {
   quizStreak: number
   incorrectQuizzes?: number[]
   kidsQuizDate?: string
+  lastQuizDate?: string
 }
 
 export interface Message {

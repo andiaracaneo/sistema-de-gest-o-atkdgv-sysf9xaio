@@ -474,9 +474,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     })
   }
 
-  const answerQuiz = (userId: string, correct: boolean, questionId: number) =>
+  const answerQuiz = (userId: string, correct: boolean, questionId: number) => {
+    const todayStr = new Date().toISOString().split('T')[0]
     updateGamification(userId, (g) => {
       if (!g.incorrectQuizzes) g.incorrectQuizzes = []
+      g.lastQuizDate = todayStr
+
       if (correct) {
         g.points += 10
         g.quizStreak += 1
@@ -493,6 +496,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       g.level = Math.floor(g.points / 300) + 1
       return g
     })
+  }
 
   const answerKidsQuiz = (userId: string, date: string, points: number) =>
     updateGamification(userId, (g) => {

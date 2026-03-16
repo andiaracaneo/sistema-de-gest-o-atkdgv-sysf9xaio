@@ -11,7 +11,8 @@ import {
 } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Check, Clock, ShieldCheck } from 'lucide-react'
+import { Check, Clock, ShieldCheck, AlertTriangle } from 'lucide-react'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { toast } from '@/hooks/use-toast'
 
 export default function Financeiro() {
@@ -20,6 +21,8 @@ export default function Financeiro() {
   if (user?.role !== 'admin') {
     return <Navigate to="/dashboard" replace />
   }
+
+  const pendingPayments = payments.filter((p) => p.status === 'pending')
 
   const handleVerify = (id: string) => {
     verifyPayment(id)
@@ -37,6 +40,19 @@ export default function Financeiro() {
           Verifique os comprovantes para liberar a fase teórica.
         </p>
       </div>
+
+      {pendingPayments.length > 0 && (
+        <Alert className="bg-amber-100 border-amber-300 animate-in fade-in slide-in-from-top-2">
+          <AlertTriangle className="h-5 w-5 text-amber-600" />
+          <AlertTitle className="text-amber-800 font-bold">
+            Aluno pendente de aprovação de pagamento
+          </AlertTitle>
+          <AlertDescription className="text-amber-700">
+            Você tem {pendingPayments.length} comprovante(s) aguardando validação administrativa
+            para liberar o exame.
+          </AlertDescription>
+        </Alert>
+      )}
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
@@ -60,9 +76,7 @@ export default function Financeiro() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-black text-amber-600">
-              {payments.filter((p) => p.status === 'pending').length}
-            </div>
+            <div className="text-3xl font-black text-amber-600">{pendingPayments.length}</div>
           </CardContent>
         </Card>
       </div>

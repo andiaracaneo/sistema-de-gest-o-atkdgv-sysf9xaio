@@ -11,7 +11,6 @@ import Dashboard from './pages/Dashboard'
 import FamilyDashboard from './pages/FamilyDashboard'
 import SettingsPage from './pages/Settings'
 import Exames from './pages/Exames'
-import ExameInscricao from './pages/exams/ExameInscricao'
 import ExameTeorico from './pages/exams/ExameTeorico'
 import Avaliacao from './pages/exams/Avaliacao'
 import MasterEvaluation from './pages/exams/MasterEvaluation'
@@ -37,7 +36,6 @@ const App = () => (
             <Route path="/family" element={<FamilyDashboard />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/exames" element={<Exames />} />
-            <Route path="/exames/inscricao/:id" element={<ExameInscricao />} />
             <Route path="/exames/teorico/:id" element={<ExameTeorico />} />
             <Route path="/exames/avaliar/:id" element={<Avaliacao />} />
             <Route path="/master-evaluation" element={<MasterEvaluation />} />

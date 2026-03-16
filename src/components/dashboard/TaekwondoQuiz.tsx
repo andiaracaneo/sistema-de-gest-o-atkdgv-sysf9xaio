@@ -3,7 +3,7 @@ import { useAppStore } from '@/stores/useAppStore'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Flame, BrainCircuit, Check, X } from 'lucide-react'
+import { Flame, BrainCircuit, Check, X, Trophy } from 'lucide-react'
 import { toast } from '@/hooks/use-toast'
 import { QUIZ_QUESTIONS } from './quizData'
 
@@ -14,10 +14,13 @@ export function TaekwondoQuiz() {
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null)
 
   if (!user || !user.gamification) return null
-  const { quizStreak } = user.gamification
+  const { quizStreak, lastQuizDate } = user.gamification
+
+  const todayStr = new Date().toISOString().split('T')[0]
+  const alreadyAnswered = lastQuizDate === todayStr
 
   const handleSelect = (idx: number) => {
-    if (feedback !== null) return
+    if (feedback !== null || alreadyAnswered) return
     setSelected(idx)
 
     const q = QUIZ_QUESTIONS[current]
@@ -50,6 +53,26 @@ export function TaekwondoQuiz() {
 
   const q = QUIZ_QUESTIONS[current]
 
+  if (alreadyAnswered) {
+    return (
+      <Card className="relative overflow-hidden flex flex-col h-full bg-gradient-to-br from-green-50 to-emerald-50 border-green-200">
+        <div className="absolute top-0 right-0 p-4 opacity-5">
+          <Trophy className="w-32 h-32 text-green-900" />
+        </div>
+        <CardContent className="flex-1 flex flex-col items-center justify-center text-center py-10 z-10">
+          <div className="bg-green-100 p-4 rounded-full mb-4 shadow-sm">
+            <Check className="w-10 h-10 text-green-600" />
+          </div>
+          <h3 className="text-xl font-bold text-green-800 mb-2">Quiz diário concluído!</h3>
+          <p className="text-sm text-green-700 max-w-[250px]">
+            Você já testou seus conhecimentos hoje. Volte amanhã para um novo desafio e ganhar mais
+            pontos!
+          </p>
+        </CardContent>
+      </Card>
+    )
+  }
+
   return (
     <Card className="relative overflow-hidden flex flex-col h-full">
       <div className="absolute top-0 right-0 p-4 opacity-[0.03]">
@@ -59,7 +82,7 @@ export function TaekwondoQuiz() {
         <div className="flex justify-between items-center z-10 relative">
           <CardTitle className="text-lg flex items-center gap-2">
             <BrainCircuit className="w-5 h-5 text-primary" />
-            Quiz Interativo
+            Quiz Interativo (1 por dia)
           </CardTitle>
           <Badge variant="secondary" className="bg-orange-100 text-orange-700 flex gap-1">
             <Flame className="w-3 h-3" /> Streak: {quizStreak}

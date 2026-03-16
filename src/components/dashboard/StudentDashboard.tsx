@@ -75,23 +75,31 @@ export function StudentDashboard() {
           <h2 className="text-3xl font-bold tracking-tight text-slate-800">Olá, {user.name}</h2>
           <AffiliateBadge code={user.affiliateCode} />
         </div>
-        {teacher && (
+        <div className="flex gap-2">
           <Button
-            onClick={() => setChatOpen(true)}
-            className="relative shrink-0 shadow-sm"
-            variant="outline"
+            onClick={() => navigate('/exames')}
+            className="shrink-0 shadow-sm bg-indigo-600 hover:bg-indigo-700"
           >
-            <MessageSquare className="w-4 h-4 mr-2" /> Falar com Professor
-            {unreadCount > 0 && (
-              <Badge
-                variant="destructive"
-                className="absolute -top-2 -right-2 px-1.5 min-w-[20px] h-5 rounded-full border-2 border-white"
-              >
-                {unreadCount}
-              </Badge>
-            )}
+            Meu Exame de Faixa
           </Button>
-        )}
+          {teacher && (
+            <Button
+              onClick={() => setChatOpen(true)}
+              className="relative shrink-0 shadow-sm"
+              variant="outline"
+            >
+              <MessageSquare className="w-4 h-4 mr-2" /> Falar com Professor
+              {unreadCount > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="absolute -top-2 -right-2 px-1.5 min-w-[20px] h-5 rounded-full border-2 border-white"
+                >
+                  {unreadCount}
+                </Badge>
+              )}
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Automated Status Messaging System for Exams */}
@@ -107,18 +115,14 @@ export function StudentDashboard() {
               participação no Exame de Graduação.
             </p>
             <p>
-              🔑 <strong>Próximo passo:</strong> Realize o pagamento da taxa via Pix para liberar
-              sua prova teórica.
+              Acesse o módulo de exames para visualizar as instruções e enviar o comprovante de
+              pagamento.
             </p>
-            <div className="bg-white/60 p-2 rounded text-sm inline-block border border-blue-100 font-medium">
-              Chave Pix: 31752041000168 | Valor: R$ 150,00
-            </div>
-            <p>Após pagar, anexe o comprovante diretamente no seu portal.</p>
             <Button
               className="mt-3 bg-blue-600 hover:bg-blue-700 text-white"
-              onClick={() => navigate(`/exames/inscricao/${activeExam.id}`)}
+              onClick={() => navigate(`/exames`)}
             >
-              Realizar Pagamento
+              Acessar Módulo de Exames
             </Button>
           </AlertDescription>
         </Alert>
@@ -146,19 +150,19 @@ export function StudentDashboard() {
         <Alert className="bg-green-50 border-green-200 animate-in fade-in slide-in-from-top-2">
           <CheckCircle2 className="h-5 w-5 text-green-600" />
           <AlertTitle className="text-green-800 font-bold text-lg">
-            Pagamento Confirmado!
+            Exame Oficialmente Liberado!
           </AlertTitle>
           <AlertDescription className="text-green-700 mt-2 space-y-3">
             <p>Tudo certo! Seu pagamento foi confirmado. ✅</p>
             <p>
-              📝 A prova teórica já está disponível no seu painel. Lembre-se de respondê-la com
-              calma, pois ela é parte fundamental da sua nota final. Boa sorte!
+              Acesse o módulo de exames para ver as informações e regras, e iniciar sua prova
+              teórica.
             </p>
             <Button
               className="mt-2 bg-green-600 hover:bg-green-700 text-white"
-              onClick={() => navigate(`/exames/teorico/${activeExam.id}`)}
+              onClick={() => navigate(`/exames`)}
             >
-              Iniciar Prova Teórica
+              Ir para Exames
             </Button>
           </AlertDescription>
         </Alert>

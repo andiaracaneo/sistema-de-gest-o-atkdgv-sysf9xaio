@@ -28,6 +28,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -35,9 +36,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { useNavigate } from 'react-router-dom'
-import { Award, PlayCircle, Plus, ClipboardEdit } from 'lucide-react'
-import { Belt, ExamRecord } from '@/types'
+import {
+  Award,
+  PlayCircle,
+  Plus,
+  ClipboardEdit,
+  AlertCircle,
+  Info,
+  UploadCloud,
+  MapPin,
+  Calendar,
+  CreditCard,
+  Clock,
+  CheckCircle2,
+  ShieldCheck,
+} from 'lucide-react'
+import { Belt, ExamRecord, ExamStatus } from '@/types'
 import { toast } from '@/hooks/use-toast'
 
 export const BELT_SEQUENCE: Belt[] = [
@@ -58,8 +74,34 @@ export const BELT_SEQUENCE: Belt[] = [
   'Preta',
 ]
 
+const getStep = (status: ExamStatus) => {
+  if (['invited', 'pending_technical_approval'].includes(status)) return 0
+  if (status === 'authorized_for_payment') return 1
+  if (status === 'payment_under_review') return 2
+  if (
+    [
+      'theory_unlocked',
+      'theory_done',
+      'authorized_by_professor',
+      'evaluated',
+      'approved',
+      'rejected',
+    ].includes(status)
+  )
+    return 3
+  return 0
+}
+
+const STEPS = [
+  { label: 'Inscrição', idx: 0 },
+  { label: 'Aprov. Mestre', idx: 1 },
+  { label: 'Pgto Enviado', idx: 2 },
+  { label: 'Exame Liberado', idx: 3 },
+]
+
 export default function Exames() {
-  const { user, users, exams, inviteExam, authorizeForExam, requestExam } = useAppStore()
+  const { user, users, exams, inviteExam, authorizeForExam, requestExam, registerPayment } =
+    useAppStore()
   const navigate = useNavigate()
 
   const [inviteOpen, setInviteOpen] = useState(false)
@@ -68,6 +110,9 @@ export default function Exames() {
 
   const [requestOpen, setRequestOpen] = useState(false)
   const [targetBelt, setTargetBelt] = useState('')
+
+  const [receiptFile, setReceiptFile] = useState<File | null>(null)
+  const [showInfo, setShowInfo] = useState(false)
 
   if (!user) return null
 
@@ -84,9 +129,30 @@ export default function Exames() {
   }
 
   const handleRequestExam = () => {
+    const age = user.birthDate
+      ? new Date().getFullYear() - new Date(user.birthDate).getFullYear()
+      : 99
+    if (age < 3) {
+      toast({
+        title: 'Idade insuficiente',
+        description: 'O aluno deve ter pelo menos 3 anos para participar do exame.',
+        variant: 'destructive',
+      })
+      return
+    }
     if (!targetBelt) return
     requestExam(user.id, user.belt || 'Branca', targetBelt as Belt)
     setRequestOpen(false)
+  }
+
+  const handleUploadPayment = (examId: string) => {
+    if (!receiptFile) return
+    registerPayment(examId)
+    setReceiptFile(null)
+    toast({
+      title: 'Comprovante enviado!',
+      description: 'O administrador receberá um alerta para validação.',
+    })
   }
 
   const generateCertificate = (exam: ExamRecord) => {
@@ -177,137 +243,381 @@ export default function Exames() {
 
   if (user.role === 'student') {
     const myExams = exams.filter((e) => e.studentId === user.id)
+    const activeExam = myExams.find((e) => !['approved', 'rejected'].includes(e.status))
+    const historyExams = myExams.filter((e) => ['approved', 'rejected'].includes(e.status))
+
+    const age = user.birthDate
+      ? new Date().getFullYear() - new Date(user.birthDate).getFullYear()
+      : 99
+    const canRequest = age >= 3
 
     return (
-      <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-bold tracking-tight">Meus Exames</h2>
-          <Dialog open={requestOpen} onOpenChange={setRequestOpen}>
-            <DialogTrigger asChild>
-              <Button className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white">
-                <ClipboardEdit className="w-4 h-4" /> Solicitar Exame
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>Solicitação de Exame</DialogTitle>
-                <DialogDescription>
-                  Informe a graduação pretendida. O seu professor receberá a solicitação e fará a
-                  avaliação técnica para autorizar sua participação.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="space-y-2">
-                  <Label>Sua Faixa Atual</Label>
-                  <Input value={user.belt || 'Branca'} disabled className="bg-slate-50 font-bold" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="targetBelt">Faixa Pretendida</Label>
-                  <Select value={targetBelt} onValueChange={setTargetBelt}>
-                    <SelectTrigger id="targetBelt">
-                      <SelectValue placeholder="Selecione a próxima graduação" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {BELT_SEQUENCE.map((belt) => (
-                        <SelectItem key={belt} value={belt}>
-                          {belt}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setRequestOpen(false)}>
-                  Cancelar
+      <div className="space-y-6 max-w-4xl mx-auto pb-10">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <h2 className="text-2xl font-bold tracking-tight">Módulo Exame de Faixa</h2>
+          {!activeExam && (
+            <Dialog open={requestOpen} onOpenChange={setRequestOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
+                  disabled={!canRequest}
+                  title={!canRequest ? 'Apenas para alunos acima de 3 anos' : ''}
+                >
+                  <ClipboardEdit className="w-4 h-4" /> Solicitar Exame
                 </Button>
-                <Button onClick={handleRequestExam} disabled={!targetBelt}>
-                  Enviar Solicitação
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Solicitação de Exame</DialogTitle>
+                  <DialogDescription>
+                    Informe a graduação pretendida. O seu professor fará a avaliação técnica para
+                    autorizar sua participação.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="space-y-2">
+                    <Label>Sua Faixa Atual</Label>
+                    <Input
+                      value={user.belt || 'Branca'}
+                      disabled
+                      className="bg-slate-50 font-bold"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="targetBelt">Faixa Pretendida</Label>
+                    <Select value={targetBelt} onValueChange={setTargetBelt}>
+                      <SelectTrigger id="targetBelt">
+                        <SelectValue placeholder="Selecione a próxima graduação" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {BELT_SEQUENCE.map((belt) => (
+                          <SelectItem key={belt} value={belt}>
+                            {belt}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setRequestOpen(false)}>
+                    Cancelar
+                  </Button>
+                  <Button onClick={handleRequestExam} disabled={!targetBelt}>
+                    Enviar Solicitação
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
         </div>
 
-        {myExams.length === 0 ? (
+        {!canRequest && (
+          <Alert className="bg-slate-100 border-slate-200">
+            <Info className="w-5 h-5 text-slate-500" />
+            <AlertTitle>Acesso Restrito</AlertTitle>
+            <AlertDescription>
+              O processo de exame de faixa está disponível apenas para alunos a partir de 3 anos de
+              idade.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {activeExam ? (
+          <div className="space-y-6">
+            <Card className="border-indigo-100 shadow-md overflow-hidden">
+              <div className="bg-indigo-50/50 p-6 border-b border-indigo-100">
+                <h3 className="text-xl font-bold text-indigo-900 mb-6">
+                  Acompanhamento do Exame para Faixa {activeExam.targetBelt}
+                </h3>
+
+                {/* Timeline */}
+                <div className="relative flex justify-between items-center mb-4 max-w-2xl mx-auto">
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-indigo-200 -z-10 rounded-full" />
+                  <div
+                    className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-indigo-600 -z-10 rounded-full transition-all duration-500"
+                    style={{ width: `${(getStep(activeExam.status) / 3) * 100}%` }}
+                  />
+
+                  {STEPS.map((step, idx) => {
+                    const isCompleted = getStep(activeExam.status) >= idx
+                    const isCurrent = getStep(activeExam.status) === idx
+                    return (
+                      <div key={idx} className="flex flex-col items-center">
+                        <div
+                          className={`w-8 h-8 rounded-full flex items-center justify-center border-4 transition-colors duration-300 ${isCompleted ? 'bg-indigo-600 border-indigo-100' : 'bg-white border-indigo-200'}`}
+                        >
+                          {isCompleted && <CheckCircle2 className="w-5 h-5 text-white" />}
+                        </div>
+                        <span
+                          className={`text-[10px] sm:text-xs font-bold mt-2 text-center absolute top-full pt-1 w-20 -ml-6 ${isCurrent ? 'text-indigo-700' : isCompleted ? 'text-slate-600' : 'text-slate-400'}`}
+                        >
+                          {step.label}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="p-6 sm:p-8 mt-6">
+                {/* State 1: Not Approved */}
+                {getStep(activeExam.status) === 0 && (
+                  <Alert
+                    variant="destructive"
+                    className="bg-red-50 border-red-200 text-red-800 shadow-sm"
+                  >
+                    <AlertCircle className="w-5 h-5 text-red-600" />
+                    <AlertTitle className="text-lg font-bold">
+                      Seu exame ainda não foi liberado pelo professor/administrativo.
+                    </AlertTitle>
+                    <AlertDescription className="mt-3 text-base">
+                      <p>
+                        Para prosseguir e acessar os materiais de prova, as seguintes etapas
+                        precisam ser concluídas:
+                      </p>
+                      <ul className="list-disc ml-6 mt-3 space-y-1 font-medium">
+                        <li>Avaliação técnica do seu professor</li>
+                        <li>Envio e validação do pagamento da taxa</li>
+                      </ul>
+                      <p className="mt-4 text-sm opacity-80">
+                        Você receberá uma notificação assim que seu professor autorizar o próximo
+                        passo.
+                      </p>
+                    </AlertDescription>
+                  </Alert>
+                )}
+
+                {/* State 2: Payment Phase */}
+                {getStep(activeExam.status) === 1 && (
+                  <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
+                    <div className="flex gap-4 p-4 rounded-lg border bg-green-50 border-green-200">
+                      <ShieldCheck className="w-8 h-8 text-green-600 shrink-0" />
+                      <div>
+                        <h4 className="font-bold text-green-800 text-lg">
+                          Aprovado pelo Professor!
+                        </h4>
+                        <p className="text-green-700">
+                          Sua avaliação técnica foi validada. Agora, realize o pagamento para
+                          liberar o acesso ao exame oficial.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div className="space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <h4 className="font-bold text-slate-800 flex items-center gap-2">
+                          <CreditCard className="w-5 h-5 text-indigo-600" /> Instruções de Pagamento
+                          (Pix)
+                        </h4>
+                        <div className="bg-white p-4 rounded-lg border border-slate-200 text-center space-y-2">
+                          <span className="text-sm text-slate-500 uppercase tracking-widest font-semibold">
+                            Valor da Inscrição
+                          </span>
+                          <span className="text-4xl font-bold text-primary block">R$ 150,00</span>
+                        </div>
+                        <p className="text-sm text-amber-700 bg-amber-50 p-2 rounded border border-amber-200 font-medium text-center">
+                          🤑 <strong>FILIADOS DA ATKDGV</strong> possuem desconto de 5% no valor da
+                          taxa. Valor final: R$ 142,50
+                        </p>
+                        <div className="space-y-2 pt-2">
+                          <Label className="text-xs text-slate-500 uppercase">
+                            Chave Pix (CNPJ)
+                          </Label>
+                          <div className="flex gap-2">
+                            <Input readOnly value="31752041000168" className="font-mono bg-white" />
+                            <Button
+                              variant="outline"
+                              onClick={() => {
+                                navigator.clipboard.writeText('31752041000168')
+                                toast({ title: 'Pix copiado' })
+                              }}
+                            >
+                              Copiar
+                            </Button>
+                          </div>
+                          <p className="text-xs text-muted-foreground text-center">
+                            Associação de Taekwondo da Grande Vitória
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-4 bg-indigo-50/30 p-5 rounded-xl border border-indigo-100 flex flex-col justify-between">
+                        <div>
+                          <h4 className="font-bold text-indigo-900 flex items-center gap-2">
+                            <UploadCloud className="w-5 h-5 text-indigo-600" /> Envio do Comprovante
+                          </h4>
+                          <p className="text-sm text-indigo-700 mt-1">
+                            Anexe o arquivo PDF ou a imagem do seu comprovante de transferência.
+                          </p>
+                        </div>
+                        <div className="border-2 border-dashed border-indigo-200 bg-white rounded-xl p-6 flex flex-col items-center justify-center text-indigo-500 mt-4 relative">
+                          <Input
+                            type="file"
+                            accept=".pdf,image/*"
+                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                            onChange={(e) => setReceiptFile(e.target.files?.[0] || null)}
+                          />
+                          <UploadCloud className="h-8 w-8 mb-2 text-indigo-400" />
+                          <span className="font-semibold text-indigo-700 text-sm">
+                            {receiptFile ? receiptFile.name : 'Clique ou arraste o arquivo aqui'}
+                          </span>
+                        </div>
+                        <Button
+                          className="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 shadow-sm"
+                          disabled={!receiptFile}
+                          onClick={() => handleUploadPayment(activeExam.id)}
+                        >
+                          Anexar comprovante e Enviar
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* State 3: Payment Under Review */}
+                {getStep(activeExam.status) === 2 && (
+                  <Alert className="bg-amber-50 border-amber-200 py-6 text-center flex flex-col items-center animate-in zoom-in-95">
+                    <Clock className="w-10 h-10 text-amber-500 mb-3" />
+                    <AlertTitle className="text-xl font-bold text-amber-800">
+                      Comprovante em Análise
+                    </AlertTitle>
+                    <AlertDescription className="mt-2 text-amber-700 max-w-md">
+                      Recebemos seu comprovante de pagamento. Nosso setor administrativo fará a
+                      validação em breve. Assim que aprovado, a prova teórica será liberada
+                      automaticamente aqui nesta tela.
+                    </AlertDescription>
+                  </Alert>
+                )}
+
+                {/* State 4: Exam Released */}
+                {getStep(activeExam.status) === 3 && (
+                  <div className="space-y-6 animate-in fade-in">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-xl border bg-green-50 border-green-200 shadow-sm">
+                      <div className="flex items-center gap-4">
+                        <CheckCircle2 className="w-10 h-10 text-green-600 shrink-0" />
+                        <div>
+                          <h4 className="font-bold text-green-800 text-xl">
+                            Exame Oficialmente Liberado!
+                          </h4>
+                          <p className="text-green-700 font-medium">
+                            Sua inscrição foi confirmada com sucesso.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 w-full sm:w-auto">
+                        <Button
+                          variant="outline"
+                          className="flex-1 bg-white"
+                          onClick={() => setShowInfo(true)}
+                        >
+                          Ver informações do exame
+                        </Button>
+                        <Button
+                          onClick={() => navigate(`/exames/teorico/${activeExam.id}`)}
+                          className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md"
+                        >
+                          Acessar Prova Teórica
+                        </Button>
+                      </div>
+                    </div>
+
+                    <Dialog open={showInfo} onOpenChange={setShowInfo}>
+                      <DialogContent className="sm:max-w-[550px]">
+                        <DialogHeader>
+                          <DialogTitle className="text-xl">
+                            Central de Informações do Exame
+                          </DialogTitle>
+                          <DialogDescription>
+                            Detalhes oficiais para o 2º Exame de Graduação ATKDGV.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4 pt-4">
+                          <ul className="space-y-3 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                            <li className="flex items-start gap-3">
+                              <MapPin className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+                              <span>
+                                <strong>LOCAL:</strong> Centro Manuela Feliz (Rua Coutinho
+                                Mascarenhas, 19, Centro, Vitória)
+                              </span>
+                            </li>
+                            <li className="flex items-start gap-3">
+                              <Calendar className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+                              <span>
+                                <strong>DATA:</strong> 29 de junho de 2025
+                              </span>
+                            </li>
+                            <li className="flex items-start gap-3">
+                              <Clock className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+                              <span>
+                                <strong>HORÁRIO:</strong> 09:00 hrs
+                              </span>
+                            </li>
+                          </ul>
+                          <div className="space-y-2">
+                            <h5 className="font-bold text-slate-800">Materiais Obrigatórios</h5>
+                            <p className="text-sm text-slate-600">
+                              Dobok oficial completo, faixa atual, e garrafa de água. Chegue com 30
+                              minutos de antecedência.
+                            </p>
+                          </div>
+                          <div className="space-y-2">
+                            <h5 className="font-bold text-slate-800">Regras Gerais</h5>
+                            <p className="text-sm text-slate-600">
+                              O silêncio no dojô é obrigatório durante a avaliação dos colegas.
+                              Celulares devem estar no modo avião.
+                            </p>
+                          </div>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                )}
+              </div>
+            </Card>
+          </div>
+        ) : (
           <Card className="bg-slate-50 border-dashed">
-            <CardContent className="py-10 text-center text-muted-foreground flex flex-col items-center gap-2">
-              <p>Nenhum exame em andamento.</p>
-              <Button variant="outline" onClick={() => setRequestOpen(true)}>
+            <CardContent className="py-12 text-center text-muted-foreground flex flex-col items-center gap-3">
+              <Award className="w-12 h-12 text-slate-300" />
+              <p className="text-lg font-medium text-slate-600">Nenhum exame em andamento.</p>
+              <Button variant="outline" onClick={() => setRequestOpen(true)} disabled={!canRequest}>
                 Iniciar Solicitação de Exame
               </Button>
             </CardContent>
           </Card>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {myExams.map((exam) => (
-              <Card key={exam.id} className="overflow-hidden transition-all hover:shadow-md">
-                <div className="h-2 w-full bg-primary" />
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <CardTitle>Exame para Faixa {exam.targetBelt}</CardTitle>
-                    {getStatusBadge(exam.status)}
-                  </div>
-                  <CardDescription>
-                    Data prevista: {new Date(exam.date).toLocaleDateString('pt-BR')}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Faixa Atual:</span>
-                    <span className="font-medium">{exam.currentBelt}</span>
-                  </div>
-                  {exam.theoreticalScore !== undefined && (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Nota Teórica:</span>
-                      <span className="font-medium">{exam.theoreticalScore} / 100</span>
+        )}
+
+        {historyExams.length > 0 && (
+          <div className="mt-10">
+            <h3 className="text-lg font-bold mb-4">Histórico de Exames</h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {historyExams.map((exam) => (
+                <Card key={exam.id} className="opacity-80 hover:opacity-100 transition-opacity">
+                  <CardHeader className="pb-2">
+                    <div className="flex justify-between items-start">
+                      <CardTitle className="text-base">Faixa {exam.targetBelt}</CardTitle>
+                      {getStatusBadge(exam.status)}
                     </div>
-                  )}
-                </CardContent>
-                <CardFooter className="bg-slate-50 border-t flex justify-end gap-2">
-                  {exam.status === 'invited' && (
-                    <Button onClick={() => navigate(`/exames/inscricao/${exam.id}`)}>
-                      Aceitar e Inscrever
-                    </Button>
-                  )}
-                  {exam.status === 'pending_technical_approval' && (
-                    <Button disabled variant="secondary" className="opacity-80">
-                      Aguardando Avaliação Técnica
-                    </Button>
-                  )}
-                  {exam.status === 'authorized_for_payment' && (
-                    <Button
-                      onClick={() => navigate(`/exames/inscricao/${exam.id}`)}
-                      className="bg-blue-600 hover:bg-blue-700"
-                    >
-                      Realizar Pagamento
-                    </Button>
-                  )}
-                  {exam.status === 'payment_under_review' && (
-                    <Button disabled variant="secondary" className="opacity-80">
-                      Em Análise Financeira
-                    </Button>
-                  )}
-                  {exam.status === 'theory_unlocked' && (
-                    <Button
-                      onClick={() => navigate(`/exames/teorico/${exam.id}`)}
-                      className="gap-2 bg-green-600 hover:bg-green-700 text-white"
-                    >
-                      <PlayCircle className="w-4 h-4" /> Iniciar Prova Teórica
-                    </Button>
-                  )}
-                  {exam.status === 'approved' && (
-                    <Button
-                      variant="outline"
-                      className="text-green-600 border-green-200 hover:bg-green-50 shadow-sm"
-                      onClick={() => generateCertificate(exam)}
-                    >
-                      <Award className="w-4 h-4 mr-2" /> Baixar Certificado
-                    </Button>
-                  )}
-                </CardFooter>
-              </Card>
-            ))}
+                    <CardDescription>
+                      {new Date(exam.date).toLocaleDateString('pt-BR')}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardFooter className="pt-2 flex justify-end">
+                    {exam.status === 'approved' && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-green-700 border-green-200"
+                        onClick={() => generateCertificate(exam)}
+                      >
+                        <Award className="w-4 h-4 mr-1.5" /> Certificado
+                      </Button>
+                    )}
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
           </div>
         )}
       </div>
