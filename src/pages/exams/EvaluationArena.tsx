@@ -5,21 +5,13 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Star, CheckCircle2, User } from 'lucide-react'
 import { EvaluationCategory } from '@/types'
-import { toast } from '@/hooks/use-toast'
 
-const CATEGORIES: EvaluationCategory[] = [
-  'Poomsae',
-  'Chutes',
-  'Defesa Pessoal',
-  'Sambon-Kyorugui',
-  'Jireugi',
-  'Conhecimentos Gerais',
-]
+const CATEGORIES: EvaluationCategory[] = ['Poomsae', 'Chute', 'Defesa', 'Sambô', 'Geral']
 
 export default function EvaluationArena() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { exams, user, evaluateExamArenaItem, finishArenaEvaluation } = useAppStore()
+  const { exams, user, evaluateExamArenaItem } = useAppStore()
 
   const exam = exams.find((e) => e.id === id)
   if (!exam || !user) return null
@@ -33,10 +25,24 @@ export default function EvaluationArena() {
     evaluateExamArenaItem(exam.id, cat, score, '', user.name)
   }
 
-  const handleFinish = () => {
-    finishArenaEvaluation(exam.id)
-    toast({ title: 'Avaliação Finalizada', description: 'Aluno liberado para pagamento.' })
-    navigate('/dashboard')
+  if (isComplete) {
+    return (
+      <div className="max-w-4xl mx-auto space-y-6 pb-10 pt-20 text-center animate-fade-in-up">
+        <div className="bg-green-100 p-6 rounded-full inline-block mb-4 shadow-sm">
+          <CheckCircle2 className="w-20 h-20 text-green-600" />
+        </div>
+        <h2 className="text-4xl font-bold text-slate-800 tracking-tight">Avaliação Concluída!</h2>
+        <p className="text-xl text-slate-600 max-w-2xl mx-auto mt-4">
+          Todas as 5 áreas técnicas foram validadas com sucesso. O sistema liberou automaticamente a
+          etapa de pagamento para o aluno.
+        </p>
+        <div className="pt-8">
+          <Button size="lg" className="px-8 text-lg" onClick={() => navigate('/exames')}>
+            Voltar aos Exames
+          </Button>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -104,17 +110,6 @@ export default function EvaluationArena() {
             </Card>
           )
         })}
-      </div>
-
-      <div className="flex justify-end pt-6">
-        <Button
-          size="lg"
-          className="px-8 text-lg bg-indigo-600 hover:bg-indigo-700 shadow-md transition-all"
-          disabled={!isComplete}
-          onClick={handleFinish}
-        >
-          Concluir Avaliação
-        </Button>
       </div>
     </div>
   )

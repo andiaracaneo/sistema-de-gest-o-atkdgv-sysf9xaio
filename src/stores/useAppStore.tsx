@@ -234,7 +234,7 @@ const mockUsers: User[] = [
       points: 580,
       level: 2,
       badges: ['Mestre do Quiz', 'Veterano'],
-      evaluations: { Poomsae: new Date().toISOString(), Kicks: new Date().toISOString() },
+      evaluations: { Poomsae: new Date().toISOString(), Chute: new Date().toISOString() },
       quizStreak: 0,
       incorrectQuizzes: [],
     },
@@ -641,14 +641,29 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       prev.map((e) => {
         if (e.id === examId) {
           const arenaEvaluations = { ...e.arenaEvaluations, [category]: { score, comment } }
+          const isComplete = Object.keys(arenaEvaluations).length === 5
+
           setTimeout(() => {
-            toast({
-              title: 'Notificação do Aluno',
-              description: `Mestre ${mentorName} avaliou seu desempenho em ${category}!`,
-              className: 'bg-indigo-50 border-indigo-200 text-indigo-800',
-            })
+            if (isComplete) {
+              toast({
+                title: 'Avaliação Finalizada',
+                description: 'Todas as áreas foram avaliadas! Pagamento liberado para o aluno.',
+                className: 'bg-green-50 border-green-200 text-green-800',
+              })
+            } else {
+              toast({
+                title: 'Notificação do Aluno',
+                description: `Mestre ${mentorName} avaliou seu desempenho em ${category}!`,
+                className: 'bg-indigo-50 border-indigo-200 text-indigo-800',
+              })
+            }
           }, 100)
-          return { ...e, arenaEvaluations }
+
+          return {
+            ...e,
+            arenaEvaluations,
+            status: isComplete ? 'authorized_for_payment' : e.status,
+          }
         }
         return e
       }),

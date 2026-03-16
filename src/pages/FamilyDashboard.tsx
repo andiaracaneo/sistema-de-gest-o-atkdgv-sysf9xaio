@@ -36,13 +36,7 @@ export default function FamilyDashboard() {
     navigate('/dashboard')
   }
 
-  const allAreas: EvaluationArea[] = [
-    'Poomsae',
-    'Kicks',
-    'Self-defense',
-    'Sambo',
-    'General Knowledge',
-  ]
+  const allAreas: EvaluationArea[] = ['Poomsae', 'Chute', 'Defesa', 'Sambô', 'Geral']
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">

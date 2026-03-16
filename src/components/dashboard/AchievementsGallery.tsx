@@ -21,7 +21,7 @@ const CORE_AREAS: {
     bg: 'bg-blue-100 border-blue-300',
   },
   {
-    id: 'Kicks',
+    id: 'Chute',
     label: 'Chutes',
     desc: 'Técnica e precisão dos chutes.',
     icon: Zap,
@@ -29,7 +29,7 @@ const CORE_AREAS: {
     bg: 'bg-red-100 border-red-300',
   },
   {
-    id: 'Self-defense',
+    id: 'Defesa',
     label: 'Defesa Pessoal',
     desc: 'Técnicas de imobilização e esquiva.',
     icon: Shield,
@@ -37,7 +37,7 @@ const CORE_AREAS: {
     bg: 'bg-emerald-100 border-emerald-300',
   },
   {
-    id: 'Sambo',
+    id: 'Sambô',
     label: 'Luta',
     desc: 'Combate e aplicação prática.',
     icon: Swords,
@@ -45,7 +45,7 @@ const CORE_AREAS: {
     bg: 'bg-orange-100 border-orange-300',
   },
   {
-    id: 'General Knowledge',
+    id: 'Geral',
     label: 'Teoria',
     desc: 'História, filosofia e regras.',
     icon: BookOpen,

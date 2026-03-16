@@ -41,7 +41,6 @@ import { useNavigate } from 'react-router-dom'
 import {
   Award,
   ClipboardEdit,
-  AlertCircle,
   Info,
   UploadCloud,
   MapPin,
@@ -265,7 +264,7 @@ export default function Exames() {
       pending_technical_approval: { label: 'Aguardando Início', variant: 'secondary' },
       evaluating: { label: 'Em Avaliação (Arena)', variant: 'secondary' },
       authorized_for_payment: { label: 'Aprovado (Aguardando Pagto)', variant: 'outline' },
-      payment_under_review: { label: 'Em Análise Financeira', variant: 'secondary' },
+      payment_under_review: { label: 'Aguardando Confirmação de Pagamento', variant: 'secondary' },
       theory_unlocked: { label: 'Teoria Liberada', variant: 'default' },
       theory_done: { label: 'Teoria Concluída', variant: 'outline' },
       authorized_by_professor: { label: 'Autorizado (Mestra)', variant: 'secondary' },
@@ -531,7 +530,7 @@ export default function Exames() {
                   <Alert className="bg-amber-50 border-amber-200 py-6 text-center flex flex-col items-center animate-in zoom-in-95">
                     <Clock className="w-10 h-10 text-amber-500 mb-3" />
                     <AlertTitle className="text-xl font-bold text-amber-800">
-                      Comprovante em Análise
+                      Aguardando Confirmação de Pagamento
                     </AlertTitle>
                     <AlertDescription className="mt-2 text-amber-700 max-w-md">
                       Recebemos seu comprovante de pagamento. Nosso setor administrativo fará a
@@ -555,7 +554,7 @@ export default function Exames() {
                           </h4>
                           <p className="text-green-700 font-medium">
                             {activeExam.status === 'theory_done'
-                              ? 'Aguardando avaliação final da Mestra.'
+                              ? 'Aguardando Exame Prático Presencial com a Mestra.'
                               : 'Sua inscrição foi confirmada com sucesso.'}
                           </p>
                         </div>

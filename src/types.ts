@@ -17,13 +17,7 @@ export type Belt =
   | 'Candidato a Faixa Preta'
   | 'Preta'
 
-export type EvaluationCategory =
-  | 'Poomsae'
-  | 'Chutes'
-  | 'Defesa Pessoal'
-  | 'Sambon-Kyorugui'
-  | 'Jireugi'
-  | 'Conhecimentos Gerais'
+export type EvaluationCategory = 'Poomsae' | 'Chute' | 'Defesa' | 'Sambô' | 'Geral'
 
 export type ExamStatus =
   | 'invited'
@@ -42,7 +36,7 @@ export type UserStatus = 'active' | 'pending' | 'rejected'
 
 export type ChatContext = 'Dúvidas sobre Treinos' | 'Exames de Faixa' | 'Geral'
 
-export type EvaluationArea = 'Poomsae' | 'Kicks' | 'Self-defense' | 'Sambo' | 'General Knowledge'
+export type EvaluationArea = 'Poomsae' | 'Chute' | 'Defesa' | 'Sambô' | 'Geral'
 
 export type GuideCategory = 'Poomsae' | 'Luta' | 'Defesa Pessoal'
 

@@ -17,7 +17,8 @@ export default function Avaliacao() {
   const [scores, setScores] = useState({
     Poomsae: 8,
     Chute: 8,
-    'Defesa Pessoal': 8,
+    Defesa: 8,
+    Sambô: 8,
     Geral: 8,
   })
   const [obs, setObs] = useState('')
@@ -39,7 +40,8 @@ export default function Avaliacao() {
     const criteriaDetails = {
       Poomsae: { score: scores.Poomsae, comment: '' },
       Chute: { score: scores.Chute, comment: '' },
-      'Defesa Pessoal': { score: scores['Defesa Pessoal'], comment: '' },
+      Defesa: { score: scores.Defesa, comment: '' },
+      Sambô: { score: scores.Sambô, comment: '' },
       Geral: { score: scores.Geral, comment: '' },
     }
 
@@ -145,7 +147,7 @@ export default function Avaliacao() {
               Média Calculada (Automática):
             </Label>
             <span className="text-2xl font-black text-indigo-700">
-              {Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / 4)}
+              {Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / 5)}
             </span>
           </div>
 

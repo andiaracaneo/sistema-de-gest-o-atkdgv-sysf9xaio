@@ -18,10 +18,10 @@ interface Props {
 
 const EVALUATION_AREAS: { id: EvaluationArea; label: string; desc: string }[] = [
   { id: 'Poomsae', label: 'Formas (Poomsae)', desc: 'Domínio das formas fundamentais' },
-  { id: 'Kicks', label: 'Chutes (Kicks)', desc: 'Técnica e precisão dos chutes' },
-  { id: 'Self-defense', label: 'Defesa Pessoal', desc: 'Técnicas de imobilização e esquiva' },
-  { id: 'Sambo', label: 'Luta (Sambo/Kyorugi)', desc: 'Combate e aplicação prática' },
-  { id: 'General Knowledge', label: 'Conhecimento Geral', desc: 'História, filosofia e regras' },
+  { id: 'Chute', label: 'Chutes (Kicks)', desc: 'Técnica e precisão dos chutes' },
+  { id: 'Defesa', label: 'Defesa Pessoal', desc: 'Técnicas de imobilização e esquiva' },
+  { id: 'Sambô', label: 'Luta (Sambo/Kyorugi)', desc: 'Combate e aplicação prática' },
+  { id: 'Geral', label: 'Conhecimento Geral', desc: 'História, filosofia e regras' },
 ]
 
 export function StudentEvaluationDialog({ user, onClose }: Props) {

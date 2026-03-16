@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { AlertCircle, MessageSquare, CheckCircle2, CheckSquare } from 'lucide-react'
+import { AlertCircle, MessageSquare, CheckCircle2 } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { useNavigate } from 'react-router-dom'
 import { AffiliateBadge, getBeltClass, getCertificateStatus } from './DashboardUtils'
@@ -116,10 +116,10 @@ export function StudentDashboard() {
           <CardContent>
             <div className="flex justify-between text-sm font-bold text-indigo-700 mb-2">
               <span>Progresso da Avaliação</span>
-              <span>{Object.keys(activeExam.arenaEvaluations || {}).length} / 6 itens</span>
+              <span>{Object.keys(activeExam.arenaEvaluations || {}).length} / 5 itens</span>
             </div>
             <Progress
-              value={(Object.keys(activeExam.arenaEvaluations || {}).length / 6) * 100}
+              value={(Object.keys(activeExam.arenaEvaluations || {}).length / 5) * 100}
               className="h-3"
             />
           </CardContent>
@@ -130,7 +130,7 @@ export function StudentDashboard() {
         <Alert className="bg-amber-50 border-amber-200 animate-in fade-in slide-in-from-top-2">
           <AlertCircle className="h-5 w-5 text-amber-600" />
           <AlertTitle className="text-amber-800 font-bold text-lg">
-            Comprovante Recebido!
+            Aguardando Confirmação de Pagamento
           </AlertTitle>
           <AlertDescription className="text-amber-700 mt-2">
             <p>

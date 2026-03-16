@@ -4,98 +4,125 @@ import { useAppStore } from '@/stores/useAppStore'
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Progress } from '@/components/ui/progress'
 import { toast } from '@/hooks/use-toast'
 
-const mockQuestions = [
+const amarelaQuestions = [
   {
     id: 1,
     type: 'radio',
-    text: 'O que significa a palavra Taekwondo?',
-    options: [
-      'Caminho dos pés e das mãos',
-      'Arte marcial coreana',
-      'Defesa pessoal',
-      'Luta de contato',
-    ],
-    answer: 0,
+    text: 'Sabendo-se que a Mestra responsável pela equipe é a Manuela Feliz e ela atualmente é 6º DAN de Taekwondo, como se cumprimenta um mestre em coreano?',
+    options: ['KYOSANIM KIUNHÊ', 'DJOKIONIM KIUNHÊ', 'SABONIM KIUNHÊ', 'KWANDJANIM KIUNHÊ'],
+    answer: 2,
   },
   {
     id: 2,
     type: 'radio',
-    text: 'Qual a saudação usada ao entrar no Dojang?',
-    options: ['Kiai', 'Kyong-ye', 'Charyot', 'Joon-bi'],
-    answer: 1,
+    text: 'Qual é a ordem correta da hierarquia (maior para o menor) do Taekwondo?',
+    options: [
+      'Kwandjanim - Sabonim - Kyosanim - Djokionim',
+      'Sabonim - Kwandjanim - Kyosanim - Djokionim',
+      'Djokionim - Kyosanim - Sabonim - Kwandjanim',
+      'Kwandjanim - Kyosanim - Sabonim - Djokionim',
+    ],
+    answer: 0,
   },
-  { id: 3, type: 'text', text: 'O que significa a palavra "Dojang"?' },
+  {
+    id: 3,
+    type: 'radio',
+    text: 'Qual é o significado da Faixa Amarela?',
+    options: ['Céu e Luz', 'Trovão e Vento', 'Fogo e Ar', 'Lago'],
+    answer: 0,
+  },
   {
     id: 4,
     type: 'radio',
-    text: 'O que significa "Dobok"?',
-    options: ['Uniforme de treino', 'Faixa', 'Área de luta', 'Grito de guerra'],
-    answer: 0,
+    text: 'Marque a alternativa FALSA em relação ao Poomsae.',
+    options: [
+      'Melhora a concentração',
+      'Desenvolve o equilíbrio',
+      'Melhora no paladar',
+      'Aprimora a técnica',
+    ],
+    answer: 2,
   },
   {
     id: 5,
     type: 'radio',
-    text: 'Qual a tradução de "Charyot"?',
-    options: ['Sentido / Atenção', 'Preparar', 'Saudação', 'Começar'],
+    text: 'Assinale a alternativa referente ao PRÓXIMO movimento do Poomsae TAEGUK IL JANG (após o Joon-bi).',
+    options: [
+      'Defesa embaixo (Arae Makgo) para a esquerda',
+      'Soco no meio (Momtong Jireugi)',
+      'Defesa em cima (Olgul Makgo)',
+      'Chute frontal (Ap Chagi)',
+    ],
     answer: 0,
   },
   {
     id: 6,
     type: 'radio',
-    text: 'Qual a tradução de "Joon-bi"?',
-    options: ['Preparar', 'Terminar', 'Pausar', 'Voltar'],
-    answer: 0,
-  },
-  { id: 7, type: 'text', text: 'Descreva o significado da faixa branca.' },
-  { id: 8, type: 'text', text: 'Quais são os princípios do Taekwondo?' },
-  {
-    id: 9,
-    type: 'radio',
-    text: 'Como se chama o chute frontal?',
-    options: ['Ap Chagi', 'Dollyo Chagi', 'Yeop Chagi', 'Naeryo Chagi'],
-    answer: 0,
+    text: 'Quantos movimentos possui o TAEGUK IL JANG?',
+    options: ['16', '14', '18', '20'],
+    answer: 3,
   },
   {
-    id: 10,
-    type: 'radio',
-    text: 'Como se chama o chute semicircular?',
-    options: ['Ap Chagi', 'Dollyo Chagi', 'Yeop Chagi', 'Twi Chagi'],
-    answer: 1,
+    id: 7,
+    type: 'checkbox',
+    text: 'Marque quais SÃO as técnicas de Defesa e Ataque da Faixa Amarela (Duas respostas corretas).',
+    options: ['Arae Makgo', 'Momtong Jireugi', 'Olgul Makgo', 'Sonnal Mok Chigi'],
+    answer: [0, 1],
   },
   {
-    id: 11,
+    id: 8,
     type: 'radio',
-    text: 'Qual o nome da base de caminhada (curta)?',
-    options: ['Ap Seogi', 'Ap Kubi', 'Juchum Seogi', 'Dwit Kubi'],
+    text: 'Qual é a tradução correta de MONTONG AN MAKGO?',
+    options: [
+      'Defesa para dentro com a mão contrária da perna',
+      'Defesa embaixo',
+      'Defesa em cima',
+      'Soco no rosto',
+    ],
     answer: 0,
   },
+  { id: 9, type: 'text', text: 'Descreva a aplicação - AP SEOGI, ARAE MAKGO...' },
+  { id: 10, type: 'text', text: 'Escreva a pronúncia correta da defesa de tronco para fora.' },
+  { id: 11, type: 'text', text: 'Descreva a aplicação - AP GUBI, ARAE MAKGO...' },
   {
     id: 12,
-    type: 'radio',
-    text: 'Qual o nome da base longa?',
-    options: ['Ap Kubi', 'Ap Seogi', 'Moa Seogi', 'Hakdari Seogi'],
-    answer: 0,
+    type: 'checkbox',
+    text: 'Marque quais SÃO os chutes da Faixa Amarela (Duas respostas corretas).',
+    options: ['Ap Chagi', 'Dollyo Chagi', 'Naeryo Chagi', 'Bandal Chagi'],
+    answer: [0, 1],
   },
-  { id: 13, type: 'text', text: 'Recite o Juramento do Taekwondo.' },
+  { id: 13, type: 'text', text: 'Descreva a aplicação - DWIT BAL, TIGO CHAGI' },
+  { id: 14, type: 'text', text: 'Escreva a tradução - TTWIEO DWIT BAL, AP CHAGI' },
+  { id: 15, type: 'text', text: 'Descreva a aplicação - AP BAL, AP CHAGO...' },
+  { id: 16, type: 'text', text: 'Escreva a pronúncia - AP BAL, MIREO CHAGO...' },
   {
-    id: 14,
+    id: 17,
     type: 'radio',
-    text: 'Em que país o Taekwondo foi criado?',
-    options: ['Coreia do Sul', 'Japão', 'China', 'Tailândia'],
-    answer: 0,
+    text: 'Sambo Gyeorugi - Quantidade de Ataques:',
+    options: ['1', '3', '4', '2'],
+    answer: 2,
   },
   {
-    id: 15,
+    id: 18,
     type: 'radio',
-    text: 'Qual é o alvo do soco "Momtong Jireugi"?',
-    options: ['Rosto', 'Tronco (peito/abdômen)', 'Baixo ventre', 'Pernas'],
-    answer: 1,
+    text: 'Movimentos do Sambo Gyeorugi:',
+    options: ['1', '1º ao 3º', '3º', '1º ao 5º'],
+    answer: 3,
   },
+  {
+    id: 19,
+    type: 'radio',
+    text: 'Duração da Luta:',
+    options: ['02 rds/02 min', '03 rds/03 min', '03 rds/02 min', '02 rds/03 min'],
+    answer: 2,
+  },
+  { id: 20, type: 'text', text: 'Reflexão Pessoal sobre o Taekwondo:' },
 ]
 
 export default function ExameTeorico() {
@@ -110,13 +137,14 @@ export default function ExameTeorico() {
   if (!user) return null
   const exam = exams.find((e) => e.id === id)
 
-  // Scoping: student can only take their own exam
   if (user.role === 'student' && exam?.studentId !== user.id) {
     return <Navigate to="/exames" replace />
   }
 
+  const questions = amarelaQuestions // Dynamic load based on exam.targetBelt could go here
+
   const handleNext = () => {
-    if (currentQ < mockQuestions.length - 1) {
+    if (currentQ < questions.length - 1) {
       setCurrentQ((prev) => prev + 1)
     } else {
       setFinished(true)
@@ -125,12 +153,15 @@ export default function ExameTeorico() {
 
   const handleFinish = () => {
     submitTheory(id as string, 85)
-    toast({ title: 'Prova enviada!', description: 'Aguarde a avaliação prática do seu professor.' })
+    toast({
+      title: 'Prova enviada!',
+      description: 'Aguardando Exame Prático Presencial com a Mestra.',
+    })
     navigate('/exames')
   }
 
-  const q = mockQuestions[currentQ]
-  const progress = (currentQ / mockQuestions.length) * 100
+  const q = questions[currentQ]
+  const progress = (currentQ / questions.length) * 100
 
   if (finished) {
     return (
@@ -157,7 +188,7 @@ export default function ExameTeorico() {
       <div className="space-y-2">
         <div className="flex justify-between text-sm font-medium">
           <span>
-            Questão {currentQ + 1} de {mockQuestions.length}
+            Questão {currentQ + 1} de {questions.length}
           </span>
           <span>Tempo restante: 45:00</span>
         </div>
@@ -178,7 +209,7 @@ export default function ExameTeorico() {
               {q.options?.map((opt, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center space-x-3 border p-4 rounded-lg hover:bg-slate-50 transition-colors"
+                  className="flex items-center space-x-3 border p-4 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   <RadioGroupItem value={idx.toString()} id={`r-${idx}`} />
                   <Label htmlFor={`r-${idx}`} className="text-base flex-1 cursor-pointer">
@@ -187,6 +218,34 @@ export default function ExameTeorico() {
                 </div>
               ))}
             </RadioGroup>
+          ) : q.type === 'checkbox' ? (
+            <div className="space-y-4 mt-4">
+              {q.options?.map((opt, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center space-x-3 border p-4 rounded-lg hover:bg-slate-50 transition-colors"
+                >
+                  <Checkbox
+                    id={`c-${idx}`}
+                    checked={(answers[q.id] || []).includes(idx)}
+                    onCheckedChange={(c) => {
+                      const curr = answers[q.id] || []
+                      if (c) {
+                        setAnswers((prev) => ({ ...prev, [q.id]: [...curr, idx] }))
+                      } else {
+                        setAnswers((prev) => ({
+                          ...prev,
+                          [q.id]: curr.filter((v: number) => v !== idx),
+                        }))
+                      }
+                    }}
+                  />
+                  <Label htmlFor={`c-${idx}`} className="text-base flex-1 cursor-pointer">
+                    {opt}
+                  </Label>
+                </div>
+              ))}
+            </div>
           ) : (
             <Textarea
               className="min-h-[200px] mt-4 text-base"
@@ -205,7 +264,7 @@ export default function ExameTeorico() {
             Anterior
           </Button>
           <Button onClick={handleNext}>
-            {currentQ === mockQuestions.length - 1 ? 'Finalizar Prova' : 'Próxima'}
+            {currentQ === questions.length - 1 ? 'Finalizar Prova' : 'Próxima'}
           </Button>
         </CardFooter>
       </Card>
