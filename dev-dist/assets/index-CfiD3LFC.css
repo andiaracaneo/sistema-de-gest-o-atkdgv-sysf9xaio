@@ -932,10 +932,6 @@ body{
   margin-left: 0.5rem;
 }
 
-.ml-6{
-  margin-left: 1.5rem;
-}
-
 .ml-auto{
   margin-left: auto;
 }
@@ -1675,10 +1671,6 @@ body{
   list-style-type: decimal;
 }
 
-.list-disc{
-  list-style-type: disc;
-}
-
 .list-none{
   list-style-type: none;
 }
@@ -2127,6 +2119,11 @@ body{
 .border-indigo-50{
   --tw-border-opacity: 1;
   border-color: rgb(238 242 255 / var(--tw-border-opacity, 1));
+}
+
+.border-indigo-600{
+  --tw-border-opacity: 1;
+  border-color: rgb(79 70 229 / var(--tw-border-opacity, 1));
 }
 
 .border-input{
@@ -2665,6 +2662,10 @@ body{
   padding: 0px;
 }
 
+.p-0\.5{
+  padding: 0.125rem;
+}
+
 .p-1{
   padding: 0.25rem;
 }
@@ -2840,6 +2841,10 @@ body{
 
 .pl-2\.5{
   padding-left: 0.625rem;
+}
+
+.pl-3{
+  padding-left: 0.75rem;
 }
 
 .pl-4{
@@ -3879,6 +3884,11 @@ body{
   background-color: rgb(220 252 231 / var(--tw-bg-opacity, 1));
 }
 
+.hover\:bg-green-50:hover{
+  --tw-bg-opacity: 1;
+  background-color: rgb(240 253 244 / var(--tw-bg-opacity, 1));
+}
+
 .hover\:bg-green-600:hover{
   --tw-bg-opacity: 1;
   background-color: rgb(22 163 74 / var(--tw-bg-opacity, 1));
@@ -3922,6 +3932,11 @@ body{
 
 .hover\:bg-primary\/90:hover{
   background-color: hsl(var(--primary) / 0.9);
+}
+
+.hover\:bg-red-100:hover{
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 226 226 / var(--tw-bg-opacity, 1));
 }
 
 .hover\:bg-red-50:hover{
@@ -4018,6 +4033,11 @@ body{
 
 .hover\:text-primary:hover{
   color: hsl(var(--primary));
+}
+
+.hover\:text-red-500:hover{
+  --tw-text-opacity: 1;
+  color: rgb(239 68 68 / var(--tw-text-opacity, 1));
 }
 
 .hover\:text-red-700:hover{

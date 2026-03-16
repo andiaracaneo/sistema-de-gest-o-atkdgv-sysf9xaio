@@ -102,7 +102,6 @@ export function StudentDashboard() {
         </div>
       </div>
 
-      {/* Automated Status Messaging System for Exams */}
       {activeExam?.status === 'authorized_for_payment' && (
         <Alert className="bg-blue-50 border-blue-200 animate-in fade-in slide-in-from-top-2">
           <CheckSquare className="h-5 w-5 text-blue-600" />

@@ -24,7 +24,6 @@ export default function Avaliacao() {
 
   if (!exam || !user) return <div>Exame não encontrado</div>
 
-  // Scoping protection: only teachers, admins, and masters can evaluate
   if (user.role === 'student') {
     return <Navigate to="/exames" replace />
   }
@@ -46,16 +45,17 @@ export default function Avaliacao() {
 
     evaluateExam(exam.id, avg, obs, approved, criteriaDetails)
     toast({
-      title: approved ? 'Aluno Aprovado!' : 'Aluno Reprovado',
-      description: 'Resultado salvo com sucesso no sistema.',
+      title: approved ? 'Avaliação Concluída' : 'Aluno Reprovado',
+      description: approved
+        ? 'O aluno foi liberado para realizar o pagamento.'
+        : 'Resultado salvo com sucesso no sistema.',
     })
 
-    // Simulate Automated WhatsApp Notifications
     if (approved) {
       setTimeout(() => {
         toast({
           title: 'Notificação Enviada (WhatsApp)',
-          description: `Mensagem enviada para ${exam.studentName} informando aprovação.`,
+          description: `Mensagem enviada para ${exam.studentName} informando aprovação técnica.`,
           className: 'bg-green-50 border-green-200 text-green-800',
         })
       }, 500)
@@ -90,12 +90,19 @@ export default function Avaliacao() {
               <CardTitle className="text-2xl">{exam.studentName}</CardTitle>
               <p className="text-muted-foreground mt-1">Exame para faixa {exam.targetBelt}</p>
             </div>
-            <div className="text-right">
-              <span className="text-sm text-slate-500 block">Nota Teórica</span>
-              <span className="text-2xl font-bold text-primary">
-                {exam.theoreticalScore || 0} / 100
-              </span>
-            </div>
+            {exam.status === 'pending_technical_approval' ? (
+              <div className="text-right">
+                <span className="text-sm text-slate-500 block">Fase de Avaliação</span>
+                <span className="text-xl font-bold text-primary">Técnica Inicial</span>
+              </div>
+            ) : (
+              <div className="text-right">
+                <span className="text-sm text-slate-500 block">Nota Teórica</span>
+                <span className="text-2xl font-bold text-primary">
+                  {exam.theoreticalScore || 0} / 100
+                </span>
+              </div>
+            )}
           </div>
         </CardHeader>
         <CardContent className="space-y-8 pt-8">
@@ -163,7 +170,9 @@ export default function Avaliacao() {
             className="bg-green-600 hover:bg-green-700 text-white w-full shadow-sm"
             onClick={() => handleSave(true)}
           >
-            Aprovar Aluno
+            {exam.status === 'pending_technical_approval'
+              ? 'Aprovar para Pagamento'
+              : 'Aprovar Aluno'}
           </Button>
         </CardFooter>
       </Card>

@@ -95,10 +95,18 @@ export const getNextBelt = (current: string): Belt | null => {
   return map[current] || null
 }
 
+const STEPS = [
+  { label: 'Cadastro Realizado', idx: 0 },
+  { label: 'Aguardando Professor', idx: 1 },
+  { label: 'Pagamento Pendente', idx: 2 },
+  { label: 'Pgto em Análise', idx: 3 },
+  { label: 'Exame Liberado', idx: 4 },
+]
+
 const getStep = (status: ExamStatus) => {
-  if (['invited', 'pending_technical_approval'].includes(status)) return 0
-  if (status === 'authorized_for_payment') return 1
-  if (status === 'payment_under_review') return 2
+  if (status === 'pending_technical_approval') return 1
+  if (status === 'authorized_for_payment') return 2
+  if (status === 'payment_under_review') return 3
   if (
     [
       'theory_unlocked',
@@ -109,20 +117,12 @@ const getStep = (status: ExamStatus) => {
       'rejected',
     ].includes(status)
   )
-    return 3
+    return 4
   return 0
 }
 
-const STEPS = [
-  { label: 'Inscrição', idx: 0 },
-  { label: 'Aprov. Mestre', idx: 1 },
-  { label: 'Pgto Enviado', idx: 2 },
-  { label: 'Exame Liberado', idx: 3 },
-]
-
 export default function Exames() {
-  const { user, users, exams, inviteExam, authorizeForExam, requestExam, registerPayment } =
-    useAppStore()
+  const { user, users, exams, inviteExam, requestExam, registerPayment } = useAppStore()
   const navigate = useNavigate()
 
   const [inviteOpen, setInviteOpen] = useState(false)
@@ -369,16 +369,20 @@ export default function Exames() {
                   <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-indigo-200 -z-10 rounded-full" />
                   <div
                     className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-indigo-600 -z-10 rounded-full transition-all duration-500"
-                    style={{ width: `${(getStep(activeExam.status) / 3) * 100}%` }}
+                    style={{ width: `${(getStep(activeExam.status) / 4) * 100}%` }}
                   />
 
                   {STEPS.map((step, idx) => {
-                    const isCompleted = getStep(activeExam.status) >= idx
-                    const isCurrent = getStep(activeExam.status) === idx
+                    const currentStep = getStep(activeExam.status)
+                    const isTheoryDone = activeExam.status === 'theory_done'
+                    const isCompleted =
+                      currentStep > idx || (currentStep === 4 && idx === 4 && isTheoryDone)
+                    const isCurrent = currentStep === idx && !isCompleted
+
                     return (
-                      <div key={idx} className="flex flex-col items-center">
+                      <div key={idx} className="flex flex-col items-center relative">
                         <div
-                          className={`w-8 h-8 rounded-full flex items-center justify-center border-4 transition-colors duration-300 ${isCompleted ? 'bg-indigo-600 border-indigo-100' : 'bg-white border-indigo-200'}`}
+                          className={`w-8 h-8 rounded-full flex items-center justify-center border-4 transition-colors duration-300 relative z-10 ${isCompleted ? 'bg-indigo-600 border-indigo-100' : isCurrent ? 'bg-white border-indigo-600' : 'bg-white border-indigo-200'}`}
                         >
                           {isCompleted && <CheckCircle2 className="w-5 h-5 text-white" />}
                         </div>
@@ -395,34 +399,29 @@ export default function Exames() {
 
               <div className="p-6 sm:p-8 mt-6">
                 {/* State 1: Not Approved */}
-                {getStep(activeExam.status) === 0 && (
+                {getStep(activeExam.status) <= 1 && (
                   <Alert
                     variant="destructive"
                     className="bg-red-50 border-red-200 text-red-800 shadow-sm"
                   >
                     <AlertCircle className="w-5 h-5 text-red-600" />
                     <AlertTitle className="text-lg font-bold">
-                      Seu exame ainda não foi liberado pelo professor/administrativo.
+                      Aguardando Avaliação do Professor
                     </AlertTitle>
                     <AlertDescription className="mt-3 text-base">
                       <p>
-                        Para prosseguir e acessar os materiais de prova, as seguintes etapas
-                        precisam ser concluídas:
+                        Para prosseguir para o pagamento e acessar os materiais de prova, o seu
+                        professor precisa realizar a avaliação técnica.
                       </p>
-                      <ul className="list-disc ml-6 mt-3 space-y-1 font-medium">
-                        <li>Avaliação técnica do seu professor</li>
-                        <li>Envio e validação do pagamento da taxa</li>
-                      </ul>
                       <p className="mt-4 text-sm opacity-80">
-                        Você receberá uma notificação assim que seu professor autorizar o próximo
-                        passo.
+                        Você receberá uma notificação assim que ele autorizar.
                       </p>
                     </AlertDescription>
                   </Alert>
                 )}
 
                 {/* State 2: Payment Phase */}
-                {getStep(activeExam.status) === 1 && (
+                {getStep(activeExam.status) === 2 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
                     <div className="flex gap-4 p-4 rounded-lg border bg-green-50 border-green-200">
                       <ShieldCheck className="w-8 h-8 text-green-600 shrink-0" />
@@ -492,7 +491,7 @@ export default function Exames() {
                             onChange={(e) => setReceiptFile(e.target.files?.[0] || null)}
                           />
                           <UploadCloud className="h-8 w-8 mb-2 text-indigo-400" />
-                          <span className="font-semibold text-indigo-700 text-sm">
+                          <span className="font-semibold text-indigo-700 text-sm text-center px-4">
                             {receiptFile ? receiptFile.name : 'Clique ou arraste o arquivo aqui'}
                           </span>
                         </div>
@@ -509,7 +508,7 @@ export default function Exames() {
                 )}
 
                 {/* State 3: Payment Under Review */}
-                {getStep(activeExam.status) === 2 && (
+                {getStep(activeExam.status) === 3 && (
                   <Alert className="bg-amber-50 border-amber-200 py-6 text-center flex flex-col items-center animate-in zoom-in-95">
                     <Clock className="w-10 h-10 text-amber-500 mb-3" />
                     <AlertTitle className="text-xl font-bold text-amber-800">
@@ -524,17 +523,21 @@ export default function Exames() {
                 )}
 
                 {/* State 4: Exam Released */}
-                {getStep(activeExam.status) === 3 && (
+                {getStep(activeExam.status) >= 4 && (
                   <div className="space-y-6 animate-in fade-in">
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-xl border bg-green-50 border-green-200 shadow-sm">
                       <div className="flex items-center gap-4">
                         <CheckCircle2 className="w-10 h-10 text-green-600 shrink-0" />
                         <div>
                           <h4 className="font-bold text-green-800 text-xl">
-                            Exame Oficialmente Liberado!
+                            {activeExam.status === 'theory_done'
+                              ? 'Prova Enviada com Sucesso!'
+                              : 'Exame Oficialmente Liberado!'}
                           </h4>
                           <p className="text-green-700 font-medium">
-                            Sua inscrição foi confirmada com sucesso.
+                            {activeExam.status === 'theory_done'
+                              ? 'Aguardando avaliação final da Mestra.'
+                              : 'Sua inscrição foi confirmada com sucesso.'}
                           </p>
                         </div>
                       </div>
@@ -544,14 +547,16 @@ export default function Exames() {
                           className="flex-1 bg-white"
                           onClick={() => setShowInfo(true)}
                         >
-                          Ver informações do exame
+                          Ver informações
                         </Button>
-                        <Button
-                          onClick={() => navigate(`/exames/teorico/${activeExam.id}`)}
-                          className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md"
-                        >
-                          Acessar Prova Teórica
-                        </Button>
+                        {activeExam.status === 'theory_unlocked' && (
+                          <Button
+                            onClick={() => navigate(`/exames/teorico/${activeExam.id}`)}
+                            className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md"
+                          >
+                            Acessar Prova Teórica
+                          </Button>
+                        )}
                       </div>
                     </div>
 
@@ -645,7 +650,7 @@ export default function Exames() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="text-green-700 border-green-200"
+                        className="text-green-700 border-green-200 hover:bg-green-50"
                         onClick={() => generateCertificate(exam)}
                       >
                         <Award className="w-4 h-4 mr-1.5" /> Certificado
@@ -766,22 +771,21 @@ export default function Exames() {
                     {exam.status === 'pending_technical_approval' && user.role === 'teacher' && (
                       <Button
                         size="sm"
-                        onClick={() => authorizeForExam(exam.id)}
+                        onClick={() => navigate(`/exames/avaliar/${exam.id}`)}
                         className="bg-indigo-600 hover:bg-indigo-700"
                       >
-                        Aprovar (Técnico)
+                        <ClipboardEdit className="w-4 h-4 mr-1.5" /> Avaliar (Técnico)
                       </Button>
                     )}
-                    {exam.status === 'theory_done' &&
-                      ['teacher', 'admin', 'master'].includes(user.role) && (
-                        <Button
-                          size="sm"
-                          onClick={() => navigate(`/exames/avaliar/${exam.id}`)}
-                          className="bg-indigo-600 hover:bg-indigo-700 ml-2 shadow-sm"
-                        >
-                          <ClipboardEdit className="w-4 h-4 mr-1.5" /> Avaliar Prática
-                        </Button>
-                      )}
+                    {exam.status === 'theory_done' && ['master'].includes(user.role) && (
+                      <Button
+                        size="sm"
+                        onClick={() => navigate(`/master-evaluation`)}
+                        className="bg-indigo-600 hover:bg-indigo-700 ml-2 shadow-sm"
+                      >
+                        <Award className="w-4 h-4 mr-1.5" /> Painel da Mestra
+                      </Button>
+                    )}
                     {exam.status === 'approved' && (
                       <Button
                         size="sm"

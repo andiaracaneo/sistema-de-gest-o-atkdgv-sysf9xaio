@@ -35,6 +35,7 @@ interface AppState {
   instructors: string[]
   technicalGuides: TechnicalGuide[]
   addInstructor: (name: string) => void
+  removeInstructor: (name: string) => void
   addTechnicalGuide: (guide: Omit<TechnicalGuide, 'id'>) => void
   login: (email: string, password?: string) => LoginResult
   loginWithId: (id: string) => LoginResult
@@ -49,6 +50,7 @@ interface AppState {
   requestExam: (studentId: string, currentBelt: Belt, targetBelt: Belt) => void
   registerPayment: (examId: string) => void
   verifyPayment: (paymentId: string) => void
+  rejectPayment: (paymentId: string) => void
   submitTheory: (examId: string, score: number) => void
   evaluateExam: (
     examId: string,
@@ -374,6 +376,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   ])
 
   const addInstructor = (name: string) => setInstructors((prev) => [...prev, name])
+  const removeInstructor = (name: string) =>
+    setInstructors((prev) => prev.filter((i) => i !== name))
 
   const addTechnicalGuide = (guide: Omit<TechnicalGuide, 'id'>) =>
     setTechnicalGuides((prev) => [...prev, { ...guide, id: `g${Date.now()}` }])
@@ -575,7 +579,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       currentBelt,
       targetBelt,
       status: 'pending_technical_approval',
-      date: '2025-06-29', // Default to 2nd Exam 2025 Date
+      date: '2025-06-29',
     }
     setExams((prev) => [...prev, newExam])
     toast({
@@ -607,6 +611,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   }
 
+  const rejectPayment = (paymentId: string) => {
+    const payment = payments.find((p) => p.id === paymentId)
+    if (payment) {
+      updateExamStatus(payment.examId, 'authorized_for_payment')
+    }
+    setPayments((prev) => prev.filter((p) => p.id !== paymentId))
+  }
+
   const submitTheory = (examId: string, score: number) =>
     updateExamStatus(examId, 'theory_done', { theoreticalScore: score })
 
@@ -616,12 +628,31 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     obs: string,
     approved: boolean,
     criteriaDetails?: Record<string, CriterionEvaluation>,
-  ) =>
-    updateExamStatus(examId, approved ? 'approved' : 'rejected', {
-      practicalScore,
-      observations: obs,
-      ...(criteriaDetails ? { criteriaDetails } : {}),
-    })
+  ) => {
+    setExams((prev) =>
+      prev.map((e) => {
+        if (e.id === examId) {
+          const nextStatus =
+            e.status === 'pending_technical_approval'
+              ? approved
+                ? 'authorized_for_payment'
+                : 'rejected'
+              : approved
+                ? 'approved'
+                : 'rejected'
+
+          return {
+            ...e,
+            status: nextStatus as ExamStatus,
+            practicalScore,
+            observations: obs,
+            ...(criteriaDetails ? { criteriaDetails } : {}),
+          }
+        }
+        return e
+      }),
+    )
+  }
 
   const authorizeForExam = (examId: string) => updateExamStatus(examId, 'authorized_for_payment')
 
@@ -730,6 +761,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         instructors,
         technicalGuides,
         addInstructor,
+        removeInstructor,
         addTechnicalGuide,
         login,
         loginWithId,
@@ -740,6 +772,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         requestExam,
         registerPayment,
         verifyPayment,
+        rejectPayment,
         submitTheory,
         evaluateExam,
         authorizeForExam,

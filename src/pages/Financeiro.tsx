@@ -11,12 +11,12 @@ import {
 } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Check, Clock, ShieldCheck, AlertTriangle } from 'lucide-react'
+import { Check, Clock, ShieldCheck, AlertTriangle, X } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { toast } from '@/hooks/use-toast'
 
 export default function Financeiro() {
-  const { user, payments, verifyPayment } = useAppStore()
+  const { user, payments, verifyPayment, rejectPayment } = useAppStore()
 
   if (user?.role !== 'admin') {
     return <Navigate to="/dashboard" replace />
@@ -29,6 +29,16 @@ export default function Financeiro() {
     toast({
       title: 'Pagamento Confirmado',
       description: 'A prova teórica foi liberada automaticamente para o aluno.',
+      className: 'bg-green-50 border-green-200 text-green-800',
+    })
+  }
+
+  const handleReject = (id: string) => {
+    rejectPayment(id)
+    toast({
+      title: 'Pagamento Recusado',
+      description: 'O comprovante foi invalidado e o aluno notificado para enviar um novo.',
+      variant: 'destructive',
     })
   }
 
@@ -99,7 +109,7 @@ export default function Financeiro() {
                 <TableHead>Aluno</TableHead>
                 <TableHead>Valor</TableHead>
                 <TableHead>Status do Comprovante</TableHead>
-                <TableHead className="text-right">Ação de Liberação</TableHead>
+                <TableHead className="text-right">Ações de Liberação</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -127,13 +137,24 @@ export default function Financeiro() {
                   </TableCell>
                   <TableCell className="text-right">
                     {p.status === 'pending' && (
-                      <Button
-                        size="sm"
-                        onClick={() => handleVerify(p.id)}
-                        className="bg-green-600 hover:bg-green-700"
-                      >
-                        Confirmar e Liberar Prova
-                      </Button>
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleReject(p.id)}
+                          className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 px-2"
+                          title="Recusar Comprovante"
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={() => handleVerify(p.id)}
+                          className="bg-green-600 hover:bg-green-700 px-3"
+                        >
+                          <Check className="w-4 h-4 mr-1.5" /> Confirmar
+                        </Button>
+                      </div>
                     )}
                   </TableCell>
                 </TableRow>

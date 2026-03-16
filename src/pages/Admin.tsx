@@ -36,7 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { ShieldAlert, BookOpen, UserPlus, UploadCloud } from 'lucide-react'
+import { ShieldAlert, BookOpen, UserPlus, UploadCloud, X } from 'lucide-react'
 import { StudentList } from '@/components/StudentList'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { GuideCategory } from '@/types'
@@ -63,6 +63,7 @@ export default function Admin() {
     users,
     instructors,
     addInstructor,
+    removeInstructor,
     technicalGuides,
     addTechnicalGuide,
     approveAdmin,
@@ -91,6 +92,14 @@ export default function Admin() {
     toast({
       title: 'Professor Adicionado',
       description: 'O nome já está disponível na lista de seleção.',
+    })
+  }
+
+  const handleRemoveInstructor = (name: string) => {
+    removeInstructor(name)
+    toast({
+      title: 'Professor Removido',
+      description: 'O professor não aparecerá mais na lista de opções.',
     })
   }
 
@@ -346,7 +355,8 @@ export default function Admin() {
                 <UserPlus className="w-5 h-5 text-primary" /> Gerenciar Professores
               </CardTitle>
               <CardDescription>
-                Adicione novos professores à lista oficial para que possam se registrar.
+                Adicione novos professores à lista oficial para que possam se registrar e aparecer
+                na lista de escolha dos alunos.
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
@@ -373,9 +383,16 @@ export default function Admin() {
                     <Badge
                       key={i}
                       variant="secondary"
-                      className="bg-slate-100 text-slate-800 hover:bg-slate-200 px-3 py-1.5 font-medium border border-slate-200"
+                      className="bg-slate-100 text-slate-800 hover:bg-slate-200 pl-3 pr-1 py-1.5 font-medium border border-slate-200 flex items-center gap-1.5 transition-colors"
                     >
                       {inst}
+                      <button
+                        onClick={() => handleRemoveInstructor(inst)}
+                        className="text-slate-400 hover:text-red-500 hover:bg-red-100 rounded-full p-0.5 transition-colors"
+                        title="Remover Professor"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
                     </Badge>
                   ))}
                 </div>

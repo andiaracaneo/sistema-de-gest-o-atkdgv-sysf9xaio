@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useAppStore } from '@/stores/useAppStore'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -16,14 +16,28 @@ export function TaekwondoQuiz() {
   if (!user || !user.gamification) return null
   const { quizStreak, lastQuizDate } = user.gamification
 
+  // Implement 1-attempt-per-day logic specifically
   const todayStr = new Date().toISOString().split('T')[0]
   const alreadyAnswered = lastQuizDate === todayStr
+
+  // Use a pseudo-random daily question based on the day to ensure it's "1 per day"
+  const dailyQuestionIndex = useMemo(() => {
+    const dayOfYear = Math.floor(
+      (new Date().getTime() - new Date(new Date().getFullYear(), 0, 0).getTime()) /
+        1000 /
+        60 /
+        60 /
+        24,
+    )
+    return dayOfYear % QUIZ_QUESTIONS.length
+  }, [])
+
+  const q = QUIZ_QUESTIONS[dailyQuestionIndex]
 
   const handleSelect = (idx: number) => {
     if (feedback !== null || alreadyAnswered) return
     setSelected(idx)
 
-    const q = QUIZ_QUESTIONS[current]
     const isCorrect = idx === q.a
     setFeedback(isCorrect ? 'correct' : 'wrong')
 
@@ -44,14 +58,10 @@ export function TaekwondoQuiz() {
           variant: 'destructive',
         })
       }
-
       setFeedback(null)
       setSelected(null)
-      setCurrent((p) => (p + 1) % QUIZ_QUESTIONS.length)
     }, 1800)
   }
-
-  const q = QUIZ_QUESTIONS[current]
 
   if (alreadyAnswered) {
     return (
@@ -65,8 +75,8 @@ export function TaekwondoQuiz() {
           </div>
           <h3 className="text-xl font-bold text-green-800 mb-2">Quiz diário concluído!</h3>
           <p className="text-sm text-green-700 max-w-[250px]">
-            Você já testou seus conhecimentos hoje. Volte amanhã para um novo desafio e ganhar mais
-            pontos!
+            Você já testou seus conhecimentos hoje. Volte amanhã para um novo desafio (1 tentativa
+            por dia) e ganhar mais pontos!
           </p>
         </CardContent>
       </Card>
@@ -82,7 +92,7 @@ export function TaekwondoQuiz() {
         <div className="flex justify-between items-center z-10 relative">
           <CardTitle className="text-lg flex items-center gap-2">
             <BrainCircuit className="w-5 h-5 text-primary" />
-            Quiz Interativo (1 por dia)
+            Quiz Interativo Diário
           </CardTitle>
           <Badge variant="secondary" className="bg-orange-100 text-orange-700 flex gap-1">
             <Flame className="w-3 h-3" /> Streak: {quizStreak}
