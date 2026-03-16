@@ -55,6 +55,7 @@ interface AppState {
     practicalScore: number,
     observations: string,
     approved: boolean,
+    criteriaDetails?: Record<string, CriterionEvaluation>,
   ) => void
   authorizeForExam: (examId: string) => void
   masterEvaluateExam: (
@@ -608,10 +609,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const submitTheory = (examId: string, score: number) =>
     updateExamStatus(examId, 'theory_done', { theoreticalScore: score })
-  const evaluateExam = (examId: string, practicalScore: number, obs: string, approved: boolean) =>
+
+  const evaluateExam = (
+    examId: string,
+    practicalScore: number,
+    obs: string,
+    approved: boolean,
+    criteriaDetails?: Record<string, CriterionEvaluation>,
+  ) =>
     updateExamStatus(examId, approved ? 'approved' : 'rejected', {
       practicalScore,
       observations: obs,
+      ...(criteriaDetails ? { criteriaDetails } : {}),
     })
 
   const authorizeForExam = (examId: string) => updateExamStatus(examId, 'authorized_for_payment')

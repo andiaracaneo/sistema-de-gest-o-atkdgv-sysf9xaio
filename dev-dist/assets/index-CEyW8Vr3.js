@@ -25564,9 +25564,10 @@ var AppProvider = ({ children }) => {
 		if (payment) updateExamStatus(payment.examId, "theory_unlocked");
 	};
 	const submitTheory = (examId, score) => updateExamStatus(examId, "theory_done", { theoreticalScore: score });
-	const evaluateExam = (examId, practicalScore, obs, approved) => updateExamStatus(examId, approved ? "approved" : "rejected", {
+	const evaluateExam = (examId, practicalScore, obs, approved, criteriaDetails) => updateExamStatus(examId, approved ? "approved" : "rejected", {
 		practicalScore,
-		observations: obs
+		observations: obs,
+		...criteriaDetails ? { criteriaDetails } : {}
 	});
 	const authorizeForExam = (examId) => updateExamStatus(examId, "authorized_for_payment");
 	const masterEvaluateExam = (examId, criteriaDetails, approved) => {
@@ -32613,6 +32614,7 @@ AlertDescription.displayName = "AlertDescription";
 var orderedBelts = [
 	"Kids Branca",
 	"Kids Amarela",
+	"Kids Verde",
 	"Kids Azul",
 	"Kids Vermelha",
 	"Branca",
@@ -32668,11 +32670,11 @@ var getCertificateStatus = (date) => {
 	};
 };
 var AffiliateBadge = ({ code }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-	"data-uid": "src/components/dashboard/DashboardUtils.tsx:51:3",
+	"data-uid": "src/components/dashboard/DashboardUtils.tsx:52:3",
 	"data-prohibitions": "[editContent]",
 	className: "inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-md font-mono text-sm border border-primary/20 mt-2 mb-6",
 	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-		"data-uid": "src/components/dashboard/DashboardUtils.tsx:52:5",
+		"data-uid": "src/components/dashboard/DashboardUtils.tsx:53:5",
 		"data-prohibitions": "[]",
 		className: "font-semibold uppercase text-xs tracking-wider",
 		children: "Cód. Filiado:"
@@ -63325,23 +63327,25 @@ function Settings() {
 }
 //#endregion
 //#region src/pages/Exames.tsx
-var BELT_SEQUENCE = [
-	"Kids Branca",
-	"Kids Amarela",
-	"Kids Azul",
-	"Kids Vermelha",
-	"Branca",
-	"Amarela",
-	"Amarela Ponta Verde",
-	"Verde",
-	"Verde Ponta Azul",
-	"Azul",
-	"Azul Ponta Vermelha",
-	"Vermelha",
-	"Vermelha Ponta Preta",
-	"Candidato a Faixa Preta",
-	"Preta"
-];
+var getNextBelt = (current) => {
+	return {
+		"Kids Branca": "Kids Amarela",
+		"Kids Amarela": "Kids Verde",
+		"Kids Verde": "Kids Azul",
+		"Kids Azul": "Kids Vermelha",
+		"Kids Vermelha": "Amarela",
+		Branca: "Amarela",
+		Amarela: "Amarela Ponta Verde",
+		"Amarela Ponta Verde": "Verde",
+		Verde: "Verde Ponta Azul",
+		"Verde Ponta Azul": "Azul",
+		Azul: "Azul Ponta Vermelha",
+		"Azul Ponta Vermelha": "Vermelha",
+		Vermelha: "Vermelha Ponta Preta",
+		"Vermelha Ponta Preta": "Candidato a Faixa Preta",
+		"Candidato a Faixa Preta": "Preta"
+	}[current] || null;
+};
 var getStep = (status) => {
 	if (["invited", "pending_technical_approval"].includes(status)) return 0;
 	if (status === "authorized_for_payment") return 1;
@@ -63379,18 +63383,26 @@ function Exames() {
 	const navigate = useNavigate();
 	const [inviteOpen, setInviteOpen] = (0, import_react.useState)(false);
 	const [selectedStudent, setSelectedStudent] = (0, import_react.useState)("");
-	const [selectedBelt, setSelectedBelt] = (0, import_react.useState)("");
 	const [requestOpen, setRequestOpen] = (0, import_react.useState)(false);
-	const [targetBelt, setTargetBelt] = (0, import_react.useState)("");
 	const [receiptFile, setReceiptFile] = (0, import_react.useState)(null);
 	const [showInfo, setShowInfo] = (0, import_react.useState)(false);
 	if (!user) return null;
 	const handleInvite = () => {
-		if (!selectedStudent || !selectedBelt) return;
-		inviteExam(selectedStudent, selectedBelt);
+		if (!selectedStudent) return;
+		const student = users.find((u) => u.id === selectedStudent);
+		if (!student) return;
+		const nextBelt = getNextBelt(student.belt || "Branca");
+		if (!nextBelt) {
+			toast$1({
+				title: "Atenção",
+				description: "O aluno não possui próxima graduação disponível no sistema.",
+				variant: "destructive"
+			});
+			return;
+		}
+		inviteExam(selectedStudent, nextBelt);
 		setInviteOpen(false);
 		setSelectedStudent("");
-		setSelectedBelt("");
 		toast$1({
 			title: "Convite enviado!",
 			description: "O aluno foi notificado com sucesso no sistema."
@@ -63405,8 +63417,9 @@ function Exames() {
 			});
 			return;
 		}
-		if (!targetBelt) return;
-		requestExam(user.id, user.belt || "Branca", targetBelt);
+		const nextBelt = getNextBelt(user.belt || "Branca");
+		if (!nextBelt) return;
+		requestExam(user.id, user.belt || "Branca", nextBelt);
 		setRequestOpen(false);
 	};
 	const handleUploadPayment = (examId) => {
@@ -63530,7 +63543,7 @@ function Exames() {
 			variant: "outline"
 		};
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-			"data-uid": "src/pages/Exames.tsx:241:12",
+			"data-uid": "src/pages/Exames.tsx:273:12",
 			"data-prohibitions": "[editContent]",
 			variant: mapped.variant,
 			children: mapped.label
@@ -63541,128 +63554,115 @@ function Exames() {
 		const activeExam = myExams.find((e) => !["approved", "rejected"].includes(e.status));
 		const historyExams = myExams.filter((e) => ["approved", "rejected"].includes(e.status));
 		const canRequest = (user.birthDate ? (/* @__PURE__ */ new Date()).getFullYear() - new Date(user.birthDate).getFullYear() : 99) >= 3;
+		const nextBelt = getNextBelt(user.belt || "Branca");
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			"data-uid": "src/pages/Exames.tsx:255:7",
+			"data-uid": "src/pages/Exames.tsx:288:7",
 			"data-prohibitions": "[editContent]",
 			className: "space-y-6 max-w-4xl mx-auto pb-10",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/pages/Exames.tsx:256:9",
+					"data-uid": "src/pages/Exames.tsx:289:9",
 					"data-prohibitions": "[editContent]",
 					className: "flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						"data-uid": "src/pages/Exames.tsx:257:11",
+						"data-uid": "src/pages/Exames.tsx:290:11",
 						"data-prohibitions": "[]",
 						className: "text-2xl font-bold tracking-tight",
 						children: "Módulo Exame de Faixa"
 					}), !activeExam && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, {
-						"data-uid": "src/pages/Exames.tsx:259:13",
+						"data-uid": "src/pages/Exames.tsx:292:13",
 						"data-prohibitions": "[editContent]",
 						open: requestOpen,
 						onOpenChange: setRequestOpen,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTrigger, {
-							"data-uid": "src/pages/Exames.tsx:260:15",
+							"data-uid": "src/pages/Exames.tsx:293:15",
 							"data-prohibitions": "[]",
 							asChild: true,
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-								"data-uid": "src/pages/Exames.tsx:261:17",
+								"data-uid": "src/pages/Exames.tsx:294:17",
 								"data-prohibitions": "[]",
 								className: "gap-2 bg-indigo-600 hover:bg-indigo-700 text-white",
-								disabled: !canRequest,
+								disabled: !canRequest || !nextBelt,
 								title: !canRequest ? "Apenas para alunos acima de 3 anos" : "",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPen, {
-									"data-uid": "src/pages/Exames.tsx:266:19",
+									"data-uid": "src/pages/Exames.tsx:299:19",
 									"data-prohibitions": "[editContent]",
 									className: "w-4 h-4"
 								}), " Solicitar Exame"]
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-							"data-uid": "src/pages/Exames.tsx:269:15",
+							"data-uid": "src/pages/Exames.tsx:302:15",
 							"data-prohibitions": "[editContent]",
 							className: "sm:max-w-[425px]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
-									"data-uid": "src/pages/Exames.tsx:270:17",
+									"data-uid": "src/pages/Exames.tsx:303:17",
 									"data-prohibitions": "[]",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-										"data-uid": "src/pages/Exames.tsx:271:19",
+										"data-uid": "src/pages/Exames.tsx:304:19",
 										"data-prohibitions": "[]",
 										children: "Solicitação de Exame"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogDescription, {
-										"data-uid": "src/pages/Exames.tsx:272:19",
+										"data-uid": "src/pages/Exames.tsx:305:19",
 										"data-prohibitions": "[]",
-										children: "Informe a graduação pretendida. O seu professor fará a avaliação técnica para autorizar sua participação."
+										children: "Verifique sua faixa atual e a próxima graduação. O sistema define a evolução com base nas regras da ATKDGV."
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/pages/Exames.tsx:277:17",
-									"data-prohibitions": "[editContent]",
+								nextBelt ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									"data-uid": "src/pages/Exames.tsx:311:19",
+									"data-prohibitions": "[]",
 									className: "grid gap-4 py-4",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										"data-uid": "src/pages/Exames.tsx:278:19",
+										"data-uid": "src/pages/Exames.tsx:312:21",
 										"data-prohibitions": "[]",
 										className: "space-y-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-											"data-uid": "src/pages/Exames.tsx:279:21",
+											"data-uid": "src/pages/Exames.tsx:313:23",
 											"data-prohibitions": "[]",
 											children: "Sua Faixa Atual"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-											"data-uid": "src/pages/Exames.tsx:280:21",
+											"data-uid": "src/pages/Exames.tsx:314:23",
 											"data-prohibitions": "[editContent]",
 											value: user.belt || "Branca",
 											disabled: true,
 											className: "bg-slate-50 font-bold"
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										"data-uid": "src/pages/Exames.tsx:286:19",
-										"data-prohibitions": "[editContent]",
+										"data-uid": "src/pages/Exames.tsx:320:21",
+										"data-prohibitions": "[]",
 										className: "space-y-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-											"data-uid": "src/pages/Exames.tsx:287:21",
+											"data-uid": "src/pages/Exames.tsx:321:23",
 											"data-prohibitions": "[]",
-											htmlFor: "targetBelt",
-											children: "Faixa Pretendida"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select, {
-											"data-uid": "src/pages/Exames.tsx:288:21",
+											children: "Próxima Graduação (Alvo)"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+											"data-uid": "src/pages/Exames.tsx:322:23",
 											"data-prohibitions": "[editContent]",
-											value: targetBelt,
-											onValueChange: setTargetBelt,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-												"data-uid": "src/pages/Exames.tsx:289:23",
-												"data-prohibitions": "[]",
-												id: "targetBelt",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-													"data-uid": "src/pages/Exames.tsx:290:25",
-													"data-prohibitions": "[editContent]",
-													placeholder: "Selecione a próxima graduação"
-												})
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectContent, {
-												"data-uid": "src/pages/Exames.tsx:292:23",
-												"data-prohibitions": "[editContent]",
-												children: BELT_SEQUENCE.map((belt) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-													"data-uid": "src/pages/Exames.tsx:294:27",
-													"data-prohibitions": "[editContent]",
-													value: belt,
-													children: belt
-												}, belt))
-											})]
+											value: nextBelt,
+											disabled: true,
+											className: "bg-green-50 font-bold text-green-800"
 										})]
 									})]
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									"data-uid": "src/pages/Exames.tsx:330:19",
+									"data-prohibitions": "[]",
+									className: "py-6 text-center text-slate-500",
+									children: "Você atingiu a graduação máxima registrada ou não há uma próxima faixa definida em seu caminho atual."
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogFooter, {
-									"data-uid": "src/pages/Exames.tsx:302:17",
+									"data-uid": "src/pages/Exames.tsx:335:17",
 									"data-prohibitions": "[]",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-										"data-uid": "src/pages/Exames.tsx:303:19",
+										"data-uid": "src/pages/Exames.tsx:336:19",
 										"data-prohibitions": "[]",
 										variant: "outline",
 										onClick: () => setRequestOpen(false),
 										children: "Cancelar"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-										"data-uid": "src/pages/Exames.tsx:306:19",
+										"data-uid": "src/pages/Exames.tsx:339:19",
 										"data-prohibitions": "[]",
 										onClick: handleRequestExam,
-										disabled: !targetBelt,
+										disabled: !nextBelt,
 										children: "Enviar Solicitação"
 									})]
 								})
@@ -63671,56 +63671,56 @@ function Exames() {
 					})]
 				}),
 				!canRequest && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Alert, {
-					"data-uid": "src/pages/Exames.tsx:316:11",
+					"data-uid": "src/pages/Exames.tsx:349:11",
 					"data-prohibitions": "[]",
 					className: "bg-slate-100 border-slate-200",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, {
-							"data-uid": "src/pages/Exames.tsx:317:13",
+							"data-uid": "src/pages/Exames.tsx:350:13",
 							"data-prohibitions": "[editContent]",
 							className: "w-5 h-5 text-slate-500"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertTitle, {
-							"data-uid": "src/pages/Exames.tsx:318:13",
+							"data-uid": "src/pages/Exames.tsx:351:13",
 							"data-prohibitions": "[]",
 							children: "Acesso Restrito"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDescription, {
-							"data-uid": "src/pages/Exames.tsx:319:13",
+							"data-uid": "src/pages/Exames.tsx:352:13",
 							"data-prohibitions": "[]",
 							children: "O processo de exame de faixa está disponível apenas para alunos a partir de 3 anos de idade."
 						})
 					]
 				}),
 				activeExam ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					"data-uid": "src/pages/Exames.tsx:327:11",
+					"data-uid": "src/pages/Exames.tsx:360:11",
 					"data-prohibitions": "[editContent]",
 					className: "space-y-6",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-						"data-uid": "src/pages/Exames.tsx:328:13",
+						"data-uid": "src/pages/Exames.tsx:361:13",
 						"data-prohibitions": "[editContent]",
 						className: "border-indigo-100 shadow-md overflow-hidden",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Exames.tsx:329:15",
+							"data-uid": "src/pages/Exames.tsx:362:15",
 							"data-prohibitions": "[editContent]",
 							className: "bg-indigo-50/50 p-6 border-b border-indigo-100",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-								"data-uid": "src/pages/Exames.tsx:330:17",
+								"data-uid": "src/pages/Exames.tsx:363:17",
 								"data-prohibitions": "[editContent]",
 								className: "text-xl font-bold text-indigo-900 mb-6",
 								children: ["Acompanhamento do Exame para Faixa ", activeExam.targetBelt]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/pages/Exames.tsx:335:17",
+								"data-uid": "src/pages/Exames.tsx:368:17",
 								"data-prohibitions": "[editContent]",
 								className: "relative flex justify-between items-center mb-4 max-w-2xl mx-auto",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										"data-uid": "src/pages/Exames.tsx:336:19",
+										"data-uid": "src/pages/Exames.tsx:369:19",
 										"data-prohibitions": "[editContent]",
 										className: "absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-indigo-200 -z-10 rounded-full"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										"data-uid": "src/pages/Exames.tsx:337:19",
+										"data-uid": "src/pages/Exames.tsx:370:19",
 										"data-prohibitions": "[editContent]",
 										className: "absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-indigo-600 -z-10 rounded-full transition-all duration-500",
 										style: { width: `${getStep(activeExam.status) / 3 * 100}%` }
@@ -63729,20 +63729,20 @@ function Exames() {
 										const isCompleted = getStep(activeExam.status) >= idx;
 										const isCurrent = getStep(activeExam.status) === idx;
 										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											"data-uid": "src/pages/Exames.tsx:346:23",
+											"data-uid": "src/pages/Exames.tsx:379:23",
 											"data-prohibitions": "[editContent]",
 											className: "flex flex-col items-center",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												"data-uid": "src/pages/Exames.tsx:347:25",
+												"data-uid": "src/pages/Exames.tsx:380:25",
 												"data-prohibitions": "[editContent]",
 												className: `w-8 h-8 rounded-full flex items-center justify-center border-4 transition-colors duration-300 ${isCompleted ? "bg-indigo-600 border-indigo-100" : "bg-white border-indigo-200"}`,
 												children: isCompleted && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, {
-													"data-uid": "src/pages/Exames.tsx:350:43",
+													"data-uid": "src/pages/Exames.tsx:383:43",
 													"data-prohibitions": "[editContent]",
 													className: "w-5 h-5 text-white"
 												})
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"data-uid": "src/pages/Exames.tsx:352:25",
+												"data-uid": "src/pages/Exames.tsx:385:25",
 												"data-prohibitions": "[editContent]",
 												className: `text-[10px] sm:text-xs font-bold mt-2 text-center absolute top-full pt-1 w-20 -ml-6 ${isCurrent ? "text-indigo-700" : isCompleted ? "text-slate-600" : "text-slate-400"}`,
 												children: step.label
@@ -63752,53 +63752,53 @@ function Exames() {
 								]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Exames.tsx:363:15",
+							"data-uid": "src/pages/Exames.tsx:396:15",
 							"data-prohibitions": "[editContent]",
 							className: "p-6 sm:p-8 mt-6",
 							children: [
 								getStep(activeExam.status) === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Alert, {
-									"data-uid": "src/pages/Exames.tsx:366:19",
+									"data-uid": "src/pages/Exames.tsx:399:19",
 									"data-prohibitions": "[]",
 									variant: "destructive",
 									className: "bg-red-50 border-red-200 text-red-800 shadow-sm",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, {
-											"data-uid": "src/pages/Exames.tsx:370:21",
+											"data-uid": "src/pages/Exames.tsx:403:21",
 											"data-prohibitions": "[editContent]",
 											className: "w-5 h-5 text-red-600"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertTitle, {
-											"data-uid": "src/pages/Exames.tsx:371:21",
+											"data-uid": "src/pages/Exames.tsx:404:21",
 											"data-prohibitions": "[]",
 											className: "text-lg font-bold",
 											children: "Seu exame ainda não foi liberado pelo professor/administrativo."
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDescription, {
-											"data-uid": "src/pages/Exames.tsx:374:21",
+											"data-uid": "src/pages/Exames.tsx:407:21",
 											"data-prohibitions": "[]",
 											className: "mt-3 text-base",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													"data-uid": "src/pages/Exames.tsx:375:23",
+													"data-uid": "src/pages/Exames.tsx:408:23",
 													"data-prohibitions": "[]",
 													children: "Para prosseguir e acessar os materiais de prova, as seguintes etapas precisam ser concluídas:"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
-													"data-uid": "src/pages/Exames.tsx:379:23",
+													"data-uid": "src/pages/Exames.tsx:412:23",
 													"data-prohibitions": "[]",
 													className: "list-disc ml-6 mt-3 space-y-1 font-medium",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-														"data-uid": "src/pages/Exames.tsx:380:25",
+														"data-uid": "src/pages/Exames.tsx:413:25",
 														"data-prohibitions": "[]",
 														children: "Avaliação técnica do seu professor"
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-														"data-uid": "src/pages/Exames.tsx:381:25",
+														"data-uid": "src/pages/Exames.tsx:414:25",
 														"data-prohibitions": "[]",
 														children: "Envio e validação do pagamento da taxa"
 													})]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													"data-uid": "src/pages/Exames.tsx:383:23",
+													"data-uid": "src/pages/Exames.tsx:416:23",
 													"data-prohibitions": "[]",
 													className: "mt-4 text-sm opacity-80",
 													children: "Você receberá uma notificação assim que seu professor autorizar o próximo passo."
@@ -63808,75 +63808,75 @@ function Exames() {
 									]
 								}),
 								getStep(activeExam.status) === 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/pages/Exames.tsx:393:19",
+									"data-uid": "src/pages/Exames.tsx:426:19",
 									"data-prohibitions": "[editContent]",
 									className: "space-y-6 animate-in fade-in slide-in-from-bottom-4",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										"data-uid": "src/pages/Exames.tsx:394:21",
+										"data-uid": "src/pages/Exames.tsx:427:21",
 										"data-prohibitions": "[]",
 										className: "flex gap-4 p-4 rounded-lg border bg-green-50 border-green-200",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, {
-											"data-uid": "src/pages/Exames.tsx:395:23",
+											"data-uid": "src/pages/Exames.tsx:428:23",
 											"data-prohibitions": "[editContent]",
 											className: "w-8 h-8 text-green-600 shrink-0"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											"data-uid": "src/pages/Exames.tsx:396:23",
+											"data-uid": "src/pages/Exames.tsx:429:23",
 											"data-prohibitions": "[]",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-												"data-uid": "src/pages/Exames.tsx:397:25",
+												"data-uid": "src/pages/Exames.tsx:430:25",
 												"data-prohibitions": "[]",
 												className: "font-bold text-green-800 text-lg",
 												children: "Aprovado pelo Professor!"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												"data-uid": "src/pages/Exames.tsx:400:25",
+												"data-uid": "src/pages/Exames.tsx:433:25",
 												"data-prohibitions": "[]",
 												className: "text-green-700",
 												children: "Sua avaliação técnica foi validada. Agora, realize o pagamento para liberar o acesso ao exame oficial."
 											})]
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										"data-uid": "src/pages/Exames.tsx:407:21",
+										"data-uid": "src/pages/Exames.tsx:440:21",
 										"data-prohibitions": "[editContent]",
 										className: "grid md:grid-cols-2 gap-6",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											"data-uid": "src/pages/Exames.tsx:408:23",
+											"data-uid": "src/pages/Exames.tsx:441:23",
 											"data-prohibitions": "[]",
 											className: "space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h4", {
-													"data-uid": "src/pages/Exames.tsx:409:25",
+													"data-uid": "src/pages/Exames.tsx:442:25",
 													"data-prohibitions": "[]",
 													className: "font-bold text-slate-800 flex items-center gap-2",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CreditCard, {
-														"data-uid": "src/pages/Exames.tsx:410:27",
+														"data-uid": "src/pages/Exames.tsx:443:27",
 														"data-prohibitions": "[editContent]",
 														className: "w-5 h-5 text-indigo-600"
 													}), " Instruções de Pagamento (Pix)"]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													"data-uid": "src/pages/Exames.tsx:413:25",
+													"data-uid": "src/pages/Exames.tsx:446:25",
 													"data-prohibitions": "[]",
 													className: "bg-white p-4 rounded-lg border border-slate-200 text-center space-y-2",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														"data-uid": "src/pages/Exames.tsx:414:27",
+														"data-uid": "src/pages/Exames.tsx:447:27",
 														"data-prohibitions": "[]",
 														className: "text-sm text-slate-500 uppercase tracking-widest font-semibold",
 														children: "Valor da Inscrição"
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														"data-uid": "src/pages/Exames.tsx:417:27",
+														"data-uid": "src/pages/Exames.tsx:450:27",
 														"data-prohibitions": "[]",
 														className: "text-4xl font-bold text-primary block",
 														children: "R$ 150,00"
 													})]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-													"data-uid": "src/pages/Exames.tsx:419:25",
+													"data-uid": "src/pages/Exames.tsx:452:25",
 													"data-prohibitions": "[]",
 													className: "text-sm text-amber-700 bg-amber-50 p-2 rounded border border-amber-200 font-medium text-center",
 													children: [
 														"🤑 ",
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-															"data-uid": "src/pages/Exames.tsx:420:30",
+															"data-uid": "src/pages/Exames.tsx:453:30",
 															"data-prohibitions": "[]",
 															children: "FILIADOS DA ATKDGV"
 														}),
@@ -63884,28 +63884,28 @@ function Exames() {
 													]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													"data-uid": "src/pages/Exames.tsx:423:25",
+													"data-uid": "src/pages/Exames.tsx:456:25",
 													"data-prohibitions": "[]",
 													className: "space-y-2 pt-2",
 													children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-															"data-uid": "src/pages/Exames.tsx:424:27",
+															"data-uid": "src/pages/Exames.tsx:457:27",
 															"data-prohibitions": "[]",
 															className: "text-xs text-slate-500 uppercase",
 															children: "Chave Pix (CNPJ)"
 														}),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															"data-uid": "src/pages/Exames.tsx:427:27",
+															"data-uid": "src/pages/Exames.tsx:460:27",
 															"data-prohibitions": "[]",
 															className: "flex gap-2",
 															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-																"data-uid": "src/pages/Exames.tsx:428:29",
+																"data-uid": "src/pages/Exames.tsx:461:29",
 																"data-prohibitions": "[editContent]",
 																readOnly: true,
 																value: "31752041000168",
 																className: "font-mono bg-white"
 															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-																"data-uid": "src/pages/Exames.tsx:429:29",
+																"data-uid": "src/pages/Exames.tsx:462:29",
 																"data-prohibitions": "[]",
 																variant: "outline",
 																onClick: () => {
@@ -63916,7 +63916,7 @@ function Exames() {
 															})]
 														}),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-															"data-uid": "src/pages/Exames.tsx:439:27",
+															"data-uid": "src/pages/Exames.tsx:472:27",
 															"data-prohibitions": "[]",
 															className: "text-xs text-muted-foreground text-center",
 															children: "Associação de Taekwondo da Grande Vitória"
@@ -63925,36 +63925,36 @@ function Exames() {
 												})
 											]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											"data-uid": "src/pages/Exames.tsx:445:23",
+											"data-uid": "src/pages/Exames.tsx:478:23",
 											"data-prohibitions": "[editContent]",
 											className: "space-y-4 bg-indigo-50/30 p-5 rounded-xl border border-indigo-100 flex flex-col justify-between",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													"data-uid": "src/pages/Exames.tsx:446:25",
+													"data-uid": "src/pages/Exames.tsx:479:25",
 													"data-prohibitions": "[]",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h4", {
-														"data-uid": "src/pages/Exames.tsx:447:27",
+														"data-uid": "src/pages/Exames.tsx:480:27",
 														"data-prohibitions": "[]",
 														className: "font-bold text-indigo-900 flex items-center gap-2",
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudUpload, {
-															"data-uid": "src/pages/Exames.tsx:448:29",
+															"data-uid": "src/pages/Exames.tsx:481:29",
 															"data-prohibitions": "[editContent]",
 															className: "w-5 h-5 text-indigo-600"
 														}), " Envio do Comprovante"]
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-														"data-uid": "src/pages/Exames.tsx:450:27",
+														"data-uid": "src/pages/Exames.tsx:483:27",
 														"data-prohibitions": "[]",
 														className: "text-sm text-indigo-700 mt-1",
 														children: "Anexe o arquivo PDF ou a imagem do seu comprovante de transferência."
 													})]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													"data-uid": "src/pages/Exames.tsx:454:25",
+													"data-uid": "src/pages/Exames.tsx:487:25",
 													"data-prohibitions": "[editContent]",
 													className: "border-2 border-dashed border-indigo-200 bg-white rounded-xl p-6 flex flex-col items-center justify-center text-indigo-500 mt-4 relative",
 													children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-															"data-uid": "src/pages/Exames.tsx:455:27",
+															"data-uid": "src/pages/Exames.tsx:488:27",
 															"data-prohibitions": "[editContent]",
 															type: "file",
 															accept: ".pdf,image/*",
@@ -63962,12 +63962,12 @@ function Exames() {
 															onChange: (e) => setReceiptFile(e.target.files?.[0] || null)
 														}),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudUpload, {
-															"data-uid": "src/pages/Exames.tsx:461:27",
+															"data-uid": "src/pages/Exames.tsx:494:27",
 															"data-prohibitions": "[editContent]",
 															className: "h-8 w-8 mb-2 text-indigo-400"
 														}),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															"data-uid": "src/pages/Exames.tsx:462:27",
+															"data-uid": "src/pages/Exames.tsx:495:27",
 															"data-prohibitions": "[editContent]",
 															className: "font-semibold text-indigo-700 text-sm",
 															children: receiptFile ? receiptFile.name : "Clique ou arraste o arquivo aqui"
@@ -63975,7 +63975,7 @@ function Exames() {
 													]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-													"data-uid": "src/pages/Exames.tsx:466:25",
+													"data-uid": "src/pages/Exames.tsx:499:25",
 													"data-prohibitions": "[]",
 													className: "w-full mt-4 bg-indigo-600 hover:bg-indigo-700 shadow-sm",
 													disabled: !receiptFile,
@@ -63987,23 +63987,23 @@ function Exames() {
 									})]
 								}),
 								getStep(activeExam.status) === 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Alert, {
-									"data-uid": "src/pages/Exames.tsx:480:19",
+									"data-uid": "src/pages/Exames.tsx:513:19",
 									"data-prohibitions": "[]",
 									className: "bg-amber-50 border-amber-200 py-6 text-center flex flex-col items-center animate-in zoom-in-95",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, {
-											"data-uid": "src/pages/Exames.tsx:481:21",
+											"data-uid": "src/pages/Exames.tsx:514:21",
 											"data-prohibitions": "[editContent]",
 											className: "w-10 h-10 text-amber-500 mb-3"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertTitle, {
-											"data-uid": "src/pages/Exames.tsx:482:21",
+											"data-uid": "src/pages/Exames.tsx:515:21",
 											"data-prohibitions": "[]",
 											className: "text-xl font-bold text-amber-800",
 											children: "Comprovante em Análise"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDescription, {
-											"data-uid": "src/pages/Exames.tsx:485:21",
+											"data-uid": "src/pages/Exames.tsx:518:21",
 											"data-prohibitions": "[]",
 											className: "mt-2 text-amber-700 max-w-md",
 											children: "Recebemos seu comprovante de pagamento. Nosso setor administrativo fará a validação em breve. Assim que aprovado, a prova teórica será liberada automaticamente aqui nesta tela."
@@ -64011,49 +64011,49 @@ function Exames() {
 									]
 								}),
 								getStep(activeExam.status) === 3 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/pages/Exames.tsx:495:19",
+									"data-uid": "src/pages/Exames.tsx:528:19",
 									"data-prohibitions": "[]",
 									className: "space-y-6 animate-in fade-in",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										"data-uid": "src/pages/Exames.tsx:496:21",
+										"data-uid": "src/pages/Exames.tsx:529:21",
 										"data-prohibitions": "[]",
 										className: "flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-xl border bg-green-50 border-green-200 shadow-sm",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											"data-uid": "src/pages/Exames.tsx:497:23",
+											"data-uid": "src/pages/Exames.tsx:530:23",
 											"data-prohibitions": "[]",
 											className: "flex items-center gap-4",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, {
-												"data-uid": "src/pages/Exames.tsx:498:25",
+												"data-uid": "src/pages/Exames.tsx:531:25",
 												"data-prohibitions": "[editContent]",
 												className: "w-10 h-10 text-green-600 shrink-0"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												"data-uid": "src/pages/Exames.tsx:499:25",
+												"data-uid": "src/pages/Exames.tsx:532:25",
 												"data-prohibitions": "[]",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-													"data-uid": "src/pages/Exames.tsx:500:27",
+													"data-uid": "src/pages/Exames.tsx:533:27",
 													"data-prohibitions": "[]",
 													className: "font-bold text-green-800 text-xl",
 													children: "Exame Oficialmente Liberado!"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													"data-uid": "src/pages/Exames.tsx:503:27",
+													"data-uid": "src/pages/Exames.tsx:536:27",
 													"data-prohibitions": "[]",
 													className: "text-green-700 font-medium",
 													children: "Sua inscrição foi confirmada com sucesso."
 												})]
 											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											"data-uid": "src/pages/Exames.tsx:508:23",
+											"data-uid": "src/pages/Exames.tsx:541:23",
 											"data-prohibitions": "[]",
 											className: "flex gap-2 w-full sm:w-auto",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-												"data-uid": "src/pages/Exames.tsx:509:25",
+												"data-uid": "src/pages/Exames.tsx:542:25",
 												"data-prohibitions": "[]",
 												variant: "outline",
 												className: "flex-1 bg-white",
 												onClick: () => setShowInfo(true),
 												children: "Ver informações do exame"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-												"data-uid": "src/pages/Exames.tsx:516:25",
+												"data-uid": "src/pages/Exames.tsx:549:25",
 												"data-prohibitions": "[]",
 												onClick: () => navigate(`/exames/teorico/${activeExam.id}`),
 												className: "flex-1 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md",
@@ -64061,86 +64061,86 @@ function Exames() {
 											})]
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-										"data-uid": "src/pages/Exames.tsx:525:21",
+										"data-uid": "src/pages/Exames.tsx:558:21",
 										"data-prohibitions": "[]",
 										open: showInfo,
 										onOpenChange: setShowInfo,
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-											"data-uid": "src/pages/Exames.tsx:526:23",
+											"data-uid": "src/pages/Exames.tsx:559:23",
 											"data-prohibitions": "[]",
 											className: "sm:max-w-[550px]",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
-												"data-uid": "src/pages/Exames.tsx:527:25",
+												"data-uid": "src/pages/Exames.tsx:560:25",
 												"data-prohibitions": "[]",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-													"data-uid": "src/pages/Exames.tsx:528:27",
+													"data-uid": "src/pages/Exames.tsx:561:27",
 													"data-prohibitions": "[]",
 													className: "text-xl",
 													children: "Central de Informações do Exame"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogDescription, {
-													"data-uid": "src/pages/Exames.tsx:531:27",
+													"data-uid": "src/pages/Exames.tsx:564:27",
 													"data-prohibitions": "[]",
 													children: "Detalhes oficiais para o 2º Exame de Graduação ATKDGV."
 												})]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												"data-uid": "src/pages/Exames.tsx:535:25",
+												"data-uid": "src/pages/Exames.tsx:568:25",
 												"data-prohibitions": "[]",
 												className: "space-y-4 pt-4",
 												children: [
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
-														"data-uid": "src/pages/Exames.tsx:536:27",
+														"data-uid": "src/pages/Exames.tsx:569:27",
 														"data-prohibitions": "[]",
 														className: "space-y-3 bg-slate-50 p-4 rounded-lg border border-slate-200",
 														children: [
 															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-																"data-uid": "src/pages/Exames.tsx:537:29",
+																"data-uid": "src/pages/Exames.tsx:570:29",
 																"data-prohibitions": "[]",
 																className: "flex items-start gap-3",
 																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, {
-																	"data-uid": "src/pages/Exames.tsx:538:31",
+																	"data-uid": "src/pages/Exames.tsx:571:31",
 																	"data-prohibitions": "[editContent]",
 																	className: "w-5 h-5 text-indigo-600 shrink-0 mt-0.5"
 																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																	"data-uid": "src/pages/Exames.tsx:539:31",
+																	"data-uid": "src/pages/Exames.tsx:572:31",
 																	"data-prohibitions": "[]",
 																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																		"data-uid": "src/pages/Exames.tsx:540:33",
+																		"data-uid": "src/pages/Exames.tsx:573:33",
 																		"data-prohibitions": "[]",
 																		children: "LOCAL:"
 																	}), " Centro Manuela Feliz (Rua Coutinho Mascarenhas, 19, Centro, Vitória)"]
 																})]
 															}),
 															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-																"data-uid": "src/pages/Exames.tsx:544:29",
+																"data-uid": "src/pages/Exames.tsx:577:29",
 																"data-prohibitions": "[]",
 																className: "flex items-start gap-3",
 																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar, {
-																	"data-uid": "src/pages/Exames.tsx:545:31",
+																	"data-uid": "src/pages/Exames.tsx:578:31",
 																	"data-prohibitions": "[editContent]",
 																	className: "w-5 h-5 text-indigo-600 shrink-0 mt-0.5"
 																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																	"data-uid": "src/pages/Exames.tsx:546:31",
+																	"data-uid": "src/pages/Exames.tsx:579:31",
 																	"data-prohibitions": "[]",
 																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																		"data-uid": "src/pages/Exames.tsx:547:33",
+																		"data-uid": "src/pages/Exames.tsx:580:33",
 																		"data-prohibitions": "[]",
 																		children: "DATA:"
 																	}), " 29 de junho de 2025"]
 																})]
 															}),
 															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-																"data-uid": "src/pages/Exames.tsx:550:29",
+																"data-uid": "src/pages/Exames.tsx:583:29",
 																"data-prohibitions": "[]",
 																className: "flex items-start gap-3",
 																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, {
-																	"data-uid": "src/pages/Exames.tsx:551:31",
+																	"data-uid": "src/pages/Exames.tsx:584:31",
 																	"data-prohibitions": "[editContent]",
 																	className: "w-5 h-5 text-indigo-600 shrink-0 mt-0.5"
 																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																	"data-uid": "src/pages/Exames.tsx:552:31",
+																	"data-uid": "src/pages/Exames.tsx:585:31",
 																	"data-prohibitions": "[]",
 																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																		"data-uid": "src/pages/Exames.tsx:553:33",
+																		"data-uid": "src/pages/Exames.tsx:586:33",
 																		"data-prohibitions": "[]",
 																		children: "HORÁRIO:"
 																	}), " 09:00 hrs"]
@@ -64149,32 +64149,32 @@ function Exames() {
 														]
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														"data-uid": "src/pages/Exames.tsx:557:27",
+														"data-uid": "src/pages/Exames.tsx:590:27",
 														"data-prohibitions": "[]",
 														className: "space-y-2",
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h5", {
-															"data-uid": "src/pages/Exames.tsx:558:29",
+															"data-uid": "src/pages/Exames.tsx:591:29",
 															"data-prohibitions": "[]",
 															className: "font-bold text-slate-800",
 															children: "Materiais Obrigatórios"
 														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-															"data-uid": "src/pages/Exames.tsx:559:29",
+															"data-uid": "src/pages/Exames.tsx:592:29",
 															"data-prohibitions": "[]",
 															className: "text-sm text-slate-600",
 															children: "Dobok oficial completo, faixa atual, e garrafa de água. Chegue com 30 minutos de antecedência."
 														})]
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														"data-uid": "src/pages/Exames.tsx:564:27",
+														"data-uid": "src/pages/Exames.tsx:597:27",
 														"data-prohibitions": "[]",
 														className: "space-y-2",
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h5", {
-															"data-uid": "src/pages/Exames.tsx:565:29",
+															"data-uid": "src/pages/Exames.tsx:598:29",
 															"data-prohibitions": "[]",
 															className: "font-bold text-slate-800",
 															children: "Regras Gerais"
 														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-															"data-uid": "src/pages/Exames.tsx:566:29",
+															"data-uid": "src/pages/Exames.tsx:599:29",
 															"data-prohibitions": "[]",
 															className: "text-sm text-slate-600",
 															children: "O silêncio no dojô é obrigatório durante a avaliação dos colegas. Celulares devem estar no modo avião."
@@ -64189,85 +64189,85 @@ function Exames() {
 						})]
 					})
 				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Card, {
-					"data-uid": "src/pages/Exames.tsx:580:11",
+					"data-uid": "src/pages/Exames.tsx:613:11",
 					"data-prohibitions": "[]",
 					className: "bg-slate-50 border-dashed",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-						"data-uid": "src/pages/Exames.tsx:581:13",
+						"data-uid": "src/pages/Exames.tsx:614:13",
 						"data-prohibitions": "[]",
 						className: "py-12 text-center text-muted-foreground flex flex-col items-center gap-3",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, {
-								"data-uid": "src/pages/Exames.tsx:582:15",
+								"data-uid": "src/pages/Exames.tsx:615:15",
 								"data-prohibitions": "[editContent]",
 								className: "w-12 h-12 text-slate-300"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								"data-uid": "src/pages/Exames.tsx:583:15",
+								"data-uid": "src/pages/Exames.tsx:616:15",
 								"data-prohibitions": "[]",
 								className: "text-lg font-medium text-slate-600",
 								children: "Nenhum exame em andamento."
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-								"data-uid": "src/pages/Exames.tsx:584:15",
+								"data-uid": "src/pages/Exames.tsx:617:15",
 								"data-prohibitions": "[]",
 								variant: "outline",
 								onClick: () => setRequestOpen(true),
-								disabled: !canRequest,
+								disabled: !canRequest || !nextBelt,
 								children: "Iniciar Solicitação de Exame"
 							})
 						]
 					})
 				}),
 				historyExams.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/pages/Exames.tsx:592:11",
+					"data-uid": "src/pages/Exames.tsx:629:11",
 					"data-prohibitions": "[editContent]",
 					className: "mt-10",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-						"data-uid": "src/pages/Exames.tsx:593:13",
+						"data-uid": "src/pages/Exames.tsx:630:13",
 						"data-prohibitions": "[]",
 						className: "text-lg font-bold mb-4",
 						children: "Histórico de Exames"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Exames.tsx:594:13",
+						"data-uid": "src/pages/Exames.tsx:631:13",
 						"data-prohibitions": "[editContent]",
 						className: "grid gap-4 sm:grid-cols-2",
 						children: historyExams.map((exam) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-							"data-uid": "src/pages/Exames.tsx:596:17",
+							"data-uid": "src/pages/Exames.tsx:633:17",
 							"data-prohibitions": "[editContent]",
 							className: "opacity-80 hover:opacity-100 transition-opacity",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-								"data-uid": "src/pages/Exames.tsx:597:19",
+								"data-uid": "src/pages/Exames.tsx:634:19",
 								"data-prohibitions": "[editContent]",
 								className: "pb-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-uid": "src/pages/Exames.tsx:598:21",
+									"data-uid": "src/pages/Exames.tsx:635:21",
 									"data-prohibitions": "[editContent]",
 									className: "flex justify-between items-start",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardTitle, {
-										"data-uid": "src/pages/Exames.tsx:599:23",
+										"data-uid": "src/pages/Exames.tsx:636:23",
 										"data-prohibitions": "[editContent]",
 										className: "text-base",
 										children: ["Faixa ", exam.targetBelt]
 									}), getStatusBadge(exam.status)]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-									"data-uid": "src/pages/Exames.tsx:602:21",
+									"data-uid": "src/pages/Exames.tsx:639:21",
 									"data-prohibitions": "[editContent]",
 									children: new Date(exam.date).toLocaleDateString("pt-BR")
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardFooter, {
-								"data-uid": "src/pages/Exames.tsx:606:19",
+								"data-uid": "src/pages/Exames.tsx:643:19",
 								"data-prohibitions": "[editContent]",
 								className: "pt-2 flex justify-end",
 								children: exam.status === "approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-									"data-uid": "src/pages/Exames.tsx:608:23",
+									"data-uid": "src/pages/Exames.tsx:645:23",
 									"data-prohibitions": "[]",
 									size: "sm",
 									variant: "outline",
 									className: "text-green-700 border-green-200",
 									onClick: () => generateCertificate(exam),
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, {
-										"data-uid": "src/pages/Exames.tsx:614:25",
+										"data-uid": "src/pages/Exames.tsx:651:25",
 										"data-prohibitions": "[editContent]",
 										className: "w-4 h-4 mr-1.5"
 									}), " Certificado"]
@@ -64283,93 +64283,95 @@ function Exames() {
 		return users.find((u) => u.id === e.studentId)?.team === user.team;
 	});
 	const availableStudents = user.role === "admin" || user.role === "master" ? users.filter((u) => u.role === "student") : users.filter((u) => u.role === "student" && u.team === user.team);
+	const studentTargetObj = users.find((u) => u.id === selectedStudent);
+	const targetBeltForInvite = studentTargetObj ? getNextBelt(studentTargetObj.belt || "Branca") : "";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/Exames.tsx:642:5",
+		"data-uid": "src/pages/Exames.tsx:682:5",
 		"data-prohibitions": "[editContent]",
 		className: "space-y-6",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			"data-uid": "src/pages/Exames.tsx:643:7",
+			"data-uid": "src/pages/Exames.tsx:683:7",
 			"data-prohibitions": "[editContent]",
 			className: "flex justify-between items-center",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-				"data-uid": "src/pages/Exames.tsx:644:9",
+				"data-uid": "src/pages/Exames.tsx:684:9",
 				"data-prohibitions": "[]",
 				className: "text-2xl font-bold tracking-tight",
 				children: "Gestão de Exames"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, {
-				"data-uid": "src/pages/Exames.tsx:645:9",
+				"data-uid": "src/pages/Exames.tsx:685:9",
 				"data-prohibitions": "[editContent]",
 				open: inviteOpen,
 				onOpenChange: setInviteOpen,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTrigger, {
-					"data-uid": "src/pages/Exames.tsx:646:11",
+					"data-uid": "src/pages/Exames.tsx:686:11",
 					"data-prohibitions": "[]",
 					asChild: true,
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-						"data-uid": "src/pages/Exames.tsx:647:13",
+						"data-uid": "src/pages/Exames.tsx:687:13",
 						"data-prohibitions": "[]",
 						className: "gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
-							"data-uid": "src/pages/Exames.tsx:648:15",
+							"data-uid": "src/pages/Exames.tsx:688:15",
 							"data-prohibitions": "[editContent]",
 							className: "w-4 h-4"
 						}), " Novo Convite"]
 					})
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-					"data-uid": "src/pages/Exames.tsx:651:11",
+					"data-uid": "src/pages/Exames.tsx:691:11",
 					"data-prohibitions": "[editContent]",
 					className: "sm:max-w-[425px]",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
-							"data-uid": "src/pages/Exames.tsx:652:13",
+							"data-uid": "src/pages/Exames.tsx:692:13",
 							"data-prohibitions": "[]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-								"data-uid": "src/pages/Exames.tsx:653:15",
+								"data-uid": "src/pages/Exames.tsx:693:15",
 								"data-prohibitions": "[]",
 								children: "Convidar para Exame"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogDescription, {
-								"data-uid": "src/pages/Exames.tsx:654:15",
+								"data-uid": "src/pages/Exames.tsx:694:15",
 								"data-prohibitions": "[]",
-								children: "Selecione o aluno registrado e a próxima graduação seguindo a sequência oficial."
+								children: "Selecione o aluno registrado. A próxima graduação será definida automaticamente com base nas regras da ATKDGV."
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Exames.tsx:658:13",
+							"data-uid": "src/pages/Exames.tsx:699:13",
 							"data-prohibitions": "[editContent]",
 							className: "grid gap-4 py-4",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/pages/Exames.tsx:659:15",
+								"data-uid": "src/pages/Exames.tsx:700:15",
 								"data-prohibitions": "[editContent]",
 								className: "space-y-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-									"data-uid": "src/pages/Exames.tsx:660:17",
+									"data-uid": "src/pages/Exames.tsx:701:17",
 									"data-prohibitions": "[]",
 									htmlFor: "student",
 									children: "Aluno Registrado"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select, {
-									"data-uid": "src/pages/Exames.tsx:661:17",
+									"data-uid": "src/pages/Exames.tsx:702:17",
 									"data-prohibitions": "[editContent]",
 									value: selectedStudent,
 									onValueChange: setSelectedStudent,
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-										"data-uid": "src/pages/Exames.tsx:662:19",
+										"data-uid": "src/pages/Exames.tsx:703:19",
 										"data-prohibitions": "[]",
 										id: "student",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-											"data-uid": "src/pages/Exames.tsx:663:21",
+											"data-uid": "src/pages/Exames.tsx:704:21",
 											"data-prohibitions": "[editContent]",
 											placeholder: "Selecione o aluno"
 										})
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectContent, {
-										"data-uid": "src/pages/Exames.tsx:665:19",
+										"data-uid": "src/pages/Exames.tsx:706:19",
 										"data-prohibitions": "[editContent]",
 										children: availableStudents.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											"data-uid": "src/pages/Exames.tsx:667:23",
+											"data-uid": "src/pages/Exames.tsx:708:23",
 											"data-prohibitions": "[]",
 											className: "p-4 text-sm text-center text-slate-500",
 											children: "Nenhum aluno encontrado em sua equipe."
 										}) : availableStudents.map((student) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SelectItem, {
-											"data-uid": "src/pages/Exames.tsx:672:25",
+											"data-uid": "src/pages/Exames.tsx:713:25",
 											"data-prohibitions": "[editContent]",
 											value: student.id,
 											children: [
@@ -64382,56 +64384,37 @@ function Exames() {
 									})]
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/pages/Exames.tsx:680:15",
+								"data-uid": "src/pages/Exames.tsx:721:15",
 								"data-prohibitions": "[editContent]",
 								className: "space-y-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-									"data-uid": "src/pages/Exames.tsx:681:17",
+									"data-uid": "src/pages/Exames.tsx:722:17",
 									"data-prohibitions": "[]",
 									htmlFor: "belt",
 									children: "Faixa Pretendida"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select, {
-									"data-uid": "src/pages/Exames.tsx:682:17",
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/pages/Exames.tsx:723:17",
 									"data-prohibitions": "[editContent]",
-									value: selectedBelt,
-									onValueChange: setSelectedBelt,
-									disabled: !selectedStudent,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-										"data-uid": "src/pages/Exames.tsx:687:19",
-										"data-prohibitions": "[]",
-										id: "belt",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-											"data-uid": "src/pages/Exames.tsx:688:21",
-											"data-prohibitions": "[editContent]",
-											placeholder: "Selecione a graduação alvo"
-										})
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectContent, {
-										"data-uid": "src/pages/Exames.tsx:690:19",
-										"data-prohibitions": "[editContent]",
-										children: BELT_SEQUENCE.map((belt) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-											"data-uid": "src/pages/Exames.tsx:692:23",
-											"data-prohibitions": "[editContent]",
-											value: belt,
-											children: belt
-										}, belt))
-									})]
+									value: targetBeltForInvite || "Selecione um aluno apto",
+									disabled: true,
+									className: targetBeltForInvite ? "bg-green-50 font-bold" : "bg-slate-50"
 								})]
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogFooter, {
-							"data-uid": "src/pages/Exames.tsx:700:13",
+							"data-uid": "src/pages/Exames.tsx:730:13",
 							"data-prohibitions": "[]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-								"data-uid": "src/pages/Exames.tsx:701:15",
+								"data-uid": "src/pages/Exames.tsx:731:15",
 								"data-prohibitions": "[]",
 								variant: "outline",
 								onClick: () => setInviteOpen(false),
 								children: "Cancelar"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-								"data-uid": "src/pages/Exames.tsx:704:15",
+								"data-uid": "src/pages/Exames.tsx:734:15",
 								"data-prohibitions": "[]",
 								onClick: handleInvite,
-								disabled: !selectedStudent || !selectedBelt,
+								disabled: !selectedStudent || !targetBeltForInvite,
 								children: "Enviar Convite"
 							})]
 						})
@@ -64439,50 +64422,50 @@ function Exames() {
 				})]
 			})]
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-			"data-uid": "src/pages/Exames.tsx:712:7",
+			"data-uid": "src/pages/Exames.tsx:742:7",
 			"data-prohibitions": "[editContent]",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-				"data-uid": "src/pages/Exames.tsx:713:9",
+				"data-uid": "src/pages/Exames.tsx:743:9",
 				"data-prohibitions": "[editContent]",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-					"data-uid": "src/pages/Exames.tsx:714:11",
+					"data-uid": "src/pages/Exames.tsx:744:11",
 					"data-prohibitions": "[]",
 					children: "Alunos em Processo de Exame"
 				}), user.role === "teacher" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardDescription, {
-					"data-uid": "src/pages/Exames.tsx:716:13",
+					"data-uid": "src/pages/Exames.tsx:746:13",
 					"data-prohibitions": "[editContent]",
 					children: ["Mostrando alunos da equipe: ", user.team]
 				})]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-				"data-uid": "src/pages/Exames.tsx:719:9",
+				"data-uid": "src/pages/Exames.tsx:749:9",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
-					"data-uid": "src/pages/Exames.tsx:720:11",
+					"data-uid": "src/pages/Exames.tsx:750:11",
 					"data-prohibitions": "[editContent]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
-						"data-uid": "src/pages/Exames.tsx:721:13",
+						"data-uid": "src/pages/Exames.tsx:751:13",
 						"data-prohibitions": "[]",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-							"data-uid": "src/pages/Exames.tsx:722:15",
+							"data-uid": "src/pages/Exames.tsx:752:15",
 							"data-prohibitions": "[]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/pages/Exames.tsx:723:17",
+									"data-uid": "src/pages/Exames.tsx:753:17",
 									"data-prohibitions": "[]",
 									children: "Aluno"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/pages/Exames.tsx:724:17",
+									"data-uid": "src/pages/Exames.tsx:754:17",
 									"data-prohibitions": "[]",
 									children: "Faixa Pretendida"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/pages/Exames.tsx:725:17",
+									"data-uid": "src/pages/Exames.tsx:755:17",
 									"data-prohibitions": "[]",
 									children: "Status"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-									"data-uid": "src/pages/Exames.tsx:726:17",
+									"data-uid": "src/pages/Exames.tsx:756:17",
 									"data-prohibitions": "[]",
 									className: "text-right",
 									children: "Ações"
@@ -64490,70 +64473,87 @@ function Exames() {
 							]
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableBody, {
-						"data-uid": "src/pages/Exames.tsx:729:13",
+						"data-uid": "src/pages/Exames.tsx:759:13",
 						"data-prohibitions": "[editContent]",
 						children: [relevantExams.map((exam) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-							"data-uid": "src/pages/Exames.tsx:731:17",
+							"data-uid": "src/pages/Exames.tsx:761:17",
 							"data-prohibitions": "[editContent]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/pages/Exames.tsx:732:19",
+									"data-uid": "src/pages/Exames.tsx:762:19",
 									"data-prohibitions": "[editContent]",
 									className: "font-medium",
 									children: exam.studentName
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/pages/Exames.tsx:733:19",
+									"data-uid": "src/pages/Exames.tsx:763:19",
 									"data-prohibitions": "[editContent]",
 									children: exam.targetBelt
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/pages/Exames.tsx:734:19",
+									"data-uid": "src/pages/Exames.tsx:764:19",
 									"data-prohibitions": "[editContent]",
 									children: getStatusBadge(exam.status)
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableCell, {
-									"data-uid": "src/pages/Exames.tsx:735:19",
+									"data-uid": "src/pages/Exames.tsx:765:19",
 									"data-prohibitions": "[editContent]",
 									className: "text-right",
 									children: [
 										exam.status === "pending_technical_approval" && user.role === "teacher" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-											"data-uid": "src/pages/Exames.tsx:737:23",
+											"data-uid": "src/pages/Exames.tsx:767:23",
 											"data-prohibitions": "[]",
 											size: "sm",
 											onClick: () => authorizeForExam(exam.id),
 											className: "bg-indigo-600 hover:bg-indigo-700",
 											children: "Aprovar (Técnico)"
 										}),
+										exam.status === "theory_done" && [
+											"teacher",
+											"admin",
+											"master"
+										].includes(user.role) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+											"data-uid": "src/pages/Exames.tsx:777:25",
+											"data-prohibitions": "[]",
+											size: "sm",
+											onClick: () => navigate(`/exames/avaliar/${exam.id}`),
+											className: "bg-indigo-600 hover:bg-indigo-700 ml-2 shadow-sm",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPen, {
+												"data-uid": "src/pages/Exames.tsx:782:27",
+												"data-prohibitions": "[editContent]",
+												className: "w-4 h-4 mr-1.5"
+											}), " Avaliar Prática"]
+										}),
 										exam.status === "approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-											"data-uid": "src/pages/Exames.tsx:746:23",
+											"data-uid": "src/pages/Exames.tsx:786:23",
 											"data-prohibitions": "[]",
 											size: "sm",
 											variant: "outline",
-											className: "border-green-200 text-green-700 bg-green-50 hover:bg-green-100 hover:text-green-800",
+											className: "border-green-200 text-green-700 bg-green-50 hover:bg-green-100 hover:text-green-800 ml-2",
 											onClick: () => generateCertificate(exam),
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, {
-												"data-uid": "src/pages/Exames.tsx:752:25",
+												"data-uid": "src/pages/Exames.tsx:792:25",
 												"data-prohibitions": "[editContent]",
 												className: "w-4 h-4 mr-1.5"
 											}), " Certificado PDF"]
 										}),
 										exam.status === "rejected" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-											"data-uid": "src/pages/Exames.tsx:756:23",
+											"data-uid": "src/pages/Exames.tsx:796:23",
 											"data-prohibitions": "[]",
 											size: "sm",
 											variant: "outline",
 											disabled: true,
+											className: "ml-2",
 											children: "Finalizado"
 										})
 									]
 								})
 							]
 						}, exam.id)), relevantExams.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableRow, {
-							"data-uid": "src/pages/Exames.tsx:764:17",
+							"data-uid": "src/pages/Exames.tsx:804:17",
 							"data-prohibitions": "[]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/Exames.tsx:765:19",
+								"data-uid": "src/pages/Exames.tsx:805:19",
 								"data-prohibitions": "[]",
 								colSpan: 4,
 								className: "text-center py-6 text-muted-foreground",
@@ -65621,21 +65621,52 @@ function Avaliacao() {
 	const navigate = useNavigate();
 	const { exams, user, evaluateExam } = useAppStore();
 	const exam = exams.find((e) => e.id === id);
-	const [score, setScore] = (0, import_react.useState)(80);
+	const [scores, setScores] = (0, import_react.useState)({
+		Poomsae: 8,
+		Chute: 8,
+		"Defesa Pessoal": 8,
+		Geral: 8
+	});
 	const [obs, setObs] = (0, import_react.useState)("");
 	if (!exam || !user) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/pages/exams/Avaliacao.tsx:20:30",
+		"data-uid": "src/pages/exams/Avaliacao.tsx:25:30",
 		"data-prohibitions": "[]",
 		children: "Exame não encontrado"
 	});
 	if (user.role === "student") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-		"data-uid": "src/pages/exams/Avaliacao.tsx:24:12",
+		"data-uid": "src/pages/exams/Avaliacao.tsx:29:12",
 		"data-prohibitions": "[editContent]",
 		to: "/exames",
 		replace: true
 	});
+	const handleScoreChange = (key, val) => {
+		setScores((prev) => ({
+			...prev,
+			[key]: val
+		}));
+	};
 	const handleSave = (approved) => {
-		evaluateExam(exam.id, score, obs, approved);
+		const vals = Object.values(scores);
+		const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+		const criteriaDetails = {
+			Poomsae: {
+				score: scores.Poomsae,
+				comment: ""
+			},
+			Chute: {
+				score: scores.Chute,
+				comment: ""
+			},
+			"Defesa Pessoal": {
+				score: scores["Defesa Pessoal"],
+				comment: ""
+			},
+			Geral: {
+				score: scores.Geral,
+				comment: ""
+			}
+		};
+		evaluateExam(exam.id, avg, obs, approved, criteriaDetails);
 		toast$1({
 			title: approved ? "Aluno Aprovado!" : "Aluno Reprovado",
 			description: "Resultado salvo com sucesso no sistema."
@@ -65657,136 +65688,158 @@ function Avaliacao() {
 		navigate("/exames");
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/exams/Avaliacao.tsx:59:5",
+		"data-uid": "src/pages/exams/Avaliacao.tsx:78:5",
 		"data-prohibitions": "[editContent]",
-		className: "max-w-2xl mx-auto space-y-6",
+		className: "max-w-3xl mx-auto space-y-6",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			"data-uid": "src/pages/exams/Avaliacao.tsx:60:7",
+			"data-uid": "src/pages/exams/Avaliacao.tsx:79:7",
 			"data-prohibitions": "[]",
 			className: "flex items-center gap-4 mb-8",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-				"data-uid": "src/pages/exams/Avaliacao.tsx:61:9",
+				"data-uid": "src/pages/exams/Avaliacao.tsx:80:9",
 				"data-prohibitions": "[]",
 				variant: "ghost",
 				onClick: () => navigate("/exames"),
 				children: "Voltar"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-				"data-uid": "src/pages/exams/Avaliacao.tsx:64:9",
+				"data-uid": "src/pages/exams/Avaliacao.tsx:83:9",
 				"data-prohibitions": "[]",
 				className: "text-2xl font-bold",
 				children: "Avaliação Prática do Professor"
 			})]
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-			"data-uid": "src/pages/exams/Avaliacao.tsx:67:7",
+			"data-uid": "src/pages/exams/Avaliacao.tsx:86:7",
 			"data-prohibitions": "[editContent]",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardHeader, {
-					"data-uid": "src/pages/exams/Avaliacao.tsx:68:9",
+					"data-uid": "src/pages/exams/Avaliacao.tsx:87:9",
 					"data-prohibitions": "[editContent]",
 					className: "border-b bg-slate-50 pb-6",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/pages/exams/Avaliacao.tsx:69:11",
+						"data-uid": "src/pages/exams/Avaliacao.tsx:88:11",
 						"data-prohibitions": "[editContent]",
 						className: "flex justify-between items-start",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/exams/Avaliacao.tsx:70:13",
+							"data-uid": "src/pages/exams/Avaliacao.tsx:89:13",
 							"data-prohibitions": "[editContent]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-								"data-uid": "src/pages/exams/Avaliacao.tsx:71:15",
+								"data-uid": "src/pages/exams/Avaliacao.tsx:90:15",
 								"data-prohibitions": "[editContent]",
 								className: "text-2xl",
 								children: exam.studentName
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								"data-uid": "src/pages/exams/Avaliacao.tsx:72:15",
+								"data-uid": "src/pages/exams/Avaliacao.tsx:91:15",
 								"data-prohibitions": "[editContent]",
 								className: "text-muted-foreground mt-1",
 								children: ["Exame para faixa ", exam.targetBelt]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/exams/Avaliacao.tsx:74:13",
+							"data-uid": "src/pages/exams/Avaliacao.tsx:93:13",
 							"data-prohibitions": "[editContent]",
 							className: "text-right",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/pages/exams/Avaliacao.tsx:75:15",
+								"data-uid": "src/pages/exams/Avaliacao.tsx:94:15",
 								"data-prohibitions": "[]",
 								className: "text-sm text-slate-500 block",
 								children: "Nota Teórica"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								"data-uid": "src/pages/exams/Avaliacao.tsx:76:15",
+								"data-uid": "src/pages/exams/Avaliacao.tsx:95:15",
 								"data-prohibitions": "[editContent]",
 								className: "text-2xl font-bold text-primary",
-								children: [exam.theoreticalScore, " / 100"]
+								children: [exam.theoreticalScore || 0, " / 100"]
 							})]
 						})]
 					})
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-					"data-uid": "src/pages/exams/Avaliacao.tsx:80:9",
+					"data-uid": "src/pages/exams/Avaliacao.tsx:101:9",
 					"data-prohibitions": "[editContent]",
 					className: "space-y-8 pt-8",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/exams/Avaliacao.tsx:81:11",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/pages/exams/Avaliacao.tsx:102:11",
 							"data-prohibitions": "[editContent]",
-							className: "space-y-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/pages/exams/Avaliacao.tsx:82:13",
+							className: "grid gap-6 sm:grid-cols-2",
+							children: Object.keys(scores).map((key) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/pages/exams/Avaliacao.tsx:104:15",
 								"data-prohibitions": "[editContent]",
-								className: "flex justify-between items-center",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-									"data-uid": "src/pages/exams/Avaliacao.tsx:83:15",
-									"data-prohibitions": "[]",
-									className: "text-base font-semibold",
-									children: "Pontuação Prática (Técnica / Poomsae / Kyorugi)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									"data-uid": "src/pages/exams/Avaliacao.tsx:86:15",
+								className: "space-y-4 bg-slate-50 p-4 rounded-lg border border-slate-100",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									"data-uid": "src/pages/exams/Avaliacao.tsx:108:17",
 									"data-prohibitions": "[editContent]",
-									className: "text-xl font-bold w-16 text-center bg-slate-100 p-1 rounded text-primary",
-									children: score
+									className: "flex justify-between items-center",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
+										"data-uid": "src/pages/exams/Avaliacao.tsx:109:19",
+										"data-prohibitions": "[editContent]",
+										className: "text-base font-semibold",
+										children: key
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/pages/exams/Avaliacao.tsx:110:19",
+										"data-prohibitions": "[editContent]",
+										className: "text-lg font-bold w-12 text-center bg-white border border-slate-200 p-1 rounded text-primary",
+										children: scores[key]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slider, {
+									"data-uid": "src/pages/exams/Avaliacao.tsx:114:17",
+									"data-prohibitions": "[editContent]",
+									value: [scores[key]],
+									onValueChange: (v) => handleScoreChange(key, v[0]),
+									max: 10,
+									min: 0,
+									step: 1,
+									className: "py-2"
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slider, {
-								"data-uid": "src/pages/exams/Avaliacao.tsx:90:13",
-								"data-prohibitions": "[editContent]",
-								value: [score],
-								onValueChange: (v) => setScore(v[0]),
-								max: 100,
-								step: 1,
-								className: "py-4"
-							})]
+							}, key))
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/exams/Avaliacao.tsx:99:11",
+							"data-uid": "src/pages/exams/Avaliacao.tsx:126:11",
 							"data-prohibitions": "[]",
 							className: "space-y-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-								"data-uid": "src/pages/exams/Avaliacao.tsx:100:13",
+								"data-uid": "src/pages/exams/Avaliacao.tsx:127:13",
 								"data-prohibitions": "[]",
 								className: "text-base font-semibold",
-								children: "Observações do Professor"
+								children: "Observações Gerais"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Textarea, {
-								"data-uid": "src/pages/exams/Avaliacao.tsx:101:13",
+								"data-uid": "src/pages/exams/Avaliacao.tsx:128:13",
 								"data-prohibitions": "[editContent]",
 								placeholder: "Descreva pontos de melhoria, postura, deficiências técnicas...",
-								className: "min-h-[140px] resize-none",
+								className: "min-h-[120px] resize-none",
 								value: obs,
 								onChange: (e) => setObs(e.target.value)
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/exams/Avaliacao.tsx:109:11",
+							"data-uid": "src/pages/exams/Avaliacao.tsx:136:11",
+							"data-prohibitions": "[editContent]",
+							className: "bg-slate-50 p-5 rounded-lg border border-slate-200 flex items-center justify-between",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
+								"data-uid": "src/pages/exams/Avaliacao.tsx:137:13",
+								"data-prohibitions": "[]",
+								className: "text-sm text-slate-600 font-semibold block",
+								children: "Média Calculada (Automática):"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/pages/exams/Avaliacao.tsx:140:13",
+								"data-prohibitions": "[editContent]",
+								className: "text-2xl font-black text-indigo-700",
+								children: Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / 4)
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/pages/exams/Avaliacao.tsx:145:11",
 							"data-prohibitions": "[editContent]",
 							className: "bg-slate-50 p-5 rounded-lg border border-slate-200",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-								"data-uid": "src/pages/exams/Avaliacao.tsx:110:13",
+								"data-uid": "src/pages/exams/Avaliacao.tsx:146:13",
 								"data-prohibitions": "[]",
 								className: "text-sm text-slate-600 font-semibold block mb-3",
-								children: "Assinatura Digital - Professor"
+								children: "Assinatura Digital - Avaliador"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/pages/exams/Avaliacao.tsx:113:13",
+								"data-uid": "src/pages/exams/Avaliacao.tsx:149:13",
 								"data-prohibitions": "[editContent]",
 								className: "h-24 bg-white border-2 rounded-md border-dashed border-slate-300 flex items-center justify-center text-slate-400",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									"data-uid": "src/pages/exams/Avaliacao.tsx:114:15",
+									"data-uid": "src/pages/exams/Avaliacao.tsx:150:15",
 									"data-prohibitions": "[editContent]",
 									className: "italic",
 									children: [
@@ -65800,18 +65853,18 @@ function Avaliacao() {
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardFooter, {
-					"data-uid": "src/pages/exams/Avaliacao.tsx:118:9",
+					"data-uid": "src/pages/exams/Avaliacao.tsx:154:9",
 					"data-prohibitions": "[]",
 					className: "flex justify-between border-t pt-6 bg-slate-50 gap-4",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						"data-uid": "src/pages/exams/Avaliacao.tsx:119:11",
+						"data-uid": "src/pages/exams/Avaliacao.tsx:155:11",
 						"data-prohibitions": "[]",
 						variant: "outline",
 						className: "border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 w-full",
 						onClick: () => handleSave(false),
 						children: "Reprovar Aluno"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						"data-uid": "src/pages/exams/Avaliacao.tsx:126:11",
+						"data-uid": "src/pages/exams/Avaliacao.tsx:162:11",
 						"data-prohibitions": "[]",
 						className: "bg-green-600 hover:bg-green-700 text-white w-full shadow-sm",
 						onClick: () => handleSave(true),
@@ -68817,4 +68870,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppProvider, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-CeIhdyL8.js.map
+//# sourceMappingURL=index-CEyW8Vr3.js.map

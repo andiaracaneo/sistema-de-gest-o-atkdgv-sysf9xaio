@@ -14,18 +14,37 @@ export default function Avaliacao() {
   const { exams, user, evaluateExam } = useAppStore()
   const exam = exams.find((e) => e.id === id)
 
-  const [score, setScore] = useState(80)
+  const [scores, setScores] = useState({
+    Poomsae: 8,
+    Chute: 8,
+    'Defesa Pessoal': 8,
+    Geral: 8,
+  })
   const [obs, setObs] = useState('')
 
   if (!exam || !user) return <div>Exame não encontrado</div>
 
-  // Scoping protection: only teachers and admins can evaluate
+  // Scoping protection: only teachers, admins, and masters can evaluate
   if (user.role === 'student') {
     return <Navigate to="/exames" replace />
   }
 
+  const handleScoreChange = (key: keyof typeof scores, val: number) => {
+    setScores((prev) => ({ ...prev, [key]: val }))
+  }
+
   const handleSave = (approved: boolean) => {
-    evaluateExam(exam.id, score, obs, approved)
+    const vals = Object.values(scores)
+    const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)
+
+    const criteriaDetails = {
+      Poomsae: { score: scores.Poomsae, comment: '' },
+      Chute: { score: scores.Chute, comment: '' },
+      'Defesa Pessoal': { score: scores['Defesa Pessoal'], comment: '' },
+      Geral: { score: scores.Geral, comment: '' },
+    }
+
+    evaluateExam(exam.id, avg, obs, approved, criteriaDetails)
     toast({
       title: approved ? 'Aluno Aprovado!' : 'Aluno Reprovado',
       description: 'Resultado salvo com sucesso no sistema.',
@@ -56,7 +75,7 @@ export default function Avaliacao() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-6">
       <div className="flex items-center gap-4 mb-8">
         <Button variant="ghost" onClick={() => navigate('/exames')}>
           Voltar
@@ -73,42 +92,59 @@ export default function Avaliacao() {
             </div>
             <div className="text-right">
               <span className="text-sm text-slate-500 block">Nota Teórica</span>
-              <span className="text-2xl font-bold text-primary">{exam.theoreticalScore} / 100</span>
+              <span className="text-2xl font-bold text-primary">
+                {exam.theoreticalScore || 0} / 100
+              </span>
             </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-8 pt-8">
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <Label className="text-base font-semibold">
-                Pontuação Prática (Técnica / Poomsae / Kyorugi)
-              </Label>
-              <span className="text-xl font-bold w-16 text-center bg-slate-100 p-1 rounded text-primary">
-                {score}
-              </span>
-            </div>
-            <Slider
-              value={[score]}
-              onValueChange={(v) => setScore(v[0])}
-              max={100}
-              step={1}
-              className="py-4"
-            />
+          <div className="grid gap-6 sm:grid-cols-2">
+            {(Object.keys(scores) as Array<keyof typeof scores>).map((key) => (
+              <div
+                key={key}
+                className="space-y-4 bg-slate-50 p-4 rounded-lg border border-slate-100"
+              >
+                <div className="flex justify-between items-center">
+                  <Label className="text-base font-semibold">{key}</Label>
+                  <span className="text-lg font-bold w-12 text-center bg-white border border-slate-200 p-1 rounded text-primary">
+                    {scores[key]}
+                  </span>
+                </div>
+                <Slider
+                  value={[scores[key]]}
+                  onValueChange={(v) => handleScoreChange(key, v[0])}
+                  max={10}
+                  min={0}
+                  step={1}
+                  className="py-2"
+                />
+              </div>
+            ))}
           </div>
 
           <div className="space-y-2">
-            <Label className="text-base font-semibold">Observações do Professor</Label>
+            <Label className="text-base font-semibold">Observações Gerais</Label>
             <Textarea
               placeholder="Descreva pontos de melhoria, postura, deficiências técnicas..."
-              className="min-h-[140px] resize-none"
+              className="min-h-[120px] resize-none"
               value={obs}
               onChange={(e) => setObs(e.target.value)}
             />
           </div>
 
+          <div className="bg-slate-50 p-5 rounded-lg border border-slate-200 flex items-center justify-between">
+            <Label className="text-sm text-slate-600 font-semibold block">
+              Média Calculada (Automática):
+            </Label>
+            <span className="text-2xl font-black text-indigo-700">
+              {Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / 4)}
+            </span>
+          </div>
+
           <div className="bg-slate-50 p-5 rounded-lg border border-slate-200">
             <Label className="text-sm text-slate-600 font-semibold block mb-3">
-              Assinatura Digital - Professor
+              Assinatura Digital - Avaliador
             </Label>
             <div className="h-24 bg-white border-2 rounded-md border-dashed border-slate-300 flex items-center justify-center text-slate-400">
               <span className="italic">Assinatura validada por login ({user.name})</span>

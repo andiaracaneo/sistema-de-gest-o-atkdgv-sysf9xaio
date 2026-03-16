@@ -1,6 +1,7 @@
 export const orderedBelts = [
   'Kids Branca',
   'Kids Amarela',
+  'Kids Verde',
   'Kids Azul',
   'Kids Vermelha',
   'Branca',

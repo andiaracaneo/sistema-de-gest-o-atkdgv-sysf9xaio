@@ -2,6 +2,7 @@ export type Role = 'student' | 'teacher' | 'admin' | 'master'
 export type Belt =
   | 'Kids Branca'
   | 'Kids Amarela'
+  | 'Kids Verde'
   | 'Kids Azul'
   | 'Kids Vermelha'
   | 'Branca'

@@ -40,8 +40,6 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { useNavigate } from 'react-router-dom'
 import {
   Award,
-  PlayCircle,
-  Plus,
   ClipboardEdit,
   AlertCircle,
   Info,
@@ -52,6 +50,7 @@ import {
   Clock,
   CheckCircle2,
   ShieldCheck,
+  Plus,
 } from 'lucide-react'
 import { Belt, ExamRecord, ExamStatus } from '@/types'
 import { toast } from '@/hooks/use-toast'
@@ -59,6 +58,7 @@ import { toast } from '@/hooks/use-toast'
 export const BELT_SEQUENCE: Belt[] = [
   'Kids Branca',
   'Kids Amarela',
+  'Kids Verde',
   'Kids Azul',
   'Kids Vermelha',
   'Branca',
@@ -73,6 +73,27 @@ export const BELT_SEQUENCE: Belt[] = [
   'Candidato a Faixa Preta',
   'Preta',
 ]
+
+export const getNextBelt = (current: string): Belt | null => {
+  const map: Record<string, Belt> = {
+    'Kids Branca': 'Kids Amarela',
+    'Kids Amarela': 'Kids Verde',
+    'Kids Verde': 'Kids Azul',
+    'Kids Azul': 'Kids Vermelha',
+    'Kids Vermelha': 'Amarela',
+    Branca: 'Amarela',
+    Amarela: 'Amarela Ponta Verde',
+    'Amarela Ponta Verde': 'Verde',
+    Verde: 'Verde Ponta Azul',
+    'Verde Ponta Azul': 'Azul',
+    Azul: 'Azul Ponta Vermelha',
+    'Azul Ponta Vermelha': 'Vermelha',
+    Vermelha: 'Vermelha Ponta Preta',
+    'Vermelha Ponta Preta': 'Candidato a Faixa Preta',
+    'Candidato a Faixa Preta': 'Preta',
+  }
+  return map[current] || null
+}
 
 const getStep = (status: ExamStatus) => {
   if (['invited', 'pending_technical_approval'].includes(status)) return 0
@@ -106,10 +127,8 @@ export default function Exames() {
 
   const [inviteOpen, setInviteOpen] = useState(false)
   const [selectedStudent, setSelectedStudent] = useState('')
-  const [selectedBelt, setSelectedBelt] = useState('')
 
   const [requestOpen, setRequestOpen] = useState(false)
-  const [targetBelt, setTargetBelt] = useState('')
 
   const [receiptFile, setReceiptFile] = useState<File | null>(null)
   const [showInfo, setShowInfo] = useState(false)
@@ -117,11 +136,23 @@ export default function Exames() {
   if (!user) return null
 
   const handleInvite = () => {
-    if (!selectedStudent || !selectedBelt) return
-    inviteExam(selectedStudent, selectedBelt as Belt)
+    if (!selectedStudent) return
+    const student = users.find((u) => u.id === selectedStudent)
+    if (!student) return
+    const nextBelt = getNextBelt(student.belt || 'Branca')
+
+    if (!nextBelt) {
+      toast({
+        title: 'Atenção',
+        description: 'O aluno não possui próxima graduação disponível no sistema.',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    inviteExam(selectedStudent, nextBelt)
     setInviteOpen(false)
     setSelectedStudent('')
-    setSelectedBelt('')
     toast({
       title: 'Convite enviado!',
       description: 'O aluno foi notificado com sucesso no sistema.',
@@ -140,8 +171,9 @@ export default function Exames() {
       })
       return
     }
-    if (!targetBelt) return
-    requestExam(user.id, user.belt || 'Branca', targetBelt as Belt)
+    const nextBelt = getNextBelt(user.belt || 'Branca')
+    if (!nextBelt) return
+    requestExam(user.id, user.belt || 'Branca', nextBelt)
     setRequestOpen(false)
   }
 
@@ -250,6 +282,7 @@ export default function Exames() {
       ? new Date().getFullYear() - new Date(user.birthDate).getFullYear()
       : 99
     const canRequest = age >= 3
+    const nextBelt = getNextBelt(user.belt || 'Branca')
 
     return (
       <div className="space-y-6 max-w-4xl mx-auto pb-10">
@@ -260,7 +293,7 @@ export default function Exames() {
               <DialogTrigger asChild>
                 <Button
                   className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
-                  disabled={!canRequest}
+                  disabled={!canRequest || !nextBelt}
                   title={!canRequest ? 'Apenas para alunos acima de 3 anos' : ''}
                 >
                   <ClipboardEdit className="w-4 h-4" /> Solicitar Exame
@@ -270,40 +303,40 @@ export default function Exames() {
                 <DialogHeader>
                   <DialogTitle>Solicitação de Exame</DialogTitle>
                   <DialogDescription>
-                    Informe a graduação pretendida. O seu professor fará a avaliação técnica para
-                    autorizar sua participação.
+                    Verifique sua faixa atual e a próxima graduação. O sistema define a evolução com
+                    base nas regras da ATKDGV.
                   </DialogDescription>
                 </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="space-y-2">
-                    <Label>Sua Faixa Atual</Label>
-                    <Input
-                      value={user.belt || 'Branca'}
-                      disabled
-                      className="bg-slate-50 font-bold"
-                    />
+                {nextBelt ? (
+                  <div className="grid gap-4 py-4">
+                    <div className="space-y-2">
+                      <Label>Sua Faixa Atual</Label>
+                      <Input
+                        value={user.belt || 'Branca'}
+                        disabled
+                        className="bg-slate-50 font-bold"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Próxima Graduação (Alvo)</Label>
+                      <Input
+                        value={nextBelt}
+                        disabled
+                        className="bg-green-50 font-bold text-green-800"
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="targetBelt">Faixa Pretendida</Label>
-                    <Select value={targetBelt} onValueChange={setTargetBelt}>
-                      <SelectTrigger id="targetBelt">
-                        <SelectValue placeholder="Selecione a próxima graduação" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {BELT_SEQUENCE.map((belt) => (
-                          <SelectItem key={belt} value={belt}>
-                            {belt}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                ) : (
+                  <div className="py-6 text-center text-slate-500">
+                    Você atingiu a graduação máxima registrada ou não há uma próxima faixa definida
+                    em seu caminho atual.
                   </div>
-                </div>
+                )}
                 <DialogFooter>
                   <Button variant="outline" onClick={() => setRequestOpen(false)}>
                     Cancelar
                   </Button>
-                  <Button onClick={handleRequestExam} disabled={!targetBelt}>
+                  <Button onClick={handleRequestExam} disabled={!nextBelt}>
                     Enviar Solicitação
                   </Button>
                 </DialogFooter>
@@ -581,7 +614,11 @@ export default function Exames() {
             <CardContent className="py-12 text-center text-muted-foreground flex flex-col items-center gap-3">
               <Award className="w-12 h-12 text-slate-300" />
               <p className="text-lg font-medium text-slate-600">Nenhum exame em andamento.</p>
-              <Button variant="outline" onClick={() => setRequestOpen(true)} disabled={!canRequest}>
+              <Button
+                variant="outline"
+                onClick={() => setRequestOpen(true)}
+                disabled={!canRequest || !nextBelt}
+              >
                 Iniciar Solicitação de Exame
               </Button>
             </CardContent>
@@ -638,6 +675,9 @@ export default function Exames() {
       ? users.filter((u) => u.role === 'student')
       : users.filter((u) => u.role === 'student' && u.team === user.team)
 
+  const studentTargetObj = users.find((u) => u.id === selectedStudent)
+  const targetBeltForInvite = studentTargetObj ? getNextBelt(studentTargetObj.belt || 'Branca') : ''
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -652,7 +692,8 @@ export default function Exames() {
             <DialogHeader>
               <DialogTitle>Convidar para Exame</DialogTitle>
               <DialogDescription>
-                Selecione o aluno registrado e a próxima graduação seguindo a sequência oficial.
+                Selecione o aluno registrado. A próxima graduação será definida automaticamente com
+                base nas regras da ATKDGV.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -679,29 +720,18 @@ export default function Exames() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="belt">Faixa Pretendida</Label>
-                <Select
-                  value={selectedBelt}
-                  onValueChange={setSelectedBelt}
-                  disabled={!selectedStudent}
-                >
-                  <SelectTrigger id="belt">
-                    <SelectValue placeholder="Selecione a graduação alvo" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {BELT_SEQUENCE.map((belt) => (
-                      <SelectItem key={belt} value={belt}>
-                        {belt}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Input
+                  value={targetBeltForInvite || 'Selecione um aluno apto'}
+                  disabled
+                  className={targetBeltForInvite ? 'bg-green-50 font-bold' : 'bg-slate-50'}
+                />
               </div>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setInviteOpen(false)}>
                 Cancelar
               </Button>
-              <Button onClick={handleInvite} disabled={!selectedStudent || !selectedBelt}>
+              <Button onClick={handleInvite} disabled={!selectedStudent || !targetBeltForInvite}>
                 Enviar Convite
               </Button>
             </DialogFooter>
@@ -742,18 +772,28 @@ export default function Exames() {
                         Aprovar (Técnico)
                       </Button>
                     )}
+                    {exam.status === 'theory_done' &&
+                      ['teacher', 'admin', 'master'].includes(user.role) && (
+                        <Button
+                          size="sm"
+                          onClick={() => navigate(`/exames/avaliar/${exam.id}`)}
+                          className="bg-indigo-600 hover:bg-indigo-700 ml-2 shadow-sm"
+                        >
+                          <ClipboardEdit className="w-4 h-4 mr-1.5" /> Avaliar Prática
+                        </Button>
+                      )}
                     {exam.status === 'approved' && (
                       <Button
                         size="sm"
                         variant="outline"
-                        className="border-green-200 text-green-700 bg-green-50 hover:bg-green-100 hover:text-green-800"
+                        className="border-green-200 text-green-700 bg-green-50 hover:bg-green-100 hover:text-green-800 ml-2"
                         onClick={() => generateCertificate(exam)}
                       >
                         <Award className="w-4 h-4 mr-1.5" /> Certificado PDF
                       </Button>
                     )}
                     {exam.status === 'rejected' && (
-                      <Button size="sm" variant="outline" disabled>
+                      <Button size="sm" variant="outline" disabled className="ml-2">
                         Finalizado
                       </Button>
                     )}
