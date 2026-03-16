@@ -21,6 +21,7 @@ import { Ranking } from './Ranking'
 import { KnowledgeBattles } from './KnowledgeBattles'
 import { LearningPanel } from './LearningPanel'
 import { MemorialGallery } from './MemorialGallery'
+import { LittleMasterMissions } from './LittleMasterMissions'
 
 export function StudentDashboard() {
   const { user, users, exams, messages, updateUser } = useAppStore()
@@ -58,6 +59,11 @@ export function StudentDashboard() {
     toast({ title: 'Documento salvo', description: 'Atestado médico atualizado com sucesso.' })
     setCertFile(null)
   }
+
+  const age = user.birthDate
+    ? new Date().getFullYear() - new Date(user.birthDate).getFullYear()
+    : 99
+  const isLittleMaster = age <= 8
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-10">
@@ -108,11 +114,17 @@ export function StudentDashboard() {
         </Card>
       )}
 
-      <Tabs defaultValue="gamification" className="w-full">
+      <Tabs defaultValue={isLittleMaster ? 'littleMaster' : 'gamification'} className="w-full">
         <TabsList className="flex flex-wrap w-full sm:grid sm:grid-cols-4 h-auto mb-6 bg-slate-200/50 p-1">
-          <TabsTrigger value="gamification" className="rounded-md flex-1">
-            Gamificação
-          </TabsTrigger>
+          {isLittleMaster ? (
+            <TabsTrigger value="littleMaster" className="rounded-md flex-1">
+              Pequeno Mestre
+            </TabsTrigger>
+          ) : (
+            <TabsTrigger value="gamification" className="rounded-md flex-1">
+              Gamificação
+            </TabsTrigger>
+          )}
           <TabsTrigger value="academic" className="rounded-md flex-1">
             Acadêmico
           </TabsTrigger>
@@ -124,20 +136,26 @@ export function StudentDashboard() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="gamification" className="space-y-6 mt-0">
-          <div className="grid gap-6 md:grid-cols-12">
-            <div className="md:col-span-8 space-y-6">
-              <GamificationOverview />
-              <AchievementsGallery />
-              <TaekwondoQuiz />
-              <LearningPanel />
-              <KnowledgeBattles />
+        {isLittleMaster ? (
+          <TabsContent value="littleMaster" className="space-y-6 mt-0">
+            <LittleMasterMissions />
+          </TabsContent>
+        ) : (
+          <TabsContent value="gamification" className="space-y-6 mt-0">
+            <div className="grid gap-6 md:grid-cols-12">
+              <div className="md:col-span-8 space-y-6">
+                <GamificationOverview />
+                <AchievementsGallery />
+                <TaekwondoQuiz />
+                <LearningPanel />
+                <KnowledgeBattles />
+              </div>
+              <div className="md:col-span-4 space-y-6">
+                <AnnouncementBoard />
+              </div>
             </div>
-            <div className="md:col-span-4 space-y-6">
-              <AnnouncementBoard />
-            </div>
-          </div>
-        </TabsContent>
+          </TabsContent>
+        )}
 
         <TabsContent value="academic" className="space-y-6 mt-0">
           <div className="grid gap-6 md:grid-cols-2">

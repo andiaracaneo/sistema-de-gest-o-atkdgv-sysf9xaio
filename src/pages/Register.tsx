@@ -60,6 +60,7 @@ export default function Register() {
   const [data, setData] = useState<Record<string, any>>({ role: '' })
   const [error, setError] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
+  const [scrolledToBottom, setScrolledToBottom] = useState(false)
   const { registerUser } = useAppStore()
   const navigate = useNavigate()
 
@@ -81,6 +82,13 @@ export default function Register() {
   const needsPayment = data.role === 'student' || data.role === 'teacher'
   const isManagement = data.role === 'admin' || data.role === 'master'
 
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const target = e.currentTarget
+    if (target.scrollHeight - target.scrollTop <= target.clientHeight + 20) {
+      setScrolledToBottom(true)
+    }
+  }
+
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!data.role) return setError('Selecione o perfil de acesso primeiro.')
@@ -96,8 +104,34 @@ export default function Register() {
     }
 
     if (data.role === 'student') {
-      if (!data.birthDate || !data.cpf || !data.phone || !data.belt)
-        return setError('Preencha os dados obrigatórios do aluno.')
+      const requiredStudentFields = [
+        'birthDate',
+        'cpf',
+        'phone',
+        'belt',
+        'mentor',
+        'gender',
+        'placeOfBirth',
+        'nationality',
+        'rg',
+        'issuingBody',
+        'profession',
+        'maritalStatus',
+        'address',
+        'addressNumber',
+        'addressComplement',
+        'neighborhood',
+        'city',
+        'state',
+        'zipCode',
+      ]
+
+      const missingFields = requiredStudentFields.filter(
+        (f) => !data[f] || String(data[f]).trim() === '',
+      )
+      if (missingFields.length > 0)
+        return setError('Preencha todos os campos obrigatórios do aluno e endereço.')
+
       if (!validateCPF(data.cpf)) return setError('CPF do aluno inválido.')
 
       if (age !== null && age < 18) {
@@ -106,6 +140,7 @@ export default function Register() {
       }
 
       if (!data.termsAccepted) return setError('Aceite os Termos de Responsabilidade.')
+      if (!data.imageTermsAccepted) return setError('Aceite o Termo de Autorização de Imagem.')
     }
 
     const { approvalKey, ...userData } = data
@@ -288,7 +323,7 @@ export default function Register() {
                   {data.role === 'student' && (
                     <div className="space-y-4 border-t pt-4">
                       <h3 className="font-semibold text-lg text-slate-800">Dados do Aluno</h3>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <InputRow
                           f="birthDate"
                           l="Data de Nascimento"
@@ -314,6 +349,91 @@ export default function Register() {
                           value={data.phone}
                           onChange={update}
                         />
+                        <InputRow f="rg" l="RG" r value={data.rg} onChange={update} />
+                        <InputRow
+                          f="issuingBody"
+                          l="Órgão Emissor"
+                          r
+                          value={data.issuingBody}
+                          onChange={update}
+                        />
+                        <InputRow
+                          f="nationality"
+                          l="Nacionalidade"
+                          r
+                          value={data.nationality}
+                          onChange={update}
+                        />
+                        <InputRow
+                          f="placeOfBirth"
+                          l="Naturalidade"
+                          r
+                          value={data.placeOfBirth}
+                          onChange={update}
+                        />
+                        <InputRow
+                          f="profession"
+                          l="Profissão"
+                          r
+                          value={data.profession}
+                          onChange={update}
+                        />
+
+                        <div className="space-y-1">
+                          <Label>Sexo *</Label>
+                          <Select
+                            onValueChange={(v) => update('gender', v)}
+                            value={data.gender || ''}
+                            required
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecione..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Masculino">Masculino</SelectItem>
+                              <SelectItem value="Feminino">Feminino</SelectItem>
+                              <SelectItem value="Outro">Outro</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-1">
+                          <Label>Estado Civil *</Label>
+                          <Select
+                            onValueChange={(v) => update('maritalStatus', v)}
+                            value={data.maritalStatus || ''}
+                            required
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecione..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Solteiro(a)">Solteiro(a)</SelectItem>
+                              <SelectItem value="Casado(a)">Casado(a)</SelectItem>
+                              <SelectItem value="Divorciado(a)">Divorciado(a)</SelectItem>
+                              <SelectItem value="Viúvo(a)">Viúvo(a)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-1">
+                          <Label>Professor / Mentor *</Label>
+                          <Select
+                            onValueChange={(v) => update('mentor', v)}
+                            value={data.mentor || ''}
+                            required
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecione..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Mestra Manuela">Mestra Manuela</SelectItem>
+                              <SelectItem value="Mestre Weverson">Mestre Weverson</SelectItem>
+                              <SelectItem value="Professora Andreza">Professora Andreza</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
                         <div className="space-y-1">
                           <Label>Graduação *</Label>
                           <Select
@@ -338,8 +458,53 @@ export default function Register() {
                         </div>
                       </div>
 
-                      <div className="mt-4 p-4 border rounded-md bg-slate-50 text-sm text-slate-600">
-                        <p className="font-semibold mb-1 text-slate-800">Termo de Aceite</p>
+                      <h3 className="font-semibold text-lg text-slate-800 pt-4 border-t mt-4">
+                        Endereço
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <InputRow f="zipCode" l="CEP" r value={data.zipCode} onChange={update} />
+                        <div className="md:col-span-2">
+                          <InputRow
+                            f="address"
+                            l="Rua / Avenida"
+                            r
+                            value={data.address}
+                            onChange={update}
+                          />
+                        </div>
+                        <InputRow
+                          f="addressNumber"
+                          l="Número"
+                          r
+                          value={data.addressNumber}
+                          onChange={update}
+                        />
+                        <InputRow
+                          f="addressComplement"
+                          l="Complemento"
+                          r
+                          value={data.addressComplement}
+                          onChange={update}
+                        />
+                        <InputRow
+                          f="neighborhood"
+                          l="Bairro"
+                          r
+                          value={data.neighborhood}
+                          onChange={update}
+                        />
+                        <InputRow f="city" l="Cidade" r value={data.city} onChange={update} />
+                        <InputRow f="state" l="UF" r value={data.state} onChange={update} />
+                      </div>
+
+                      <h3 className="font-semibold text-lg text-slate-800 pt-4 border-t mt-4">
+                        Termos e Autorizações
+                      </h3>
+
+                      <div className="mt-2 p-4 border rounded-md bg-slate-50 text-sm text-slate-600">
+                        <p className="font-semibold mb-1 text-slate-800">
+                          Termo de Responsabilidade
+                        </p>
                         Declaro estar apto para a prática desportiva e isento a Associação de
                         responsabilidade por eventuais lesões.
                       </div>
@@ -352,6 +517,68 @@ export default function Register() {
                         <label htmlFor="terms" className="text-sm font-medium cursor-pointer">
                           Li e aceito os termos de responsabilidade *
                         </label>
+                      </div>
+
+                      <div className="mt-6 space-y-3">
+                        <p className="font-semibold text-slate-800">
+                          Termo de Autorização de Imagem e Voz
+                        </p>
+                        <div
+                          className="h-40 overflow-y-auto p-4 border border-slate-300 rounded-md bg-white text-sm text-slate-600 shadow-inner"
+                          onScroll={handleScroll}
+                        >
+                          <p className="font-bold mb-2 text-slate-800">
+                            TERMO DE AUTORIZAÇÃO DE USO DE IMAGEM E VOZ
+                          </p>
+                          <p className="mb-2">
+                            Pelo presente instrumento, eu, titular dos dados informados neste
+                            cadastro, AUTORIZO o uso de minha imagem e voz (ou do menor pelo qual
+                            sou responsável) à Associação de Taekwondo da Grande Vitória (ATKDGV),
+                            de forma gratuita e por prazo indeterminado.
+                          </p>
+                          <p className="mb-1">A presente autorização abrange o uso em:</p>
+                          <ul className="list-decimal pl-5 mb-2 space-y-1">
+                            <li>Campanhas promocionais e institucionais;</li>
+                            <li>Redes sociais (Instagram, Facebook, YouTube, etc);</li>
+                            <li>Materiais impressos e digitais (banners, panfletos, site);</li>
+                            <li>Divulgação de eventos, exames de faixa e campeonatos.</li>
+                          </ul>
+                          <p className="mb-2">
+                            Declaro ter ciência de que as imagens poderão ser editadas e alteradas,
+                            desde que não desvirtuem sua finalidade institucional ou exponham o
+                            titular a situações vexatórias.
+                          </p>
+                          <p>
+                            Fica eleito o foro da Comarca de Vitória/ES para dirimir quaisquer
+                            dúvidas oriundas deste termo.
+                          </p>
+                          <br />
+                          <br />
+                          <br />
+                          <p className="text-center italic text-slate-400">--- Fim do Termo ---</p>
+                        </div>
+
+                        <div className="flex items-start space-x-2 mt-2">
+                          <Checkbox
+                            id="imgTerms"
+                            checked={!!data.imageTermsAccepted}
+                            onCheckedChange={(c) => update('imageTermsAccepted', c as boolean)}
+                            disabled={!scrolledToBottom}
+                          />
+                          <div className="space-y-1">
+                            <label
+                              htmlFor="imgTerms"
+                              className={`text-sm font-medium ${!scrolledToBottom ? 'text-slate-400' : 'cursor-pointer'}`}
+                            >
+                              Eu li e aceito o Termo de Autorização de Imagem *
+                            </label>
+                            {!scrolledToBottom && (
+                              <p className="text-xs text-amber-600 font-medium">
+                                Role o texto acima até o final para habilitar o aceite.
+                              </p>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   )}

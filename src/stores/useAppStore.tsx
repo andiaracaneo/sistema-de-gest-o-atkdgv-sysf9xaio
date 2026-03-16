@@ -84,6 +84,7 @@ const mockUsers: User[] = [
     medicalCertificateUrl: 'joao_atestado_2023.pdf',
     medicalCertificateExpirationDate: new Date(Date.now() + 15 * 86400000).toISOString(),
     termsAccepted: true,
+    imageTermsAccepted: true,
     gamification: {
       points: 150,
       level: 1,
@@ -115,6 +116,7 @@ const mockUsers: User[] = [
     status: 'active',
     birthDate: '2012-08-20',
     termsAccepted: true,
+    imageTermsAccepted: true,
     gamification: {
       points: 50,
       level: 1,
@@ -136,6 +138,7 @@ const mockUsers: User[] = [
     affiliateCode: 'ATK-2024-012',
     status: 'active',
     termsAccepted: true,
+    imageTermsAccepted: true,
     gamification: {
       points: 20,
       level: 1,
@@ -155,9 +158,11 @@ const mockUsers: User[] = [
     team: 'Equipe Norte',
     affiliateCode: 'ATK-2023-002',
     status: 'active',
+    birthDate: '2018-03-10',
     medicalCertificateUrl: 'maria_atestado_2022.pdf',
     medicalCertificateExpirationDate: new Date(Date.now() - 5 * 86400000).toISOString(),
     termsAccepted: true,
+    imageTermsAccepted: true,
     gamification: {
       points: 250,
       level: 1,
@@ -177,7 +182,9 @@ const mockUsers: User[] = [
     team: 'Equipe Oeste',
     affiliateCode: 'ATK-2024-018',
     status: 'active',
+    birthDate: '2019-11-22',
     termsAccepted: true,
+    imageTermsAccepted: true,
     gamification: {
       points: 10,
       level: 1,
@@ -197,7 +204,9 @@ const mockUsers: User[] = [
     team: 'Equipe Sul',
     affiliateCode: 'ATK-2022-015',
     status: 'active',
+    birthDate: '2008-07-30',
     termsAccepted: true,
+    imageTermsAccepted: true,
     gamification: {
       points: 580,
       level: 2,
@@ -245,7 +254,16 @@ const AppContext = createContext<AppState | undefined>(undefined)
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
   const [users, setUsers] = useState<User[]>(mockUsers)
-  const [payments, setPayments] = useState<PaymentRecord[]>([])
+  const [payments, setPayments] = useState<PaymentRecord[]>([
+    {
+      id: 'p1',
+      examId: 'e6',
+      studentName: 'Lucas Lima',
+      amount: 150,
+      status: 'pending',
+      date: new Date().toISOString(),
+    },
+  ])
   const [messages, setMessages] = useState<Message[]>([])
   const [battles, setBattles] = useState<Battle[]>([
     {
@@ -273,7 +291,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       studentName: 'Lucas Lima',
       currentBelt: 'Branca',
       targetBelt: 'Amarela',
-      status: 'authorized_by_professor',
+      status: 'pending_payment',
       date: '2026-06-15',
     },
     {
@@ -506,8 +524,29 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updates?: Partial<ExamRecord>,
   ) => setExams((prev) => prev.map((e) => (e.id === id ? { ...e, status, ...updates } : e)))
 
-  const registerPayment = () => {}
-  const verifyPayment = () => {}
+  const registerPayment = (examId: string) => {
+    const exam = exams.find((e) => e.id === examId)
+    if (!exam) return
+    const newPayment: PaymentRecord = {
+      id: `p${Date.now()}`,
+      examId,
+      studentName: exam.studentName,
+      amount: 150,
+      status: 'pending',
+      date: new Date().toISOString(),
+    }
+    setPayments((prev) => [...prev, newPayment])
+    updateExamStatus(examId, 'pending_payment')
+  }
+
+  const verifyPayment = (paymentId: string) => {
+    setPayments((prev) => prev.map((p) => (p.id === paymentId ? { ...p, status: 'verified' } : p)))
+    const payment = payments.find((p) => p.id === paymentId)
+    if (payment) {
+      updateExamStatus(payment.examId, 'registered')
+    }
+  }
+
   const submitTheory = (examId: string, score: number) =>
     updateExamStatus(examId, 'theory_done', { theoreticalScore: score })
   const evaluateExam = (examId: string, practicalScore: number, obs: string, approved: boolean) =>
@@ -531,7 +570,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     })
   }
 
-  const inviteExam = () => {}
+  const inviteExam = (studentId: string, targetBelt: Belt) => {
+    const student = users.find((u) => u.id === studentId)
+    if (!student) return
+    const newExam: ExamRecord = {
+      id: `e${Date.now()}`,
+      studentId,
+      studentName: student.name,
+      currentBelt: student.belt || 'Branca',
+      targetBelt,
+      status: 'invited',
+      date: new Date().toISOString(),
+    }
+    setExams((prev) => [...prev, newExam])
+  }
+
   const approveAdmin = (userId: string) => updateUser(userId, { status: 'active' })
   const rejectAdmin = (userId: string) => updateUser(userId, { status: 'rejected' })
   const sendMessage = (

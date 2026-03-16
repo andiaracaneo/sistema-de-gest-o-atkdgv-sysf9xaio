@@ -209,6 +209,11 @@ export default function Exames() {
                       Realizar Inscrição
                     </Button>
                   )}
+                  {exam.status === 'pending_payment' && (
+                    <Button disabled variant="secondary" className="opacity-80">
+                      Aguardando Confirmação de Pagamento
+                    </Button>
+                  )}
                   {exam.status === 'registered' && (
                     <Button
                       onClick={() => navigate(`/exames/teorico/${exam.id}`)}

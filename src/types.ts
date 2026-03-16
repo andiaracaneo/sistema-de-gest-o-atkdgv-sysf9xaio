@@ -88,9 +88,16 @@ export interface User {
   birthDate?: string
   cpf?: string
   rg?: string
+  issuingBody?: string
   gender?: string
+  nationality?: string
+  placeOfBirth?: string
+  profession?: string
+  maritalStatus?: string
+  mentor?: string
   address?: string
   addressNumber?: string
+  addressComplement?: string
   neighborhood?: string
   city?: string
   state?: string
@@ -106,6 +113,7 @@ export interface User {
   medicalCertificateUrl?: string
   medicalCertificateExpirationDate?: string
   termsAccepted?: boolean
+  imageTermsAccepted?: boolean
   gamification?: GamificationData
   notificationPreferences?: NotificationPreferences
   memories?: Memory[]
