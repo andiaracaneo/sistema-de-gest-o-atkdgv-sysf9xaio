@@ -18,7 +18,11 @@ export default function Index() {
     e.preventDefault()
     const res = login(email, password)
     if (res.success) {
-      navigate('/dashboard')
+      if (res.multiple) {
+        navigate('/select-profile', { state: { email } })
+      } else {
+        navigate('/dashboard')
+      }
     } else {
       setErrorMsg(res.error || 'Credenciais inválidas.')
       setTimeout(() => setErrorMsg(''), 4000)

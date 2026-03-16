@@ -16,6 +16,8 @@ import { toast } from '@/hooks/use-toast'
 interface LoginResult {
   success: boolean
   error?: string
+  multiple?: boolean
+  accounts?: User[]
 }
 
 interface AppState {
@@ -27,6 +29,7 @@ interface AppState {
   announcements: Announcement[]
   battles: Battle[]
   login: (email: string, password?: string) => LoginResult
+  loginWithId: (id: string) => LoginResult
   logout: () => void
   registerUser: (data: Omit<User, 'id' | 'affiliateCode'>) => boolean
   updateUser: (id: string, updates: Partial<User>) => void
@@ -79,6 +82,27 @@ const mockUsers: User[] = [
       badges: ['Iniciante'],
       evaluations: { Poomsae: new Date().toISOString() },
       attendanceCount: 5,
+      quizStreak: 0,
+    },
+  },
+  {
+    id: '6',
+    name: 'Pedro Silva (Irmão)',
+    email: 'aluno@atkdgv.com',
+    password: '123',
+    role: 'student',
+    belt: 'Branca',
+    team: 'Equipe Centro',
+    affiliateCode: 'ATK-2023-006',
+    status: 'active',
+    birthDate: '2012-08-20',
+    termsAccepted: true,
+    gamification: {
+      points: 50,
+      level: 1,
+      badges: [],
+      evaluations: {},
+      attendanceCount: 2,
       quizStreak: 0,
     },
   },
@@ -182,8 +206,27 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   ])
 
   const login = (email: string, password?: string): LoginResult => {
-    const found = users.find((u) => u.email === email && (!password || u.password === password))
-    if (!found) return { success: false, error: 'Credenciais inválidas.' }
+    const foundUsers = users.filter(
+      (u) => u.email === email && (!password || u.password === password),
+    )
+    if (foundUsers.length === 0) return { success: false, error: 'Credenciais inválidas.' }
+
+    const activeOrPending = foundUsers.filter((u) => u.status !== 'rejected')
+    if (activeOrPending.length === 0) return { success: false, error: 'Solicitação recusada.' }
+
+    if (foundUsers.length > 1) {
+      return { success: true, multiple: true, accounts: foundUsers }
+    }
+
+    const found = foundUsers[0]
+    if (found.status === 'pending') return { success: false, error: 'Aguarde a aprovação.' }
+    setUser(found)
+    return { success: true }
+  }
+
+  const loginWithId = (id: string): LoginResult => {
+    const found = users.find((u) => u.id === id)
+    if (!found) return { success: false, error: 'Usuário não encontrado.' }
     if (found.status === 'pending') return { success: false, error: 'Aguarde a aprovação.' }
     if (found.status === 'rejected') return { success: false, error: 'Solicitação recusada.' }
     setUser(found)
@@ -191,7 +234,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const registerUser = (data: Omit<User, 'id' | 'affiliateCode'>) => {
-    if (users.find((u) => u.email === data.email)) return false
+    const isDuplicate = users.some(
+      (u) =>
+        u.email === data.email && u.name.trim().toLowerCase() === data.name.trim().toLowerCase(),
+    )
+    if (isDuplicate) return false
+
     const affiliateCode = `ATK-${new Date().getFullYear()}-${String(users.length + 1).padStart(3, '0')}`
     const isPendingAdmin = data.role === 'admin'
     const newUser: User = {
@@ -415,6 +463,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         announcements,
         battles,
         login,
+        loginWithId,
         logout: () => setUser(null),
         registerUser,
         updateUser,

@@ -14,6 +14,7 @@ import ExameTeorico from './pages/exams/ExameTeorico'
 import Avaliacao from './pages/exams/Avaliacao'
 import Financeiro from './pages/Financeiro'
 import Admin from './pages/Admin'
+import SelectProfile from './pages/SelectProfile'
 import NotFound from './pages/NotFound'
 
 const App = () => (
@@ -25,6 +26,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/select-profile" element={<SelectProfile />} />
 
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<Dashboard />} />

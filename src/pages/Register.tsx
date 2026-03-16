@@ -96,11 +96,14 @@ export default function Register() {
             ? 'Preta'
             : undefined,
     } as any)
-    if (!ok) return setError('Este e-mail já está em uso.')
+    if (!ok) return setError('Já existe um perfil com este mesmo nome e e-mail.')
+
     if (data.role === 'admin') {
       setSuccessMsg('Cadastro realizado! Requer aprovação manual.')
       setTimeout(() => navigate('/'), 6000)
-    } else navigate('/dashboard')
+    } else {
+      navigate('/dashboard')
+    }
   }
 
   return (
@@ -131,7 +134,13 @@ export default function Register() {
               className={`space-y-6 ${successMsg ? 'opacity-50 pointer-events-none' : ''}`}
             >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <InputRow f="name" l="Nome Completo" r value={data.name} onChange={update} />
+                <InputRow
+                  f="name"
+                  l="Nome Completo (Identificador Único)"
+                  r
+                  value={data.name}
+                  onChange={update}
+                />
                 <InputRow f="email" l="E-mail" t="email" r value={data.email} onChange={update} />
                 <InputRow
                   f="password"

@@ -12,7 +12,7 @@ import {
   SidebarFooter,
   SidebarTrigger,
 } from '@/components/ui/sidebar'
-import { Home, ClipboardList, Wallet, FileBarChart, LogOut, Settings } from 'lucide-react'
+import { Home, ClipboardList, Wallet, FileBarChart, LogOut, Settings, Users } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -24,13 +24,16 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 export default function Layout() {
-  const { user, logout } = useAppStore()
+  const { user, users, logout } = useAppStore()
   const navigate = useNavigate()
   const location = useLocation()
 
   if (!user) {
     return <Navigate to="/" replace />
   }
+
+  const siblingAccounts = users.filter((u) => u.email === user.email)
+  const hasMultipleProfiles = siblingAccounts.length > 1
 
   const handleLogout = () => {
     logout()
@@ -152,6 +155,14 @@ export default function Layout() {
                   <Settings className="mr-2 h-4 w-4" />
                   <span>Configurações</span>
                 </DropdownMenuItem>
+                {hasMultipleProfiles && (
+                  <DropdownMenuItem
+                    onClick={() => navigate('/select-profile', { state: { email: user.email } })}
+                  >
+                    <Users className="mr-2 h-4 w-4" />
+                    <span>Trocar Perfil</span>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem
                   onClick={handleLogout}
                   className="text-red-600 focus:text-red-600"
