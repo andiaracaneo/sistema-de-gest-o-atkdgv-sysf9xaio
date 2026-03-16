@@ -22,7 +22,6 @@ export function RegisterForm() {
   const navigate = useNavigate()
   const { registerUser, instructors, users } = useAppStore()
   const [isLoading, setIsLoading] = useState(false)
-
   const [f, setF] = useState({
     name: '',
     email: '',
@@ -43,58 +42,55 @@ export function RegisterForm() {
 
   const age = useMemo(() => {
     if (!f.birthDate) return null
-    const [year, month, day] = f.birthDate.split('-').map(Number)
-    if (!year || !month || !day) return null
-    const dob = new Date(year, month - 1, day)
-    const today = new Date()
+    const [y, m, d] = f.birthDate.split('-').map(Number)
+    if (!y || !m || !d) return null
+    const dob = new Date(y, m - 1, d),
+      today = new Date()
     let a = today.getFullYear() - dob.getFullYear()
-    const m = today.getMonth() - dob.getMonth()
-    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) a--
+    if (
+      today.getMonth() - dob.getMonth() < 0 ||
+      (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate())
+    )
+      a--
     return a
   }, [f.birthDate])
 
-  const availableBelts = useMemo(() => {
-    if (age === null) return []
-    if (age >= 3 && age <= 6) return kidsBelts
-    if (age >= 7) return regularBelts
-    return []
-  }, [age])
+  const availableBelts = useMemo(
+    () => (age === null ? [] : age >= 3 && age <= 6 ? kidsBelts : age >= 7 ? regularBelts : []),
+    [age],
+  )
 
-  const handleChange = (field: string, value: string) => {
-    setF((prev) => {
-      const next = { ...prev, [field]: value }
-      if (field === 'birthDate') next.belt = ''
+  const handleChange = (field: string, value: string) =>
+    setF((p) => {
+      const n = { ...p, [field]: value }
+      if (field === 'birthDate') n.belt = ''
       if (field === 'profile') {
-        next.name = ''
-        if (value === 'teacher') next.mentor = ''
+        n.name = ''
+        if (value === 'teacher') n.mentor = ''
       }
-      return next
+      return n
     })
-  }
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
-
     if (!f.profile)
       return toast({
         title: 'Atenção',
         description: 'Por favor, selecione o Perfil de Usuário.',
         variant: 'destructive',
       })
-    if (!f.name || !f.birthDate || !f.email || !f.cpf || !f.rg || !f.password) {
+    if (!f.name || !f.birthDate || !f.email || !f.cpf || !f.rg || !f.password)
       return toast({
         title: 'Atenção',
         description: 'Por favor, preencha todos os campos obrigatórios (Dados Pessoais e Senha).',
         variant: 'destructive',
       })
-    }
-    if (f.profile === 'student' && (!f.team || !f.belt || !f.mentor)) {
+    if (f.profile === 'student' && (!f.team || !f.belt || !f.mentor))
       return toast({
         title: 'Atenção',
         description: 'Alunos devem selecionar Academia, Faixa e Professor Responsável.',
         variant: 'destructive',
       })
-    }
     if (!validateCPF(f.cpf))
       return toast({
         title: 'Atenção',
@@ -106,39 +102,31 @@ export function RegisterForm() {
       const teacherExists = users.some(
         (u) =>
           (u.role === 'teacher' || u.role === 'master') &&
-          u.name === f.name &&
+          u.name.trim().toLowerCase() === f.name.trim().toLowerCase() &&
           u.status !== 'rejected',
       )
       if (teacherExists) {
         return toast({
           title: 'Erro',
-          description: 'Este professor já possui um cadastro ativo no sistema.',
+          description: 'Este professor já possui um cadastro ativo no sistema',
           variant: 'destructive',
         })
       }
     }
 
     setIsLoading(true)
-
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      await new Promise((r) => setTimeout(r, 1000))
       const payload: any = { ...f, role: f.profile }
       if (f.belt) payload.belt = f.belt as Belt
 
       const success = registerUser(payload)
-
       if (success) {
         toast({ title: 'Conta criada!', description: 'Você já pode acessar o portal.' })
         navigate('/dashboard')
       } else {
         toast({ title: 'Erro', description: 'Usuário já cadastrado.', variant: 'destructive' })
       }
-    } catch (error) {
-      toast({
-        title: 'Erro',
-        description: 'Ocorreu um erro ao processar o cadastro.',
-        variant: 'destructive',
-      })
     } finally {
       setIsLoading(false)
     }
@@ -187,9 +175,9 @@ export function RegisterForm() {
                     <SelectValue placeholder="Selecione seu nome..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {instructors.map((inst) => (
-                      <SelectItem key={inst} value={inst}>
-                        {inst}
+                    {instructors.map((i) => (
+                      <SelectItem key={i} value={i}>
+                        {i}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -236,7 +224,7 @@ export function RegisterForm() {
               id="rg"
               value={f.rg}
               onChange={(e: any) => handleChange('rg', e.target.value)}
-              placeholder="Apenas números ou formato do estado"
+              placeholder="Apenas números ou formato"
               required
             />
           </div>
@@ -306,9 +294,9 @@ export function RegisterForm() {
                     <SelectValue placeholder="Selecione..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {instructors.map((inst) => (
-                      <SelectItem key={inst} value={inst}>
-                        {inst}
+                    {instructors.map((i) => (
+                      <SelectItem key={i} value={i}>
+                        {i}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -325,9 +313,9 @@ export function RegisterForm() {
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
-                  {academies.map((ac) => (
-                    <SelectItem key={ac} value={ac}>
-                      {ac}
+                  {academies.map((a) => (
+                    <SelectItem key={a} value={a}>
+                      {a}
                     </SelectItem>
                   ))}
                 </SelectContent>
