@@ -20,17 +20,37 @@ import {
 } from '@/components/ui/select'
 import { UserPlus } from 'lucide-react'
 import logoImg from '../assets/logo-atkdgv_2022-ed746.png'
+import { useAppStore } from '@/stores/useAppStore'
+import { toast } from '@/hooks/use-toast'
 
 export default function Register() {
   const navigate = useNavigate()
+  const { registerUser } = useAppStore()
   const [isLoading, setIsLoading] = useState(false)
+
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [profile, setProfile] = useState('student')
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
     setTimeout(() => {
+      const success = registerUser({
+        name,
+        email,
+        password,
+        role: profile === 'responsavel' ? 'student' : (profile as any),
+      })
       setIsLoading(false)
-      navigate('/dashboard')
+
+      if (success) {
+        toast({ title: 'Conta criada!', description: 'Você já pode acessar o portal.' })
+        navigate('/')
+      } else {
+        toast({ title: 'Erro', description: 'Usuário já cadastrado.', variant: 'destructive' })
+      }
     }, 1000)
   }
 
@@ -56,39 +76,51 @@ export default function Register() {
           </CardHeader>
           <form onSubmit={handleRegister}>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="firstName">Nome</Label>
-                  <Input id="firstName" placeholder="João" required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="lastName">Sobrenome</Label>
-                  <Input id="lastName" placeholder="Silva" required />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="name">Nome Completo</Label>
+                <Input
+                  id="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Seu nome completo"
+                  required
+                />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="email">E-mail</Label>
-                <Input id="email" type="email" placeholder="seu@email.com" required />
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="seu@email.com"
+                  required
+                />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="profile">Perfil de Usuário</Label>
-                <Select defaultValue="aluno">
+                <Select value={profile} onValueChange={setProfile}>
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione um perfil" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="aluno">Aluno</SelectItem>
+                    <SelectItem value="student">Aluno</SelectItem>
                     <SelectItem value="responsavel">Responsável</SelectItem>
-                    <SelectItem value="instrutor">Instrutor</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="password">Senha</Label>
-                <Input id="password" type="password" required />
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
               </div>
             </CardContent>
             <CardFooter className="flex flex-col space-y-4 pt-2">

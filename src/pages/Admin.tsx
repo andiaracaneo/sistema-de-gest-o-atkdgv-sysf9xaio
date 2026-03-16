@@ -36,7 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { ShieldAlert, UserPlus, UploadCloud, X, Lock } from 'lucide-react'
+import { ShieldAlert, UserPlus, UploadCloud, X, Lock, KeyRound } from 'lucide-react'
 import { StudentList } from '@/components/StudentList'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { GuideCategory } from '@/types'
@@ -54,7 +54,7 @@ const chartData = [
 ]
 
 const pieData = [
-  { name: 'Estudantes Rede Pública', value: 65, color: 'hsl(var(--chart-1))' },
+  { name: 'Estudantes Rede Pública', value: 65, color: 'hsl(var(--primary))' },
   { name: 'Estudantes Rede Privada', value: 35, color: 'hsl(var(--chart-4))' },
 ]
 
@@ -85,7 +85,7 @@ export default function Admin() {
   }
 
   const pendingAdmins = users.filter((u) => u.role === 'admin' && u.status === 'pending')
-  const isSuperAdmin = true // Keep true for demo availability
+  const isSuperAdmin = true
   const students = users.filter((u) => u.role === 'student')
 
   const handleAddInstructor = () => {
@@ -141,27 +141,30 @@ export default function Admin() {
     setMasterPassword('')
     toast({
       title: 'Senha Atualizada',
-      description: 'A senha mestre dos painéis foi alterada com sucesso.',
+      description: 'A senha institucional dos painéis (Admin/Mestra) foi alterada com sucesso.',
       className: 'bg-green-50 text-green-800 border-green-200',
     })
   }
 
   return (
-    <div className="space-y-6 pb-12">
-      <h2 className="text-2xl font-bold tracking-tight">Painel Administrativo</h2>
+    <div className="space-y-6 pb-12 max-w-7xl mx-auto">
+      <div className="flex items-center gap-3 mb-2">
+        <ShieldAlert className="w-8 h-8 text-primary" />
+        <h2 className="text-3xl font-black tracking-tight text-slate-800">Painel Administrativo</h2>
+      </div>
 
       <Tabs defaultValue="geral" className="w-full">
-        <TabsList className="mb-6 grid w-full md:w-auto md:inline-grid grid-cols-2 sm:grid-cols-4 h-auto">
-          <TabsTrigger value="geral" className="py-2">
+        <TabsList className="mb-6 flex flex-wrap w-full md:w-auto h-auto bg-slate-200/50 p-1">
+          <TabsTrigger value="geral" className="py-2.5 flex-1 md:flex-none px-6">
             Visão Geral
           </TabsTrigger>
-          <TabsTrigger value="guias" className="py-2">
+          <TabsTrigger value="guias" className="py-2.5 flex-1 md:flex-none px-6">
             Guia Técnico
           </TabsTrigger>
-          <TabsTrigger value="professores" className="py-2">
+          <TabsTrigger value="professores" className="py-2.5 flex-1 md:flex-none px-6">
             Professores
           </TabsTrigger>
-          <TabsTrigger value="acesso" className="py-2">
+          <TabsTrigger value="acesso" className="py-2.5 flex-1 md:flex-none px-6">
             Config. de Acesso
           </TabsTrigger>
         </TabsList>
@@ -170,19 +173,19 @@ export default function Admin() {
           <ValidacoesPendentesWidget />
 
           {isSuperAdmin && pendingAdmins.length > 0 && (
-            <Card className="border-amber-200 shadow-sm animate-fade-in-down">
-              <CardHeader className="bg-amber-50/50 pb-4 border-b border-amber-100">
+            <Card className="border-amber-200 shadow-sm animate-fade-in-down bg-amber-50/30">
+              <CardHeader className="pb-4 border-b border-amber-100">
                 <CardTitle className="text-amber-800 flex items-center gap-2 text-lg">
                   <ShieldAlert className="w-5 h-5" /> Aprovações de Administradores Pendentes
                 </CardTitle>
                 <CardDescription className="text-amber-700/80">
-                  Usuários aguardando liberação para acessar os recursos.
+                  Usuários aguardando liberação para acessar os recursos da plataforma.
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-4">
                 <Table>
                   <TableHeader>
-                    <TableRow className="hover:bg-transparent">
+                    <TableRow className="hover:bg-transparent border-amber-100">
                       <TableHead>Nome</TableHead>
                       <TableHead>Email</TableHead>
                       <TableHead>Status</TableHead>
@@ -191,22 +194,22 @@ export default function Admin() {
                   </TableHeader>
                   <TableBody>
                     {pendingAdmins.map((admin) => (
-                      <TableRow key={admin.id}>
-                        <TableCell className="font-medium">{admin.name}</TableCell>
-                        <TableCell>{admin.email}</TableCell>
+                      <TableRow key={admin.id} className="border-amber-100">
+                        <TableCell className="font-medium text-slate-800">{admin.name}</TableCell>
+                        <TableCell className="text-slate-600">{admin.email}</TableCell>
                         <TableCell className="text-amber-600 font-medium">Pendente</TableCell>
                         <TableCell className="text-right space-x-2">
                           <Button
                             size="sm"
                             variant="outline"
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 bg-white"
                             onClick={() => rejectAdmin(admin.id)}
                           >
                             Recusar
                           </Button>
                           <Button
                             size="sm"
-                            className="bg-green-600 hover:bg-green-700 text-white"
+                            className="bg-green-600 hover:bg-green-700 text-white shadow-sm"
                             onClick={() => approveAdmin(admin.id)}
                           >
                             Aprovar Acesso
@@ -221,7 +224,7 @@ export default function Admin() {
           )}
 
           <div className="grid gap-6 md:grid-cols-2">
-            <Card>
+            <Card className="shadow-sm">
               <CardHeader>
                 <CardTitle>Distribuição por Faixa</CardTitle>
               </CardHeader>
@@ -235,13 +238,13 @@ export default function Admin() {
                     <XAxis dataKey="faixa" tickLine={false} tickMargin={10} axisLine={false} />
                     <YAxis axisLine={false} tickLine={false} />
                     <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-                    <Bar dataKey="alunos" fill="var(--color-alunos)" radius={4} />
+                    <Bar dataKey="alunos" fill="var(--color-alunos)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ChartContainer>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="shadow-sm">
               <CardHeader>
                 <CardTitle>Impacto Social (Escolaridade)</CardTitle>
               </CardHeader>
@@ -255,6 +258,7 @@ export default function Admin() {
                       cx="50%"
                       cy="50%"
                       outerRadius={80}
+                      label
                     >
                       {pieData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} />
@@ -272,10 +276,10 @@ export default function Admin() {
         </TabsContent>
 
         <TabsContent value="guias" className="space-y-6 mt-0">
-          <Card>
+          <Card className="shadow-sm">
             <CardHeader className="border-b bg-slate-50">
-              <CardTitle className="flex items-center gap-2">
-                <UploadCloud className="w-5 h-5 text-primary" /> Adicionar Material Técnico
+              <CardTitle className="flex items-center gap-2 text-indigo-900">
+                <UploadCloud className="w-5 h-5 text-indigo-600" /> Adicionar Material Técnico
               </CardTitle>
               <CardDescription>
                 Faça o upload de apostilas em PDF ou links de vídeos instrutivos.
@@ -331,9 +335,7 @@ export default function Admin() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>
-                    {guideType === 'video' ? 'Link do Vídeo' : 'URL do PDF (ou faça upload falso)'}
-                  </Label>
+                  <Label>{guideType === 'video' ? 'Link do Vídeo' : 'URL do PDF'}</Label>
                   <Input
                     value={guideUrl}
                     onChange={(e) => setGuideUrl(e.target.value)}
@@ -343,13 +345,17 @@ export default function Admin() {
               </div>
             </CardContent>
             <CardFooter className="bg-slate-50 border-t pt-6 flex justify-end">
-              <Button onClick={handleAddGuide} disabled={!guideTitle || !guideDesc || !guideUrl}>
-                Adicionar ao Guia
+              <Button
+                onClick={handleAddGuide}
+                disabled={!guideTitle || !guideDesc || !guideUrl}
+                className="bg-indigo-600 hover:bg-indigo-700"
+              >
+                Publicar no Guia Técnico
               </Button>
             </CardFooter>
           </Card>
 
-          <Card>
+          <Card className="shadow-sm">
             <CardHeader>
               <CardTitle className="text-lg">
                 Materiais Publicados ({technicalGuides.length})
@@ -381,19 +387,19 @@ export default function Admin() {
         </TabsContent>
 
         <TabsContent value="professores" className="space-y-6 mt-0">
-          <Card>
+          <Card className="shadow-sm">
             <CardHeader className="border-b bg-slate-50">
-              <CardTitle className="flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-primary" /> Gerenciar Professores
+              <CardTitle className="flex items-center gap-2 text-indigo-900">
+                <UserPlus className="w-5 h-5 text-indigo-600" /> Gerenciar Professores
               </CardTitle>
               <CardDescription>
-                Adicione novos professores à lista oficial para que possam se registrar e aparecer
-                na lista de escolha dos alunos.
+                Adicione novos professores à lista oficial para que possam ser escolhidos como
+                mentores pelos alunos.
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
-              <div className="flex gap-4 items-end max-w-md">
-                <div className="space-y-2 flex-1">
+              <div className="flex flex-col sm:flex-row gap-4 items-end max-w-lg">
+                <div className="space-y-2 flex-1 w-full">
                   <Label>Nome Completo do Professor</Label>
                   <Input
                     value={newInstructorName}
@@ -401,26 +407,30 @@ export default function Admin() {
                     placeholder="Ex: Prof. Silva"
                   />
                 </div>
-                <Button onClick={handleAddInstructor} disabled={!newInstructorName.trim()}>
-                  Adicionar
+                <Button
+                  onClick={handleAddInstructor}
+                  disabled={!newInstructorName.trim()}
+                  className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700"
+                >
+                  Adicionar à Lista
                 </Button>
               </div>
 
-              <div className="mt-8">
-                <h4 className="font-semibold text-slate-800 mb-3 text-sm">
+              <div className="mt-8 pt-6 border-t border-slate-100">
+                <h4 className="font-semibold text-slate-800 mb-4 text-sm">
                   Lista Atual de Professores Autorizados
                 </h4>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2.5">
                   {instructors.map((inst, i) => (
                     <Badge
                       key={i}
                       variant="secondary"
-                      className="bg-slate-100 text-slate-800 hover:bg-slate-200 pl-3 pr-1 py-1.5 font-medium border border-slate-200 flex items-center gap-1.5 transition-colors"
+                      className="bg-slate-100 text-slate-800 hover:bg-slate-200 pl-3 pr-1.5 py-1.5 font-medium border border-slate-200 flex items-center gap-2 transition-colors text-sm"
                     >
                       {inst}
                       <button
                         onClick={() => handleRemoveInstructor(inst)}
-                        className="text-slate-400 hover:text-red-500 hover:bg-red-100 rounded-full p-0.5 transition-colors"
+                        className="text-slate-400 hover:text-red-600 hover:bg-red-100 rounded-full p-1 transition-colors"
                         title="Remover Professor"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -434,32 +444,38 @@ export default function Admin() {
         </TabsContent>
 
         <TabsContent value="acesso" className="space-y-6 mt-0">
-          <Card>
-            <CardHeader className="border-b bg-slate-50">
-              <CardTitle className="flex items-center gap-2">
-                <Lock className="w-5 h-5 text-primary" /> Senha Mestre Institucional
+          <Card className="border-indigo-200 shadow-sm overflow-hidden">
+            <CardHeader className="bg-indigo-50/50 border-b border-indigo-100 pb-5">
+              <CardTitle className="flex items-center gap-2 text-indigo-900">
+                <KeyRound className="w-5 h-5 text-indigo-600" /> Senha Mestre Institucional
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-indigo-700/80">
                 Atualize a senha de acesso unificada para os perfis de Administrativo e da Mestra
-                (Manoela Feliz). Esta senha será usada para entrar no painel de Gestão Interna.
+                (Manoela Feliz). Esta senha será usada na aba "Gestão Interna" do Login.
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
-              <div className="max-w-md space-y-4">
+              <div className="max-w-md space-y-5">
                 <div className="space-y-2">
-                  <Label>Nova Senha Mestre</Label>
+                  <Label className="text-slate-700 font-bold">Nova Senha Mestre</Label>
                   <Input
                     type="password"
                     value={masterPassword}
                     onChange={(e) => setMasterPassword(e.target.value)}
                     placeholder="Digite a nova senha..."
+                    className="font-mono text-lg tracking-widest h-12"
                   />
                   <p className="text-xs text-muted-foreground pt-1">
-                    A senha antiga será invalidada imediatamente após a alteração.
+                    A senha antiga será invalidada imediatamente após a alteração. Guarde-a em um
+                    local seguro.
                   </p>
                 </div>
-                <Button onClick={handleUpdateMasterPassword} className="w-full sm:w-auto">
-                  Salvar Alteração
+                <Button
+                  onClick={handleUpdateMasterPassword}
+                  className="w-full sm:w-auto h-11 bg-indigo-600 hover:bg-indigo-700 shadow-sm"
+                  disabled={masterPassword.length < 6}
+                >
+                  <Lock className="w-4 h-4 mr-2" /> Salvar Nova Senha
                 </Button>
               </div>
             </CardContent>

@@ -1,17 +1,15 @@
-import { useState } from 'react'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { User, EvaluationArea } from '@/types'
-import { useAppStore } from '@/stores/useAppStore'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import { toast } from '@/hooks/use-toast'
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog'
+import { User } from '@/types'
+import { Button } from '@/components/ui/button'
+import { useAppStore } from '@/stores/useAppStore'
+import { useNavigate } from 'react-router-dom'
+import { Swords, PlayCircle } from 'lucide-react'
 
 export function StudentEvaluationDialog({
   user,
@@ -20,54 +18,41 @@ export function StudentEvaluationDialog({
   user: User | null
   onClose: () => void
 }) {
-  const { completeEvaluation } = useAppStore()
-  const [area, setArea] = useState<EvaluationArea>('Poomsae')
-  const [obs, setObs] = useState('')
+  const navigate = useNavigate()
+  const { startArenaEvaluation, user: currentUser } = useAppStore()
 
-  if (!user) return null
+  if (!user || !currentUser) return null
 
-  const handleSave = () => {
-    completeEvaluation(user.id, area)
-    toast({
-      title: 'Avaliação Registrada',
-      description: `O feedback para ${user.name} foi salvo.`,
-    })
+  const handleStartArena = () => {
+    const examId = startArenaEvaluation(user.id, user.belt || 'Branca', 'Amarela', currentUser.name)
     onClose()
+    navigate(`/exames/arena/${examId}`)
   }
 
   return (
-    <Dialog open={!!user} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-[425px]">
+    <Dialog open={!!user} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Avaliar Desempenho Contínuo</DialogTitle>
+          <DialogTitle className="text-xl">Avaliar {user.name}</DialogTitle>
+          <DialogDescription>
+            Inicie um novo ciclo de avaliação prática na Arena para este aluno.
+          </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4 pt-4">
-          <div>
-            <p className="text-sm font-semibold mb-2">Aluno: {user.name}</p>
-            <Select value={area} onValueChange={(v) => setArea(v as EvaluationArea)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Poomsae">Poomsae</SelectItem>
-                <SelectItem value="Chute">Chute</SelectItem>
-                <SelectItem value="Defesa">Defesa</SelectItem>
-                <SelectItem value="Sambô">Luta (Sambô)</SelectItem>
-                <SelectItem value="Geral">Teoria / Geral</SelectItem>
-              </SelectContent>
-            </Select>
+        <div className="py-6 flex flex-col items-center justify-center text-center space-y-4">
+          <div className="bg-amber-100 p-4 rounded-full">
+            <Swords className="w-8 h-8 text-amber-600" />
           </div>
-          <div className="space-y-2">
-            <p className="text-sm font-semibold">Observações da Mestra (Opcional)</p>
-            <Textarea
-              value={obs}
-              onChange={(e) => setObs(e.target.value)}
-              placeholder="Digite o feedback técnico..."
-              className="resize-none"
-            />
-          </div>
-          <div className="flex justify-end pt-2">
-            <Button onClick={handleSave}>Salvar Avaliação</Button>
+          <p className="text-slate-600 text-sm max-w-xs">
+            Ao iniciar a avaliação, o aluno será inserido na fila da Arena Técnica e aguardará sua
+            nota nos 5 critérios fundamentais.
+          </p>
+          <div className="flex gap-3 mt-4 w-full justify-center">
+            <Button onClick={onClose} variant="outline" className="w-32">
+              Cancelar
+            </Button>
+            <Button onClick={handleStartArena} className="w-48 bg-indigo-600 hover:bg-indigo-700">
+              <PlayCircle className="w-4 h-4 mr-2" /> Iniciar Arena
+            </Button>
           </div>
         </div>
       </DialogContent>

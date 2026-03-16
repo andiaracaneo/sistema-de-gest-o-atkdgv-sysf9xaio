@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Slider } from '@/components/ui/slider'
 import { toast } from '@/hooks/use-toast'
+import { Lock } from 'lucide-react'
 
 export default function Avaliacao() {
   const { id } = useParams()
@@ -29,6 +30,26 @@ export default function Avaliacao() {
     return <Navigate to="/exames" replace />
   }
 
+  if (exam.status === 'approved' || exam.status === 'rejected') {
+    return (
+      <div className="max-w-3xl mx-auto space-y-6 pt-10 text-center animate-in fade-in">
+        <div className="bg-slate-100 p-6 rounded-full inline-block mb-4">
+          <Lock className="w-12 h-12 text-slate-500" />
+        </div>
+        <h2 className="text-2xl font-bold text-slate-800">Avaliação Bloqueada</h2>
+        <p className="text-muted-foreground max-w-md mx-auto">
+          Esta avaliação já foi concluída e a nota gerada é imutável (Somente Leitura) por questões
+          de integridade do sistema.
+        </p>
+        <div className="pt-6">
+          <Button onClick={() => navigate('/exames')} size="lg">
+            Voltar aos Exames
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
   const handleScoreChange = (key: keyof typeof scores, val: number) => {
     setScores((prev) => ({ ...prev, [key]: val }))
   }
@@ -49,7 +70,7 @@ export default function Avaliacao() {
     toast({
       title: approved ? 'Avaliação Concluída' : 'Aluno Reprovado',
       description: approved
-        ? 'O aluno foi liberado para realizar o pagamento.'
+        ? 'O aluno foi avaliado com sucesso.'
         : 'Resultado salvo com sucesso no sistema.',
     })
 
@@ -67,7 +88,7 @@ export default function Avaliacao() {
       setTimeout(() => {
         toast({
           title: 'Notificação Enviada (WhatsApp)',
-          description: `Aviso de feedback técnico do professor enviado para ${exam.studentName}.`,
+          description: `Aviso de feedback técnico enviado para ${exam.studentName}.`,
           className: 'bg-blue-50 border-blue-200 text-blue-800',
         })
       }, 1000)
@@ -82,7 +103,7 @@ export default function Avaliacao() {
         <Button variant="ghost" onClick={() => navigate('/exames')}>
           Voltar
         </Button>
-        <h2 className="text-2xl font-bold">Avaliação Prática do Professor</h2>
+        <h2 className="text-2xl font-bold">Avaliação Prática - Mestra</h2>
       </div>
 
       <Card>
@@ -153,7 +174,7 @@ export default function Avaliacao() {
 
           <div className="bg-slate-50 p-5 rounded-lg border border-slate-200">
             <Label className="text-sm text-slate-600 font-semibold block mb-3">
-              Assinatura Digital - Avaliador
+              Assinatura Digital - Avaliadora
             </Label>
             <div className="h-24 bg-white border-2 rounded-md border-dashed border-slate-300 flex items-center justify-center text-slate-400">
               <span className="italic">Assinatura validada por login ({user.name})</span>
