@@ -161,7 +161,8 @@ export default function Register() {
         if (!validateCPF(data.responsibleCpf)) return setError('CPF do responsável inválido.')
       }
 
-      if (!data.imageTermsAccepted) return setError('Aceite o Termo de Autorização de Imagem.')
+      if (!data.imageTermsAccepted)
+        return setError('Aceite o Termo de Autorização de Imagem e Voz.')
     }
 
     const { approvalKey, stateSelect, ...userData } = data
@@ -429,8 +430,8 @@ export default function Register() {
                               <SelectValue placeholder="Selecione..." />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="brasileira">Brasileira</SelectItem>
-                              <SelectItem value="estrangeira">Estrangeira</SelectItem>
+                              <SelectItem value="Brasileira">Brasileira</SelectItem>
+                              <SelectItem value="Estrangeira">Estrangeira</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -632,7 +633,7 @@ export default function Register() {
                               htmlFor="imgTerms"
                               className={`text-sm font-medium ${!scrolledToBottom ? 'text-slate-400' : 'cursor-pointer'}`}
                             >
-                              Eu li e aceito o Termo de Autorização de Imagem *
+                              Eu li e aceito o Termo de Autorização de Imagem e Voz *
                             </label>
                             {!scrolledToBottom && (
                               <p className="text-xs text-amber-600 font-medium">

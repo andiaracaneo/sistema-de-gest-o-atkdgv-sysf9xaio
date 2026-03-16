@@ -40,6 +40,7 @@ interface AppState {
     status: ExamRecord['status'],
     updates?: Partial<ExamRecord>,
   ) => void
+  requestExam: (studentId: string, currentBelt: Belt, targetBelt: Belt) => void
   registerPayment: (examId: string) => void
   verifyPayment: (paymentId: string) => void
   submitTheory: (examId: string, score: number) => void
@@ -55,6 +56,7 @@ interface AppState {
     criteriaDetails: Record<string, CriterionEvaluation>,
     approved: boolean,
   ) => void
+  bulkApproveExams: (examIds: string[]) => void
   inviteExam: (studentId: string, targetBelt: Belt) => void
   approveAdmin: (userId: string) => void
   rejectAdmin: (userId: string) => void
@@ -95,15 +97,7 @@ const mockUsers: User[] = [
       incorrectQuizzes: [],
     },
     notificationPreferences: { progressUpdates: true, evaluationStatus: true },
-    memories: [
-      {
-        id: 'm1',
-        title: 'Exame de Faixa Branca para Amarela',
-        category: 'Exame de Faixa',
-        url: 'https://img.usecurling.com/p/600/400?q=taekwondo%20exam',
-        date: '2023-12-10T10:00:00Z',
-      },
-    ],
+    memories: [],
   },
   {
     id: '6',
@@ -126,7 +120,6 @@ const mockUsers: User[] = [
       quizStreak: 0,
       incorrectQuizzes: [],
     },
-    notificationPreferences: { progressUpdates: true, evaluationStatus: true },
   },
   {
     id: '8',
@@ -258,42 +251,34 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [payments, setPayments] = useState<PaymentRecord[]>([
     {
       id: 'p1',
-      examId: 'e6',
-      studentName: 'Lucas Lima',
+      examId: 'e2',
+      studentName: 'Maria Souza',
       amount: 150,
       status: 'pending',
       date: new Date().toISOString(),
     },
   ])
   const [messages, setMessages] = useState<Message[]>([])
-  const [battles, setBattles] = useState<Battle[]>([
-    {
-      id: 'mock-b1',
-      challengerId: '2',
-      opponentId: '1',
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    },
-  ])
+  const [battles, setBattles] = useState<Battle[]>([])
 
   const [exams, setExams] = useState<ExamRecord[]>([
     {
       id: 'e1',
+      studentId: '1',
+      studentName: 'João Silva',
+      currentBelt: 'Amarela',
+      targetBelt: 'Amarela Ponta Verde',
+      status: 'authorized_for_payment',
+      date: '2025-06-29',
+    },
+    {
+      id: 'e6',
       studentId: '6',
       studentName: 'Pedro Silva (Irmão)',
       currentBelt: 'Branca',
       targetBelt: 'Amarela',
-      status: 'authorized_by_professor',
-      date: '2026-06-15',
-    },
-    {
-      id: 'e6',
-      studentId: '8',
-      studentName: 'Lucas Lima',
-      currentBelt: 'Branca',
-      targetBelt: 'Amarela',
-      status: 'pending_payment',
-      date: '2026-06-15',
+      status: 'pending_technical_approval',
+      date: '2025-06-29',
     },
     {
       id: 'e2',
@@ -301,17 +286,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       studentName: 'Maria Souza',
       currentBelt: 'Kids Branca',
       targetBelt: 'Kids Amarela',
-      status: 'authorized_by_professor',
-      date: '2026-06-15',
-    },
-    {
-      id: 'e7',
-      studentId: '9',
-      studentName: 'Sofia Santos',
-      currentBelt: 'Kids Branca',
-      targetBelt: 'Kids Amarela',
-      status: 'authorized_by_professor',
-      date: '2026-06-15',
+      status: 'payment_under_review',
+      date: '2025-06-29',
     },
     {
       id: 'e3',
@@ -319,32 +295,27 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       studentName: 'Pedro Costa',
       currentBelt: 'Verde',
       targetBelt: 'Verde Ponta Azul',
-      status: 'theory_done',
-      date: '2026-06-15',
+      status: 'theory_unlocked',
+      date: '2025-06-29',
     },
     {
       id: 'e4',
-      studentId: '1',
-      studentName: 'João Silva',
-      currentBelt: 'Amarela',
-      targetBelt: 'Amarela Ponta Verde',
-      status: 'approved',
-      date: '2026-06-15',
-      practicalScore: 9,
-      criteriaDetails: {
-        'Técnica Geral': { score: 9, comment: 'Muito bom, movimentos firmes e controlados.' },
-        Poomsae: { score: 10, comment: 'Perfeito, excelente postura.' },
-        Kyorugi: { score: 8, comment: 'Pode melhorar a guarda nas esquivas.' },
-        Quebramento: { score: 9, comment: 'Força e precisão adequadas.' },
-      },
+      studentId: '8',
+      studentName: 'Lucas Lima',
+      currentBelt: 'Branca',
+      targetBelt: 'Amarela',
+      status: 'theory_done',
+      date: '2025-06-29',
+      theoreticalScore: 85,
     },
   ])
 
   const [announcements] = useState<Announcement[]>([
     {
       id: '1',
-      title: 'Copa Estadual de Taekwondo',
-      description: 'Inscrições abertas para o campeonato estadual que ocorrerá no próximo mês.',
+      title: '2º Exame de Graduação 2025',
+      description:
+        'As inscrições para o 2º Exame de Graduação de 2025 estão abertas! Verifique seu painel.',
       category: 'Event',
       date: new Date().toISOString(),
     },
@@ -533,6 +504,25 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     updates?: Partial<ExamRecord>,
   ) => setExams((prev) => prev.map((e) => (e.id === id ? { ...e, status, ...updates } : e)))
 
+  const requestExam = (studentId: string, currentBelt: Belt, targetBelt: Belt) => {
+    const student = users.find((u) => u.id === studentId)
+    if (!student) return
+    const newExam: ExamRecord = {
+      id: `e${Date.now()}`,
+      studentId,
+      studentName: student.name,
+      currentBelt,
+      targetBelt,
+      status: 'pending_technical_approval',
+      date: '2025-06-29', // Default to 2nd Exam 2025 Date
+    }
+    setExams((prev) => [...prev, newExam])
+    toast({
+      title: 'Inscrição Solicitada!',
+      description: 'Sua solicitação foi enviada para o professor.',
+    })
+  }
+
   const registerPayment = (examId: string) => {
     const exam = exams.find((e) => e.id === examId)
     if (!exam) return
@@ -545,14 +535,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       date: new Date().toISOString(),
     }
     setPayments((prev) => [...prev, newPayment])
-    updateExamStatus(examId, 'pending_payment')
+    updateExamStatus(examId, 'payment_under_review')
   }
 
   const verifyPayment = (paymentId: string) => {
     setPayments((prev) => prev.map((p) => (p.id === paymentId ? { ...p, status: 'verified' } : p)))
     const payment = payments.find((p) => p.id === paymentId)
     if (payment) {
-      updateExamStatus(payment.examId, 'registered')
+      updateExamStatus(payment.examId, 'theory_unlocked')
     }
   }
 
@@ -564,7 +554,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       observations: obs,
     })
 
-  const authorizeForExam = (examId: string) => updateExamStatus(examId, 'authorized_by_professor')
+  const authorizeForExam = (examId: string) => updateExamStatus(examId, 'authorized_for_payment')
 
   const masterEvaluateExam = (
     examId: string,
@@ -579,6 +569,24 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     })
   }
 
+  const bulkApproveExams = (examIds: string[]) => {
+    setExams((prev) =>
+      prev.map((e) => {
+        if (examIds.includes(e.id)) {
+          return {
+            ...e,
+            status: 'approved',
+            practicalScore: 8,
+            criteriaDetails: {
+              'Técnica Geral': { score: 8, comment: 'Aprovado em avaliação em massa.' },
+            },
+          }
+        }
+        return e
+      }),
+    )
+  }
+
   const inviteExam = (studentId: string, targetBelt: Belt) => {
     const student = users.find((u) => u.id === studentId)
     if (!student) return
@@ -588,8 +596,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       studentName: student.name,
       currentBelt: student.belt || 'Branca',
       targetBelt,
-      status: 'invited',
-      date: new Date().toISOString(),
+      status: 'pending_technical_approval',
+      date: '2025-06-29',
     }
     setExams((prev) => [...prev, newExam])
   }
@@ -656,12 +664,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         registerUser,
         updateUser,
         updateExamStatus,
+        requestExam,
         registerPayment,
         verifyPayment,
         submitTheory,
         evaluateExam,
         authorizeForExam,
         masterEvaluateExam,
+        bulkApproveExams,
         inviteExam,
         approveAdmin,
         rejectAdmin,

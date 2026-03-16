@@ -18,8 +18,10 @@ export type Belt =
 
 export type ExamStatus =
   | 'invited'
-  | 'pending_payment'
-  | 'registered'
+  | 'pending_technical_approval'
+  | 'authorized_for_payment'
+  | 'payment_under_review'
+  | 'theory_unlocked'
   | 'theory_done'
   | 'authorized_by_professor'
   | 'evaluated'

@@ -36,7 +36,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useNavigate } from 'react-router-dom'
-import { Award, PlayCircle, Plus } from 'lucide-react'
+import { Award, PlayCircle, Plus, ClipboardEdit } from 'lucide-react'
 import { Belt, ExamRecord } from '@/types'
 import { toast } from '@/hooks/use-toast'
 
@@ -45,6 +45,7 @@ export const BELT_SEQUENCE: Belt[] = [
   'Kids Amarela',
   'Kids Azul',
   'Kids Vermelha',
+  'Branca',
   'Amarela',
   'Amarela Ponta Verde',
   'Verde',
@@ -54,15 +55,19 @@ export const BELT_SEQUENCE: Belt[] = [
   'Vermelha',
   'Vermelha Ponta Preta',
   'Candidato a Faixa Preta',
+  'Preta',
 ]
 
 export default function Exames() {
-  const { user, users, exams, inviteExam, authorizeForExam } = useAppStore()
+  const { user, users, exams, inviteExam, authorizeForExam, requestExam } = useAppStore()
   const navigate = useNavigate()
 
   const [inviteOpen, setInviteOpen] = useState(false)
   const [selectedStudent, setSelectedStudent] = useState('')
   const [selectedBelt, setSelectedBelt] = useState('')
+
+  const [requestOpen, setRequestOpen] = useState(false)
+  const [targetBelt, setTargetBelt] = useState('')
 
   if (!user) return null
 
@@ -76,6 +81,12 @@ export default function Exames() {
       title: 'Convite enviado!',
       description: 'O aluno foi notificado com sucesso no sistema.',
     })
+  }
+
+  const handleRequestExam = () => {
+    if (!targetBelt) return
+    requestExam(user.id, user.belt || 'Branca', targetBelt as Belt)
+    setRequestOpen(false)
   }
 
   const generateCertificate = (exam: ExamRecord) => {
@@ -150,8 +161,10 @@ export default function Exames() {
       { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }
     > = {
       invited: { label: 'Convite Recebido', variant: 'default' },
-      pending_payment: { label: 'Aguardando Pagamento', variant: 'secondary' },
-      registered: { label: 'Inscrito', variant: 'outline' },
+      pending_technical_approval: { label: 'Aguardando Avaliação Técnica', variant: 'secondary' },
+      authorized_for_payment: { label: 'Aprovado (Aguardando Pagto)', variant: 'outline' },
+      payment_under_review: { label: 'Em Análise Financeira', variant: 'secondary' },
+      theory_unlocked: { label: 'Teoria Liberada', variant: 'default' },
       theory_done: { label: 'Teoria Concluída', variant: 'outline' },
       authorized_by_professor: { label: 'Autorizado (Mestra)', variant: 'secondary' },
       evaluated: { label: 'Avaliado', variant: 'secondary' },
@@ -169,12 +182,60 @@ export default function Exames() {
       <div className="space-y-6">
         <div className="flex justify-between items-center">
           <h2 className="text-2xl font-bold tracking-tight">Meus Exames</h2>
+          <Dialog open={requestOpen} onOpenChange={setRequestOpen}>
+            <DialogTrigger asChild>
+              <Button className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white">
+                <ClipboardEdit className="w-4 h-4" /> Solicitar Exame
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Solicitação de Exame</DialogTitle>
+                <DialogDescription>
+                  Informe a graduação pretendida. O seu professor receberá a solicitação e fará a
+                  avaliação técnica para autorizar sua participação.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="space-y-2">
+                  <Label>Sua Faixa Atual</Label>
+                  <Input value={user.belt || 'Branca'} disabled className="bg-slate-50 font-bold" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="targetBelt">Faixa Pretendida</Label>
+                  <Select value={targetBelt} onValueChange={setTargetBelt}>
+                    <SelectTrigger id="targetBelt">
+                      <SelectValue placeholder="Selecione a próxima graduação" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {BELT_SEQUENCE.map((belt) => (
+                        <SelectItem key={belt} value={belt}>
+                          {belt}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setRequestOpen(false)}>
+                  Cancelar
+                </Button>
+                <Button onClick={handleRequestExam} disabled={!targetBelt}>
+                  Enviar Solicitação
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
 
         {myExams.length === 0 ? (
           <Card className="bg-slate-50 border-dashed">
-            <CardContent className="py-10 text-center text-muted-foreground">
-              Nenhum exame em andamento.
+            <CardContent className="py-10 text-center text-muted-foreground flex flex-col items-center gap-2">
+              <p>Nenhum exame em andamento.</p>
+              <Button variant="outline" onClick={() => setRequestOpen(true)}>
+                Iniciar Solicitação de Exame
+              </Button>
             </CardContent>
           </Card>
         ) : (
@@ -203,21 +264,34 @@ export default function Exames() {
                     </div>
                   )}
                 </CardContent>
-                <CardFooter className="bg-slate-50 border-t flex justify-end">
+                <CardFooter className="bg-slate-50 border-t flex justify-end gap-2">
                   {exam.status === 'invited' && (
                     <Button onClick={() => navigate(`/exames/inscricao/${exam.id}`)}>
-                      Realizar Inscrição
+                      Aceitar e Inscrever
                     </Button>
                   )}
-                  {exam.status === 'pending_payment' && (
+                  {exam.status === 'pending_technical_approval' && (
                     <Button disabled variant="secondary" className="opacity-80">
-                      Aguardando Confirmação de Pagamento
+                      Aguardando Avaliação Técnica
                     </Button>
                   )}
-                  {exam.status === 'registered' && (
+                  {exam.status === 'authorized_for_payment' && (
+                    <Button
+                      onClick={() => navigate(`/exames/inscricao/${exam.id}`)}
+                      className="bg-blue-600 hover:bg-blue-700"
+                    >
+                      Realizar Pagamento
+                    </Button>
+                  )}
+                  {exam.status === 'payment_under_review' && (
+                    <Button disabled variant="secondary" className="opacity-80">
+                      Em Análise Financeira
+                    </Button>
+                  )}
+                  {exam.status === 'theory_unlocked' && (
                     <Button
                       onClick={() => navigate(`/exames/teorico/${exam.id}`)}
-                      className="gap-2"
+                      className="gap-2 bg-green-600 hover:bg-green-700 text-white"
                     >
                       <PlayCircle className="w-4 h-4" /> Iniciar Prova Teórica
                     </Button>
@@ -349,9 +423,13 @@ export default function Exames() {
                   <TableCell>{exam.targetBelt}</TableCell>
                   <TableCell>{getStatusBadge(exam.status)}</TableCell>
                   <TableCell className="text-right">
-                    {exam.status === 'theory_done' && user.role === 'teacher' && (
-                      <Button size="sm" onClick={() => authorizeForExam(exam.id)}>
-                        Autorizar para Mestra
+                    {exam.status === 'pending_technical_approval' && user.role === 'teacher' && (
+                      <Button
+                        size="sm"
+                        onClick={() => authorizeForExam(exam.id)}
+                        className="bg-indigo-600 hover:bg-indigo-700"
+                      >
+                        Aprovar (Técnico)
                       </Button>
                     )}
                     {exam.status === 'approved' && (

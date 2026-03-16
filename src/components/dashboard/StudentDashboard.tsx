@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { AlertCircle, MessageSquare, CheckCircle2 } from 'lucide-react'
+import { AlertCircle, MessageSquare, CheckCircle2, CheckSquare } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { useNavigate } from 'react-router-dom'
 import { AffiliateBadge, getBeltClass, getCertificateStatus } from './DashboardUtils'
@@ -37,7 +37,10 @@ export function StudentDashboard() {
   if (!user) return null
 
   const myExams = exams.filter((e) => e.studentId === user.id)
-  const pendingInvites = myExams.filter((e) => e.status === 'invited')
+  const activeExam = myExams.find(
+    (e) => !['approved', 'rejected', 'theory_done'].includes(e.status),
+  )
+
   const teacher = users.find((u) => u.role === 'teacher' && u.team === user.team)
   const unreadCount = teacher
     ? messages.filter((m) => m.senderId === teacher.id && m.receiverId === user.id && !m.read)
@@ -91,6 +94,76 @@ export function StudentDashboard() {
         )}
       </div>
 
+      {/* Automated Status Messaging System for Exams */}
+      {activeExam?.status === 'authorized_for_payment' && (
+        <Alert className="bg-blue-50 border-blue-200 animate-in fade-in slide-in-from-top-2">
+          <CheckSquare className="h-5 w-5 text-blue-600" />
+          <AlertTitle className="text-blue-800 font-bold text-lg">
+            Autorização Técnica Concedida!
+          </AlertTitle>
+          <AlertDescription className="text-blue-700 mt-2 space-y-2">
+            <p>
+              Olá, <strong>{user.name}</strong>! Boas notícias: seu professor autorizou sua
+              participação no Exame de Graduação.
+            </p>
+            <p>
+              🔑 <strong>Próximo passo:</strong> Realize o pagamento da taxa via Pix para liberar
+              sua prova teórica.
+            </p>
+            <div className="bg-white/60 p-2 rounded text-sm inline-block border border-blue-100 font-medium">
+              Chave Pix: 31752041000168 | Valor: R$ 150,00
+            </div>
+            <p>Após pagar, anexe o comprovante diretamente no seu portal.</p>
+            <Button
+              className="mt-3 bg-blue-600 hover:bg-blue-700 text-white"
+              onClick={() => navigate(`/exames/inscricao/${activeExam.id}`)}
+            >
+              Realizar Pagamento
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {activeExam?.status === 'payment_under_review' && (
+        <Alert className="bg-amber-50 border-amber-200 animate-in fade-in slide-in-from-top-2">
+          <AlertCircle className="h-5 w-5 text-amber-600" />
+          <AlertTitle className="text-amber-800 font-bold text-lg">
+            Comprovante Recebido!
+          </AlertTitle>
+          <AlertDescription className="text-amber-700 mt-2">
+            <p>
+              Recebemos seu comprovante, <strong>{user.name}</strong>! ⏳
+            </p>
+            <p className="mt-1">
+              Agora nosso administrativo irá validar o pagamento. Assim que aprovado, sua Prova de
+              Graduação será liberada automaticamente no sistema. Fique atento às notificações!
+            </p>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {activeExam?.status === 'theory_unlocked' && (
+        <Alert className="bg-green-50 border-green-200 animate-in fade-in slide-in-from-top-2">
+          <CheckCircle2 className="h-5 w-5 text-green-600" />
+          <AlertTitle className="text-green-800 font-bold text-lg">
+            Pagamento Confirmado!
+          </AlertTitle>
+          <AlertDescription className="text-green-700 mt-2 space-y-3">
+            <p>Tudo certo! Seu pagamento foi confirmado. ✅</p>
+            <p>
+              📝 A prova teórica já está disponível no seu painel. Lembre-se de respondê-la com
+              calma, pois ela é parte fundamental da sua nota final. Boa sorte!
+            </p>
+            <Button
+              className="mt-2 bg-green-600 hover:bg-green-700 text-white"
+              onClick={() => navigate(`/exames/teorico/${activeExam.id}`)}
+            >
+              Iniciar Prova Teórica
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
       {certStatus.status === 'expired' && (
         <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2">
           <AlertCircle className="h-4 w-4" />
@@ -99,19 +172,6 @@ export function StudentDashboard() {
             Seu atestado médico venceu. Providencie um novo documento para continuar treinando.
           </AlertDescription>
         </Alert>
-      )}
-
-      {pendingInvites.length > 0 && (
-        <Card className="border-l-4 border-l-primary bg-blue-50/50 shadow-sm animate-in fade-in slide-in-from-top-2">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-primary text-lg">
-              <AlertCircle className="h-5 w-5" /> Novo Convite de Exame!
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Button onClick={() => navigate('/exames')}>Realizar Inscrição</Button>
-          </CardContent>
-        </Card>
       )}
 
       <Tabs defaultValue={isLittleMaster ? 'littleMaster' : 'gamification'} className="w-full">
