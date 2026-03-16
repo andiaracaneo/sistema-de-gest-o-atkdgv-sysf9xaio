@@ -1,4 +1,4 @@
-export type Role = 'student' | 'teacher' | 'admin'
+export type Role = 'student' | 'teacher' | 'admin' | 'master'
 export type Belt =
   | 'Kids Branca'
   | 'Kids Amarela'
@@ -21,6 +21,7 @@ export type ExamStatus =
   | 'pending_payment'
   | 'registered'
   | 'theory_done'
+  | 'authorized_by_professor'
   | 'evaluated'
   | 'approved'
   | 'rejected'
@@ -110,6 +111,7 @@ export interface ExamRecord {
   theoreticalScore?: number
   practicalScore?: number
   observations?: string
+  criteriaScores?: Record<string, number>
 }
 
 export interface PaymentRecord {

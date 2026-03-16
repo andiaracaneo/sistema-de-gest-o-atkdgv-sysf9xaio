@@ -12,7 +12,16 @@ import {
   SidebarFooter,
   SidebarTrigger,
 } from '@/components/ui/sidebar'
-import { Home, ClipboardList, Wallet, FileBarChart, LogOut, Settings, Users } from 'lucide-react'
+import {
+  Home,
+  ClipboardList,
+  Wallet,
+  FileBarChart,
+  LogOut,
+  Settings,
+  Users,
+  Award,
+} from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -45,7 +54,7 @@ export default function Layout() {
       title: 'Início',
       icon: Home,
       path: '/dashboard',
-      roles: ['student', 'teacher', 'admin'],
+      roles: ['student', 'teacher', 'admin', 'master'],
       show: true,
     },
     {
@@ -59,7 +68,14 @@ export default function Layout() {
       title: 'Exames',
       icon: ClipboardList,
       path: '/exames',
-      roles: ['student', 'teacher'],
+      roles: ['student', 'teacher', 'master'],
+      show: true,
+    },
+    {
+      title: 'Avaliação Mestra',
+      icon: Award,
+      path: '/master-evaluation',
+      roles: ['master'],
       show: true,
     },
     { title: 'Financeiro', icon: Wallet, path: '/financeiro', roles: ['admin'], show: true },
@@ -121,7 +137,9 @@ export default function Layout() {
                     ? 'Aluno'
                     : user.role === 'teacher'
                       ? 'Professor'
-                      : 'Gestor'}
+                      : user.role === 'master'
+                        ? 'Mestre'
+                        : 'Gestor'}
                 </span>
               </div>
             </div>

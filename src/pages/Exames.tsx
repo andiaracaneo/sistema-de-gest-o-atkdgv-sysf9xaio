@@ -57,7 +57,7 @@ export const BELT_SEQUENCE: Belt[] = [
 ]
 
 export default function Exames() {
-  const { user, users, exams, inviteExam } = useAppStore()
+  const { user, users, exams, inviteExam, authorizeForExam } = useAppStore()
   const navigate = useNavigate()
 
   const [inviteOpen, setInviteOpen] = useState(false)
@@ -87,6 +87,7 @@ export default function Exames() {
       pending_payment: { label: 'Aguardando Pagamento', variant: 'secondary' },
       registered: { label: 'Inscrito', variant: 'outline' },
       theory_done: { label: 'Teoria Concluída', variant: 'outline' },
+      authorized_by_professor: { label: 'Autorizado (Mestra)', variant: 'secondary' },
       evaluated: { label: 'Avaliado', variant: 'secondary' },
       approved: { label: 'Aprovado', variant: 'default' },
       rejected: { label: 'Reprovado', variant: 'destructive' },
@@ -167,9 +168,9 @@ export default function Exames() {
     )
   }
 
-  // Teacher or Admin View: Scoped data
+  // Teacher, Admin or Master View: Scoped data
   const relevantExams =
-    user.role === 'admin'
+    user.role === 'admin' || user.role === 'master'
       ? exams
       : exams.filter((e) => {
           const student = users.find((u) => u.id === e.studentId)
@@ -177,7 +178,7 @@ export default function Exames() {
         })
 
   const availableStudents =
-    user.role === 'admin'
+    user.role === 'admin' || user.role === 'master'
       ? users.filter((u) => u.role === 'student')
       : users.filter((u) => u.role === 'student' && u.team === user.team)
 
@@ -276,9 +277,9 @@ export default function Exames() {
                   <TableCell>{exam.targetBelt}</TableCell>
                   <TableCell>{getStatusBadge(exam.status)}</TableCell>
                   <TableCell className="text-right">
-                    {exam.status === 'theory_done' && (
-                      <Button size="sm" onClick={() => navigate(`/exames/avaliar/${exam.id}`)}>
-                        Avaliar Prática
+                    {exam.status === 'theory_done' && user.role === 'teacher' && (
+                      <Button size="sm" onClick={() => authorizeForExam(exam.id)}>
+                        Autorizar para Mestra
                       </Button>
                     )}
                     {exam.status === 'approved' && (

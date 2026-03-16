@@ -47,6 +47,12 @@ interface AppState {
     observations: string,
     approved: boolean,
   ) => void
+  authorizeForExam: (examId: string) => void
+  masterEvaluateExam: (
+    examId: string,
+    criteriaScores: Record<string, number>,
+    approved: boolean,
+  ) => void
   inviteExam: (studentId: string, targetBelt: Belt) => void
   approveAdmin: (userId: string) => void
   rejectAdmin: (userId: string) => void
@@ -113,7 +119,7 @@ const mockUsers: User[] = [
     email: 'aluno2@atkdgv.com',
     password: '123',
     role: 'student',
-    belt: 'Branca',
+    belt: 'Kids Branca',
     team: 'Equipe Norte',
     affiliateCode: 'ATK-2023-002',
     status: 'active',
@@ -169,6 +175,17 @@ const mockUsers: User[] = [
     affiliateCode: 'ATK-0000-001',
     status: 'active',
   },
+  {
+    id: '7',
+    name: 'Mestra Manuela Feliz',
+    email: 'manuela@atkdgv.com',
+    password: '123',
+    role: 'master',
+    belt: 'Preta',
+    team: 'Direção',
+    affiliateCode: 'ATK-M-001',
+    status: 'active',
+  },
 ]
 
 const AppContext = createContext<AppState | undefined>(undefined)
@@ -176,7 +193,6 @@ const AppContext = createContext<AppState | undefined>(undefined)
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
   const [users, setUsers] = useState<User[]>(mockUsers)
-  const [exams, setExams] = useState<ExamRecord[]>([])
   const [payments, setPayments] = useState<PaymentRecord[]>([])
   const [messages, setMessages] = useState<Message[]>([])
   const [battles, setBattles] = useState<Battle[]>([
@@ -186,6 +202,36 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       opponentId: '1',
       status: 'pending',
       createdAt: new Date().toISOString(),
+    },
+  ])
+
+  const [exams, setExams] = useState<ExamRecord[]>([
+    {
+      id: 'e1',
+      studentId: '6',
+      studentName: 'Pedro Silva (Irmão)',
+      currentBelt: 'Branca',
+      targetBelt: 'Amarela',
+      status: 'authorized_by_professor',
+      date: '2026-06-15',
+    },
+    {
+      id: 'e2',
+      studentId: '2',
+      studentName: 'Maria Souza',
+      currentBelt: 'Kids Branca',
+      targetBelt: 'Kids Amarela',
+      status: 'authorized_by_professor',
+      date: '2026-06-15',
+    },
+    {
+      id: 'e3',
+      studentId: '5',
+      studentName: 'Pedro Costa',
+      currentBelt: 'Verde',
+      targetBelt: 'Verde Ponta Azul',
+      status: 'theory_done',
+      date: '2026-06-15',
     },
   ])
 
@@ -244,7 +290,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (isDuplicate) return false
 
     const affiliateCode = `ATK-${new Date().getFullYear()}-${String(users.length + 1).padStart(3, '0')}`
-    const isPendingAdmin = data.role === 'admin'
+    const isPendingAdmin = data.role === 'admin' || data.role === 'master'
     const newUser: User = {
       ...data,
       id: String(Date.now()),
@@ -442,6 +488,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       practicalScore,
       observations: obs,
     })
+
+  const authorizeForExam = (examId: string) => updateExamStatus(examId, 'authorized_by_professor')
+  const masterEvaluateExam = (
+    examId: string,
+    criteriaScores: Record<string, number>,
+    approved: boolean,
+  ) => {
+    const vals = Object.values(criteriaScores)
+    const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0
+    updateExamStatus(examId, approved ? 'approved' : 'rejected', {
+      practicalScore: avg,
+      criteriaScores,
+    })
+  }
+
   const inviteExam = () => {}
   const approveAdmin = (userId: string) => updateUser(userId, { status: 'active' })
   const rejectAdmin = (userId: string) => updateUser(userId, { status: 'rejected' })
@@ -491,6 +552,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         verifyPayment,
         submitTheory,
         evaluateExam,
+        authorizeForExam,
+        masterEvaluateExam,
         inviteExam,
         approveAdmin,
         rejectAdmin,
