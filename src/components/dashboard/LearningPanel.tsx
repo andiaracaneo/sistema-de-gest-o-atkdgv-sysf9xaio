@@ -37,8 +37,8 @@ export function LearningPanel() {
           <div>
             <h3 className="font-semibold text-green-800 text-lg">Painel de Aprendizado</h3>
             <p className="text-sm text-green-600/80 mt-1 max-w-sm mx-auto">
-              Você não tem perguntas para revisar e ainda não possui avaliações detalhadas do
-              Mestre. Continue praticando firme!
+              Você não tem perguntas para revisar e ainda não possui avaliações detalhadas da
+              Mestra. Continue praticando firme!
             </p>
           </div>
         </CardContent>
@@ -98,7 +98,7 @@ export function LearningPanel() {
           <div className="space-y-8">
             <div className="space-y-4">
               <h4 className="font-semibold text-slate-800 border-b pb-2 flex items-center gap-2">
-                <Award className="w-5 h-5 text-primary" /> Feedback do Mestre - Exame de{' '}
+                <Award className="w-5 h-5 text-primary" /> Feedback da Mestra - Exame de{' '}
                 {latestExam.targetBelt}
               </h4>
               <div className="grid gap-4 sm:grid-cols-2">

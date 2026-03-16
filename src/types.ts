@@ -154,6 +154,7 @@ export interface ExamRecord {
   status: ExamStatus
   date: string
   theoreticalScore?: number
+  theoreticalAnswers?: Record<number, any>
   practicalScore?: number
   observations?: string
   criteriaScores?: Record<string, number>

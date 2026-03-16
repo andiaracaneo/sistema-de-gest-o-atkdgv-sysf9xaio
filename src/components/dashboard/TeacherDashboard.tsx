@@ -40,7 +40,7 @@ export function TeacherDashboard() {
   return (
     <div className="space-y-6 pb-10 animate-fade-in-up">
       <div>
-        <h2 className="text-3xl font-bold tracking-tight text-slate-800">Painel do Professor</h2>
+        <h2 className="text-3xl font-bold tracking-tight text-slate-800">Painel da Mestra</h2>
         <p className="text-muted-foreground mt-1">
           Gerencie seus alunos, novos cadastros e a Arena de Avaliação.
         </p>

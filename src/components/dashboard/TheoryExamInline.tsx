@@ -23,7 +23,21 @@ export function TheoryExamInline({
     if (currentQ < amarelaQuestions.length - 1) {
       setCurrentQ((prev) => prev + 1)
     } else {
-      submitTheory(examId, 100)
+      let correctCount = 0
+      amarelaQuestions.forEach((q) => {
+        const ans = answers[q.id]
+        if (q.type === 'radio' && ans === q.answer) {
+          correctCount++
+        } else if (q.type === 'checkbox' && Array.isArray(ans) && Array.isArray(q.answer)) {
+          if (ans.length === q.answer.length && ans.every((a) => q.answer.includes(a as never))) {
+            correctCount++
+          }
+        } else if (q.type === 'text' && ans?.trim()) {
+          correctCount++
+        }
+      })
+      const score = Math.round((correctCount / amarelaQuestions.length) * 100)
+      submitTheory(examId, score, answers)
       onComplete()
     }
   }

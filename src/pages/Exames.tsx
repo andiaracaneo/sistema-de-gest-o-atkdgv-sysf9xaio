@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useNavigate } from 'react-router-dom'
 import { Award, CheckCircle2, ChevronRight, CircleDashed } from 'lucide-react'
+import { ExamMirrorDialog } from '@/components/dashboard/ExamMirrorDialog'
 
 export const orderedBelts = [
   'Kids Branca',
@@ -127,9 +128,27 @@ export default function Exames() {
                         : undefined
                     }
                     actionLabel="Iniciar Prova"
+                    extra={
+                      ['theory_done', 'evaluated', 'approved'].includes(activeExam.status) && (
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-bold text-green-800 bg-green-100 px-2.5 py-1 rounded">
+                            Nota: {activeExam.theoreticalScore}%
+                          </span>
+                          <ExamMirrorDialog exam={activeExam}>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-green-300 text-green-800 hover:bg-green-100 bg-white"
+                            >
+                              Ver Espelho da Prova
+                            </Button>
+                          </ExamMirrorDialog>
+                        </div>
+                      )
+                    }
                   />
                   <StatusStep
-                    label="Aprovação Final do Mestre"
+                    label="Aprovação Final da Mestra"
                     active={
                       activeExam.status === 'theory_done' || activeExam.status === 'evaluated'
                     }
@@ -144,7 +163,6 @@ export default function Exames() {
     )
   }
 
-  // Teacher / Admin view
   const relevantExams = exams.filter(
     (e) =>
       user.role === 'admin' ||
@@ -196,7 +214,7 @@ export default function Exames() {
                       (user.role === 'teacher' || user.role === 'master') && (
                         <Button
                           size="sm"
-                          onClick={() => navigate(`/exames/avaliar/${e.id}`)}
+                          onClick={() => navigate(`/exames/mestre`)}
                           className="bg-indigo-600 hover:bg-indigo-700 shadow-sm"
                         >
                           Avaliação Final
@@ -219,12 +237,14 @@ function StatusStep({
   done,
   action,
   actionLabel,
+  extra,
 }: {
   label: string
   active: boolean
   done: boolean
   action?: () => void
   actionLabel?: string
+  extra?: React.ReactNode
 }) {
   return (
     <div
@@ -246,15 +266,14 @@ function StatusStep({
           {label}
         </span>
       </div>
-      {action && (
-        <Button
-          size="sm"
-          onClick={action}
-          className={`mt-3 sm:mt-0 ${active ? 'bg-primary shadow-sm' : ''}`}
-        >
-          {actionLabel}
-        </Button>
-      )}
+      <div className="flex items-center gap-3 mt-3 sm:mt-0">
+        {extra}
+        {action && (
+          <Button size="sm" onClick={action} className={`${active ? 'bg-primary shadow-sm' : ''}`}>
+            {actionLabel}
+          </Button>
+        )}
+      </div>
     </div>
   )
 }

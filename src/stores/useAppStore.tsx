@@ -51,7 +51,7 @@ interface AppState {
   registerPayment: (examId: string) => void
   verifyPayment: (paymentId: string) => void
   rejectPayment: (paymentId: string) => void
-  submitTheory: (examId: string, score: number) => void
+  submitTheory: (examId: string, score: number, answers?: Record<number, any>) => void
   evaluateExam: (
     examId: string,
     practicalScore: number,
@@ -378,7 +378,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       status: 'theory_done',
       date: '2025-06-29',
       theoreticalScore: 85,
+      theoreticalAnswers: { 1: 2, 2: 0, 3: 0, 4: 2, 5: 0, 6: 2 },
       createdAt: '2025-06-01T10:00:00Z',
+    },
+    {
+      id: 'e5',
+      studentId: '1',
+      studentName: 'João Silva',
+      currentBelt: 'Branca',
+      targetBelt: 'Amarela',
+      status: 'approved',
+      date: '2024-12-10',
+      theoreticalScore: 90,
+      practicalScore: 8,
+      criteriaDetails: {
+        'Técnica Geral': { score: 8, comment: 'Bom progresso' },
+      },
+      createdAt: '2024-11-01T10:00:00Z',
     },
   ])
 
@@ -707,8 +723,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setPayments((prev) => prev.filter((p) => p.id !== paymentId))
   }
 
-  const submitTheory = (examId: string, score: number) =>
-    updateExamStatus(examId, 'theory_done', { theoreticalScore: score })
+  const submitTheory = (examId: string, score: number, answers?: Record<number, any>) =>
+    updateExamStatus(examId, 'theory_done', {
+      theoreticalScore: score,
+      theoreticalAnswers: answers,
+    })
 
   const evaluateExam = (
     examId: string,

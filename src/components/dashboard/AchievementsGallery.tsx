@@ -15,10 +15,13 @@ import {
   Star,
   CheckCircle2,
   Clock,
+  History,
+  FileText,
 } from 'lucide-react'
 import { EvaluationArea } from '@/types'
 import { PaymentInline } from './PaymentInline'
 import { TheoryExamInline } from './TheoryExamInline'
+import { ExamMirrorDialog } from './ExamMirrorDialog'
 
 const AREAS: { id: EvaluationArea; label: string; icon: any; color: string; bg: string }[] = [
   {
@@ -64,9 +67,12 @@ export function AchievementsGallery() {
 
   if (!user) return null
 
-  const activeExam = exams.find(
-    (e) => e.studentId === user.id && e.status !== 'approved' && e.status !== 'rejected',
-  )
+  const myExams = exams.filter((e) => e.studentId === user.id)
+  const activeExam = myExams.find((e) => e.status !== 'approved' && e.status !== 'rejected')
+  const approvedExams = myExams
+    .filter((e) => e.status === 'approved')
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+
   const evaluations = activeExam?.arenaEvaluations || {}
 
   const renderStatusContent = () => {
@@ -82,7 +88,7 @@ export function AchievementsGallery() {
             <div>
               <p className="font-bold text-slate-700">Avaliação Técnica em Andamento</p>
               <p className="text-sm text-slate-500">
-                Seu professor validou {count} de 5 itens necessários.
+                Sua Mestra validou {count} de 5 itens necessários.
               </p>
             </div>
           </div>
@@ -124,17 +130,28 @@ export function AchievementsGallery() {
           </div>
         )
       case 'theory_done':
+      case 'evaluated':
         return (
-          <div className="bg-green-50 border border-green-200 rounded-lg p-6 flex items-center gap-4 animate-in fade-in">
-            <CheckCircle2 className="w-10 h-10 text-green-500 shrink-0" />
-            <div>
-              <p className="font-bold text-green-800 text-lg tracking-tight">
-                Missão Final Concluída!
-              </p>
-              <p className="text-sm text-green-700 font-medium">
-                Aguardando Exame Prático Presencial com a Mestra.
-              </p>
+          <div className="bg-green-50 border border-green-200 rounded-lg p-6 flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in">
+            <div className="flex items-center gap-4">
+              <CheckCircle2 className="w-10 h-10 text-green-500 shrink-0" />
+              <div>
+                <p className="font-bold text-green-800 text-lg tracking-tight">
+                  Missão Final Concluída!
+                </p>
+                <p className="text-sm text-green-700 font-medium">
+                  Aguardando a homologação final da Mestra.
+                </p>
+              </div>
             </div>
+            <ExamMirrorDialog exam={activeExam}>
+              <Button
+                variant="outline"
+                className="border-green-300 text-green-800 hover:bg-green-100 bg-white"
+              >
+                <FileText className="w-4 h-4 mr-2" /> Ver Espelho
+              </Button>
+            </ExamMirrorDialog>
           </div>
         )
       default:
@@ -145,14 +162,51 @@ export function AchievementsGallery() {
   return (
     <Card className="border-slate-200 shadow-sm overflow-hidden mb-6">
       <CardContent className="p-6 sm:p-10">
-        <div className="flex items-center gap-3 mb-10">
-          <div className="bg-amber-100 p-3 rounded-full">
-            <Trophy className="w-6 h-6 text-amber-600" />
+        <div className="flex items-center justify-between mb-10 flex-wrap gap-4">
+          <div className="flex items-center gap-3">
+            <div className="bg-amber-100 p-3 rounded-full">
+              <Trophy className="w-6 h-6 text-amber-600" />
+            </div>
+            <h2 className="text-2xl font-black text-slate-800 tracking-tight">
+              Galeria de Conquistas
+            </h2>
           </div>
-          <h2 className="text-2xl font-black text-slate-800 tracking-tight">
-            Galeria de Conquistas
-          </h2>
         </div>
+
+        {approvedExams.length > 0 && (
+          <div className="mb-10 space-y-4">
+            <h3 className="font-bold text-slate-700 flex items-center gap-2">
+              <History className="w-5 h-5 text-slate-400" /> Histórico de Graduações (Portfólio
+              Técnico)
+            </h3>
+            <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin">
+              {approvedExams.map((exam) => (
+                <ExamMirrorDialog key={exam.id} exam={exam}>
+                  <div className="cursor-pointer group flex flex-col items-center min-w-[120px] p-4 bg-slate-50 border border-slate-200 rounded-xl hover:border-indigo-300 hover:bg-indigo-50/50 transition-all shadow-sm">
+                    <div className="bg-indigo-100 p-2 rounded-full mb-3 group-hover:scale-110 transition-transform">
+                      <Trophy className="w-6 h-6 text-indigo-600" />
+                    </div>
+                    <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1">
+                      Conquistou:
+                    </span>
+                    <span className="font-bold text-slate-800 text-center leading-tight">
+                      {exam.targetBelt}
+                    </span>
+                    <span className="text-[10px] text-slate-400 mt-2">
+                      {new Date(exam.date).toLocaleDateString('pt-BR')}
+                    </span>
+                    <Badge
+                      variant="outline"
+                      className="mt-2 text-[10px] bg-white border-indigo-200 text-indigo-700"
+                    >
+                      Ver Espelho
+                    </Badge>
+                  </div>
+                </ExamMirrorDialog>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="relative pl-6 sm:pl-8 border-l-[3px] border-slate-200 ml-2 space-y-12 pb-4">
           <div className="relative animate-in fade-in slide-in-from-left-4">
@@ -219,7 +273,7 @@ export function AchievementsGallery() {
                         <TooltipContent>
                           <p className="font-bold">{area.label}</p>
                           <p className="text-xs">
-                            {isUnlocked ? 'Validado pelo Professor' : 'Aguardando Avaliação'}
+                            {isUnlocked ? 'Validado pela Mestra' : 'Aguardando Avaliação'}
                           </p>
                         </TooltipContent>
                       </Tooltip>

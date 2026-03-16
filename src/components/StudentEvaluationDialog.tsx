@@ -1,102 +1,74 @@
+import { useState } from 'react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { User, EvaluationArea } from '@/types'
 import { useAppStore } from '@/stores/useAppStore'
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Award, CheckCircle2 } from 'lucide-react'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { toast } from '@/hooks/use-toast'
 
-interface Props {
+export function StudentEvaluationDialog({
+  user,
+  onClose,
+}: {
   user: User | null
   onClose: () => void
-}
+}) {
+  const { completeEvaluation } = useAppStore()
+  const [area, setArea] = useState<EvaluationArea>('Poomsae')
+  const [obs, setObs] = useState('')
 
-const EVALUATION_AREAS: { id: EvaluationArea; label: string; desc: string }[] = [
-  { id: 'Poomsae', label: 'Formas (Poomsae)', desc: 'Domínio das formas fundamentais' },
-  { id: 'Chute', label: 'Chutes (Kicks)', desc: 'Técnica e precisão dos chutes' },
-  { id: 'Defesa', label: 'Defesa Pessoal', desc: 'Técnicas de imobilização e esquiva' },
-  { id: 'Sambô', label: 'Luta (Sambo/Kyorugi)', desc: 'Combate e aplicação prática' },
-  { id: 'Geral', label: 'Conhecimento Geral', desc: 'História, filosofia e regras' },
-]
+  if (!user) return null
 
-export function StudentEvaluationDialog({ user, onClose }: Props) {
-  const { users, completeEvaluation } = useAppStore()
-  const activeStudent = users.find((u) => u.id === user?.id)
-
-  if (!activeStudent) return null
+  const handleSave = () => {
+    completeEvaluation(user.id, area)
+    toast({
+      title: 'Avaliação Registrada',
+      description: `O feedback para ${user.name} foi salvo.`,
+    })
+    onClose()
+  }
 
   return (
     <Dialog open={!!user} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-[450px]">
+      <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Award className="w-5 h-5 text-indigo-600" />
-            Validar Áreas: {activeStudent.name}
-          </DialogTitle>
-          <DialogDescription>
-            Autorize a conclusão das áreas de conhecimento. Ao validar todas as 5, o aluno ganhará a
-            Badge Especial.
-          </DialogDescription>
+          <DialogTitle>Avaliar Desempenho Contínuo</DialogTitle>
         </DialogHeader>
-        <div className="space-y-3 pt-2">
-          {activeStudent.gamification ? (
-            EVALUATION_AREAS.map((a) => {
-              const isDone = !!activeStudent.gamification!.evaluations[a.id]
-              return (
-                <div
-                  key={a.id}
-                  className={`flex items-center justify-between p-3 rounded-lg border ${
-                    isDone ? 'bg-green-50 border-green-200' : 'bg-slate-50 border-slate-200'
-                  }`}
-                >
-                  <div className="flex flex-col pr-2">
-                    <span
-                      className={`font-semibold text-sm ${
-                        isDone ? 'text-green-800' : 'text-slate-700'
-                      }`}
-                    >
-                      {a.label}
-                    </span>
-                    <span className="text-xs text-muted-foreground">{a.desc}</span>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant={isDone ? 'ghost' : 'default'}
-                    className={`shrink-0 ${
-                      isDone
-                        ? 'text-green-600 hover:bg-green-100 hover:text-green-700'
-                        : 'bg-indigo-600 hover:bg-indigo-700'
-                    }`}
-                    disabled={isDone}
-                    onClick={() => {
-                      completeEvaluation(activeStudent.id, a.id)
-                      toast({
-                        title: 'Área Concluída',
-                        description: `${a.label} validada com sucesso!`,
-                      })
-                    }}
-                  >
-                    {isDone ? (
-                      <>
-                        <CheckCircle2 className="w-4 h-4 mr-1" /> Validada
-                      </>
-                    ) : (
-                      'Validar'
-                    )}
-                  </Button>
-                </div>
-              )
-            })
-          ) : (
-            <div className="text-center text-sm text-slate-500 py-4">
-              Este aluno não possui perfil gamificado ativo.
-            </div>
-          )}
+        <div className="space-y-4 pt-4">
+          <div>
+            <p className="text-sm font-semibold mb-2">Aluno: {user.name}</p>
+            <Select value={area} onValueChange={(v) => setArea(v as EvaluationArea)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Poomsae">Poomsae</SelectItem>
+                <SelectItem value="Chute">Chute</SelectItem>
+                <SelectItem value="Defesa">Defesa</SelectItem>
+                <SelectItem value="Sambô">Luta (Sambô)</SelectItem>
+                <SelectItem value="Geral">Teoria / Geral</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <p className="text-sm font-semibold">Observações da Mestra (Opcional)</p>
+            <Textarea
+              value={obs}
+              onChange={(e) => setObs(e.target.value)}
+              placeholder="Digite o feedback técnico..."
+              className="resize-none"
+            />
+          </div>
+          <div className="flex justify-end pt-2">
+            <Button onClick={handleSave}>Salvar Avaliação</Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

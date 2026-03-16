@@ -36,12 +36,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { ShieldAlert, BookOpen, UserPlus, UploadCloud, X } from 'lucide-react'
+import { ShieldAlert, UserPlus, UploadCloud, X } from 'lucide-react'
 import { StudentList } from '@/components/StudentList'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { GuideCategory } from '@/types'
 import { toast } from '@/hooks/use-toast'
 import { Badge } from '@/components/ui/badge'
+import { ValidacoesPendentesWidget } from '@/components/admin/ValidacoesPendentesWidget'
 
 const chartData = [
   { faixa: 'Branca', alunos: 40 },
@@ -137,6 +138,8 @@ export default function Admin() {
         </TabsList>
 
         <TabsContent value="geral" className="space-y-6 mt-0">
+          <ValidacoesPendentesWidget />
+
           {isSuperAdmin && pendingAdmins.length > 0 && (
             <Card className="border-amber-200 shadow-sm animate-fade-in-down">
               <CardHeader className="bg-amber-50/50 pb-4 border-b border-amber-100">
