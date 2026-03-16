@@ -180,6 +180,14 @@ export default function Settings() {
                     />
                   </div>
                   <div className="space-y-1">
+                    <Label>Academia / Unidade</Label>
+                    <Input value={formData.team || ''} disabled className="bg-muted" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Faixa Atual</Label>
+                    <Input value={formData.belt || ''} disabled className="bg-muted" />
+                  </div>
+                  <div className="space-y-1">
                     <Label>Data de Nascimento</Label>
                     <Input
                       type="date"

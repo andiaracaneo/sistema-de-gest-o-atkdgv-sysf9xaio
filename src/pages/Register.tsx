@@ -23,6 +23,38 @@ import logoImg from '../assets/logo-atkdgv_2022-ed746.png'
 import { useAppStore } from '@/stores/useAppStore'
 import { toast } from '@/hooks/use-toast'
 import { formatCPF, validateCPF } from '@/lib/utils'
+import { Belt } from '@/types'
+
+const academies = [
+  'Manuela Feliz - Academia de Taekwondo (Centro, Vitória)',
+  'WS Taekwondo (Santo Antônio, Vitória)',
+  'Espaço Combate (Presidente Médici, Cariacica)',
+  'CT Pantera Negra (Jardim Carapina, Serra)',
+  'Centro Educacional Agostiniano (Centro, Vitória)',
+]
+
+const belts = [
+  'Kids branca',
+  'Kids amarela',
+  'Kids verde',
+  'Kids azul',
+  'Kids vermelha',
+  'Faixa branca',
+  'Faixa amarela',
+  'Faixa Amarela ponta verde',
+  'Faixa verde',
+  'Faixa verde ponta azul',
+  'Faixa azul',
+  'Faixa azul ponta vermelha',
+  'Faixa vermelha',
+  'Faixa vermelha ponta preta',
+  'Faixa candidato a faixa preta',
+  'Faixa Preta 1ºDan',
+  'Faixa Preta 2ºDan',
+  'Faixa Preta 3ºDan',
+  'Faixa Preta 4ºDan',
+  'Faixa Preta 5ºDan',
+]
 
 function InputField({ label, id, ...props }: any) {
   return (
@@ -52,6 +84,7 @@ export default function Register() {
     zipCode: '',
     mentor: '',
     team: '',
+    belt: '',
   })
 
   const handleChange = (field: string, value: string) => {
@@ -61,10 +94,11 @@ export default function Register() {
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!f.profile || !f.mentor) {
+    if (!f.profile || !f.mentor || !f.team || !f.belt) {
       toast({
         title: 'Atenção',
-        description: 'Por favor, preencha os campos de seleção (Perfil e Professor).',
+        description:
+          'Por favor, preencha todos os campos de seleção (Perfil, Professor, Academia e Faixa Atual).',
         variant: 'destructive',
       })
       return
@@ -83,6 +117,7 @@ export default function Register() {
     setTimeout(() => {
       const success = registerUser({
         ...f,
+        belt: f.belt as Belt,
         role: f.profile as 'student' | 'teacher',
       })
       setIsLoading(false)
@@ -236,15 +271,36 @@ export default function Register() {
                     </Select>
                   </div>
 
-                  <div className="md:col-span-2">
-                    <InputField
-                      label="Academia / Unidade"
-                      id="team"
-                      value={f.team}
-                      onChange={(e: any) => handleChange('team', e.target.value)}
-                      placeholder="Nome do local de treino"
-                      required
-                    />
+                  <div className="space-y-2">
+                    <Label htmlFor="team">Academia / Unidade</Label>
+                    <Select value={f.team} onValueChange={(v) => handleChange('team', v)}>
+                      <SelectTrigger id="team">
+                        <SelectValue placeholder="Selecione..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {academies.map((ac) => (
+                          <SelectItem key={ac} value={ac}>
+                            {ac}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="belt">Faixa Atual</Label>
+                    <Select value={f.belt} onValueChange={(v) => handleChange('belt', v)}>
+                      <SelectTrigger id="belt">
+                        <SelectValue placeholder="Selecione..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {belts.map((b) => (
+                          <SelectItem key={b} value={b}>
+                            {b}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
               </div>
