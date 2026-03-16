@@ -10,6 +10,7 @@ import {
   EvaluationArea,
   GamificationData,
   Battle,
+  CriterionEvaluation,
 } from '../types'
 import { toast } from '@/hooks/use-toast'
 
@@ -50,7 +51,7 @@ interface AppState {
   authorizeForExam: (examId: string) => void
   masterEvaluateExam: (
     examId: string,
-    criteriaScores: Record<string, number>,
+    criteriaDetails: Record<string, CriterionEvaluation>,
     approved: boolean,
   ) => void
   inviteExam: (studentId: string, targetBelt: Belt) => void
@@ -232,6 +233,38 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       targetBelt: 'Verde Ponta Azul',
       status: 'theory_done',
       date: '2026-06-15',
+    },
+    {
+      id: 'e4',
+      studentId: '1',
+      studentName: 'João Silva',
+      currentBelt: 'Amarela',
+      targetBelt: 'Amarela Ponta Verde',
+      status: 'approved',
+      date: '2026-06-15',
+      practicalScore: 9,
+      criteriaDetails: {
+        'Técnica Geral': { score: 9, comment: 'Muito bom, movimentos firmes e controlados.' },
+        Poomsae: { score: 10, comment: 'Perfeito, excelente postura.' },
+        Kyorugi: { score: 8, comment: 'Pode melhorar a guarda nas esquivas.' },
+        Quebramento: { score: 9, comment: 'Força e precisão adequadas.' },
+      },
+    },
+    {
+      id: 'e5',
+      studentId: '5',
+      studentName: 'Pedro Costa',
+      currentBelt: 'Kids Branca',
+      targetBelt: 'Kids Amarela',
+      status: 'rejected',
+      date: '2026-06-15',
+      practicalScore: 6,
+      criteriaDetails: {
+        'Kibon Dodjá': { score: 7, comment: 'Base ainda um pouco instável.' },
+        Chagi: { score: 6, comment: 'Chute baixo, lembre de levantar bem o joelho.' },
+        Raquete: { score: 5, comment: 'Falta de foco no alvo.' },
+        Flexibilidade: { score: 6, comment: 'Precisa alongar mais em casa.' },
+      },
     },
   ])
 
@@ -479,6 +512,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     status: ExamRecord['status'],
     updates?: Partial<ExamRecord>,
   ) => setExams((prev) => prev.map((e) => (e.id === id ? { ...e, status, ...updates } : e)))
+
   const registerPayment = () => {}
   const verifyPayment = () => {}
   const submitTheory = (examId: string, score: number) =>
@@ -490,16 +524,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     })
 
   const authorizeForExam = (examId: string) => updateExamStatus(examId, 'authorized_by_professor')
+
   const masterEvaluateExam = (
     examId: string,
-    criteriaScores: Record<string, number>,
+    criteriaDetails: Record<string, CriterionEvaluation>,
     approved: boolean,
   ) => {
-    const vals = Object.values(criteriaScores)
-    const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0
+    const vals = Object.values(criteriaDetails)
+    const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b.score, 0) / vals.length) : 0
     updateExamStatus(examId, approved ? 'approved' : 'rejected', {
       practicalScore: avg,
-      criteriaScores,
+      criteriaDetails,
     })
   }
 

@@ -100,6 +100,11 @@ export interface User {
   notificationPreferences?: NotificationPreferences
 }
 
+export interface CriterionEvaluation {
+  score: number
+  comment: string
+}
+
 export interface ExamRecord {
   id: string
   studentId: string
@@ -112,6 +117,7 @@ export interface ExamRecord {
   practicalScore?: number
   observations?: string
   criteriaScores?: Record<string, number>
+  criteriaDetails?: Record<string, CriterionEvaluation>
 }
 
 export interface PaymentRecord {

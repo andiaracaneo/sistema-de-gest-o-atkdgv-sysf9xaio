@@ -1,17 +1,28 @@
 import { useAppStore } from '@/stores/useAppStore'
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card'
-import { BookOpen, Lightbulb, CheckCircle2 } from 'lucide-react'
+import { BookOpen, Lightbulb, CheckCircle2, Award, MessageSquare } from 'lucide-react'
 import { QUIZ_QUESTIONS } from './quizData'
 
 export function LearningPanel() {
-  const { user } = useAppStore()
+  const { user, exams } = useAppStore()
 
   if (!user || !user.gamification) return null
 
   const incorrectIds = user.gamification.incorrectQuizzes || []
   const incorrectQuestions = QUIZ_QUESTIONS.filter((q) => incorrectIds.includes(q.id))
 
-  if (incorrectQuestions.length === 0) {
+  const myExams = exams.filter(
+    (e) =>
+      e.studentId === user.id &&
+      (e.status === 'approved' || e.status === 'rejected') &&
+      e.criteriaDetails,
+  )
+  const latestExam = myExams[myExams.length - 1]
+
+  const hasFeedback = !!latestExam
+  const hasQuizzes = incorrectQuestions.length > 0
+
+  if (!hasQuizzes && !hasFeedback) {
     return (
       <Card className="bg-green-50/50 border-green-100 shadow-sm">
         <CardContent className="flex flex-col items-center justify-center py-8 text-center space-y-3">
@@ -21,8 +32,8 @@ export function LearningPanel() {
           <div>
             <h3 className="font-semibold text-green-800 text-lg">Painel de Aprendizado</h3>
             <p className="text-sm text-green-600/80 mt-1 max-w-sm mx-auto">
-              Você não tem perguntas para revisar. Excelente trabalho nos quizzes! Continue
-              praticando para manter o ritmo.
+              Você não tem perguntas para revisar e ainda não possui avaliações detalhadas do
+              Mestre. Continue praticando firme!
             </p>
           </div>
         </CardContent>
@@ -41,37 +52,74 @@ export function LearningPanel() {
           Painel de Aprendizado
         </CardTitle>
         <CardDescription className="text-indigo-700/80">
-          Revise as perguntas que você errou nos quizzes e aprenda com as explicações detalhadas
-          para evoluir seu conhecimento.
+          Revise as perguntas que você errou nos quizzes e acompanhe o feedback técnico do seu
+          último exame.
         </CardDescription>
       </CardHeader>
-      <CardContent className="pt-6 space-y-4 relative z-10">
-        {incorrectQuestions.map((q) => (
-          <div
-            key={q.id}
-            className="border border-slate-200 rounded-lg p-5 bg-white relative overflow-hidden shadow-sm transition-all hover:border-indigo-200"
-          >
-            <div className="absolute top-0 left-0 w-1.5 h-full bg-indigo-500" />
-            <h4 className="font-medium text-slate-800 mb-3 text-lg leading-snug">{q.q}</h4>
-            <div className="text-sm mb-4 bg-slate-50 p-2.5 rounded-md inline-flex items-center border border-slate-100">
-              <span className="font-semibold text-slate-600 mr-2">Resposta Correta: </span>
-              <span className="text-green-700 bg-green-100 px-2.5 py-0.5 rounded font-bold border border-green-200">
-                {q.options[q.a]}
-              </span>
-            </div>
-            <div className="bg-amber-50/50 p-4 rounded-md border border-amber-100/50 flex gap-3 items-start">
-              <Lightbulb className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-              <div>
-                <span className="block text-xs font-bold text-amber-700/80 uppercase tracking-wider mb-1">
-                  Explicação Detalhada
-                </span>
-                <p className="text-sm text-slate-700 leading-relaxed font-medium">
-                  {q.explanation}
-                </p>
+      <CardContent className="pt-6 space-y-8 relative z-10">
+        {hasQuizzes && (
+          <div className="space-y-4">
+            <h4 className="font-semibold text-slate-800 border-b pb-2">Revisão de Quizzes</h4>
+            {incorrectQuestions.map((q) => (
+              <div
+                key={q.id}
+                className="border border-slate-200 rounded-lg p-5 bg-white relative overflow-hidden shadow-sm transition-all hover:border-indigo-200"
+              >
+                <div className="absolute top-0 left-0 w-1.5 h-full bg-indigo-500" />
+                <h4 className="font-medium text-slate-800 mb-3 text-lg leading-snug">{q.q}</h4>
+                <div className="text-sm mb-4 bg-slate-50 p-2.5 rounded-md inline-flex items-center border border-slate-100">
+                  <span className="font-semibold text-slate-600 mr-2">Resposta Correta: </span>
+                  <span className="text-green-700 bg-green-100 px-2.5 py-0.5 rounded font-bold border border-green-200">
+                    {q.options[q.a]}
+                  </span>
+                </div>
+                <div className="bg-amber-50/50 p-4 rounded-md border border-amber-100/50 flex gap-3 items-start">
+                  <Lightbulb className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="block text-xs font-bold text-amber-700/80 uppercase tracking-wider mb-1">
+                      Explicação Detalhada
+                    </span>
+                    <p className="text-sm text-slate-700 leading-relaxed font-medium">
+                      {q.explanation}
+                    </p>
+                  </div>
+                </div>
               </div>
+            ))}
+          </div>
+        )}
+
+        {hasFeedback && (
+          <div className="space-y-4">
+            <h4 className="font-semibold text-slate-800 border-b pb-2 flex items-center gap-2">
+              <Award className="w-5 h-5 text-primary" /> Feedback do Mestre - Exame de{' '}
+              {latestExam.targetBelt}
+            </h4>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {Object.entries(latestExam.criteriaDetails!).map(([criterion, data]) => (
+                <div
+                  key={criterion}
+                  className="bg-slate-50 rounded-lg p-4 border border-slate-200 shadow-sm hover:shadow-md transition-all"
+                >
+                  <div className="flex justify-between items-center mb-3">
+                    <span className="font-bold text-slate-800">{criterion}</span>
+                    <span
+                      className={`px-2 py-1 rounded text-xs font-bold ${data.score >= 7 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}
+                    >
+                      Nota: {data.score}
+                    </span>
+                  </div>
+                  {data.comment && (
+                    <p className="text-sm text-slate-600 flex items-start gap-2 bg-white p-3 rounded-md border border-slate-100">
+                      <MessageSquare className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
+                      <span className="italic leading-relaxed">"{data.comment}"</span>
+                    </p>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
-        ))}
+        )}
       </CardContent>
     </Card>
   )
