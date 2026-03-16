@@ -72,7 +72,7 @@ export function RegisterForm() {
     })
   }
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!f.profile)
@@ -119,12 +119,13 @@ export function RegisterForm() {
     }
 
     setIsLoading(true)
-    setTimeout(() => {
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1000))
       const payload: any = { ...f, role: f.profile }
       if (f.belt) payload.belt = f.belt as Belt
 
       const success = registerUser(payload)
-      setIsLoading(false)
 
       if (success) {
         toast({ title: 'Conta criada!', description: 'Você já pode acessar o portal.' })
@@ -132,7 +133,15 @@ export function RegisterForm() {
       } else {
         toast({ title: 'Erro', description: 'Usuário já cadastrado.', variant: 'destructive' })
       }
-    }, 1000)
+    } catch (error) {
+      toast({
+        title: 'Erro',
+        description: 'Ocorreu um erro ao processar o cadastro.',
+        variant: 'destructive',
+      })
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -375,7 +384,7 @@ export function RegisterForm() {
         <Button type="submit" className="w-full" disabled={isLoading}>
           {isLoading ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando conta...
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processando...
             </>
           ) : (
             <>
