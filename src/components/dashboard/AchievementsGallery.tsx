@@ -74,7 +74,7 @@ export function AchievementsGallery() {
 
     switch (activeExam.status) {
       case 'evaluating':
-      case 'pending_technical_approval':
+      case 'pending_technical_approval': {
         const count = Object.keys(evaluations).length
         return (
           <div className="bg-slate-50 border border-slate-200 rounded-lg p-5 flex items-center gap-4">
@@ -87,6 +87,7 @@ export function AchievementsGallery() {
             </div>
           </div>
         )
+      }
       case 'authorized_for_payment':
         return <PaymentInline examId={activeExam.id} />
       case 'payment_under_review':

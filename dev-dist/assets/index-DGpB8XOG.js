@@ -34050,7 +34050,7 @@ function AchievementsGallery() {
 		if (!activeExam) return null;
 		switch (activeExam.status) {
 			case "evaluating":
-			case "pending_technical_approval":
+			case "pending_technical_approval": {
 				const count = Object.keys(evaluations).length;
 				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:80:11",
@@ -34080,29 +34080,30 @@ function AchievementsGallery() {
 						})]
 					})]
 				});
+			}
 			case "authorized_for_payment": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PaymentInline, {
-				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:91:16",
+				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:92:16",
 				"data-prohibitions": "[editContent]",
 				examId: activeExam.id
 			});
 			case "payment_under_review": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:94:11",
+				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:95:11",
 				"data-prohibitions": "[]",
 				className: "bg-amber-50 border border-amber-200 rounded-lg p-5 flex items-center gap-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, {
-					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:95:13",
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:96:13",
 					"data-prohibitions": "[editContent]",
 					className: "w-8 h-8 text-amber-500"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:96:13",
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:97:13",
 					"data-prohibitions": "[]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:97:15",
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:98:15",
 						"data-prohibitions": "[]",
 						className: "font-bold text-amber-800",
 						children: "Pagamento em Análise"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:98:15",
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:99:15",
 						"data-prohibitions": "[]",
 						className: "text-sm text-amber-700",
 						children: "Seu comprovante foi enviado. Aguarde a liberação da Missão Final pelo administrativo."
@@ -34111,31 +34112,31 @@ function AchievementsGallery() {
 			});
 			case "theory_unlocked":
 				if (takeExam) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TheoryExamInline, {
-					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:107:18",
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:108:18",
 					"data-prohibitions": "[editContent]",
 					examId: activeExam.id,
 					onComplete: () => setTakeExam(false)
 				});
 				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:109:11",
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:110:11",
 					"data-prohibitions": "[]",
 					className: "bg-indigo-50 border border-indigo-200 rounded-lg p-6 flex flex-col sm:flex-row items-center justify-between gap-4",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:110:13",
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:111:13",
 						"data-prohibitions": "[]",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:111:15",
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:112:15",
 							"data-prohibitions": "[]",
 							className: "font-bold text-indigo-900 text-lg",
 							children: "Missão Final Desbloqueada!"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:112:15",
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:113:15",
 							"data-prohibitions": "[]",
 							className: "text-sm text-indigo-700 font-medium mt-1",
 							children: "Conclua o exame teórico digital para prosseguir."
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:116:13",
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:117:13",
 						"data-prohibitions": "[]",
 						size: "lg",
 						className: "bg-indigo-600 hover:bg-indigo-700 shadow-md w-full sm:w-auto",
@@ -34144,23 +34145,23 @@ function AchievementsGallery() {
 					})]
 				});
 			case "theory_done": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:127:11",
+				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:128:11",
 				"data-prohibitions": "[]",
 				className: "bg-green-50 border border-green-200 rounded-lg p-6 flex items-center gap-4 animate-in fade-in",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, {
-					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:128:13",
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:129:13",
 					"data-prohibitions": "[editContent]",
 					className: "w-10 h-10 text-green-500 shrink-0"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:129:13",
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:130:13",
 					"data-prohibitions": "[]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:130:15",
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:131:15",
 						"data-prohibitions": "[]",
 						className: "font-bold text-green-800 text-lg tracking-tight",
 						children: "Missão Final Concluída!"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:133:15",
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:134:15",
 						"data-prohibitions": "[]",
 						className: "text-sm text-green-700 font-medium",
 						children: "Aguardando Exame Prático Presencial com a Mestra."
@@ -34171,62 +34172,62 @@ function AchievementsGallery() {
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Card, {
-		"data-uid": "src/components/dashboard/AchievementsGallery.tsx:145:5",
+		"data-uid": "src/components/dashboard/AchievementsGallery.tsx:146:5",
 		"data-prohibitions": "[editContent]",
 		className: "border-slate-200 shadow-sm overflow-hidden mb-6",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-			"data-uid": "src/components/dashboard/AchievementsGallery.tsx:146:7",
+			"data-uid": "src/components/dashboard/AchievementsGallery.tsx:147:7",
 			"data-prohibitions": "[editContent]",
 			className: "p-6 sm:p-10",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:147:9",
+				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:148:9",
 				"data-prohibitions": "[]",
 				className: "flex items-center gap-3 mb-10",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:148:11",
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:149:11",
 					"data-prohibitions": "[]",
 					className: "bg-amber-100 p-3 rounded-full",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:149:13",
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:150:13",
 						"data-prohibitions": "[editContent]",
 						className: "w-6 h-6 text-amber-600"
 					})
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:151:11",
+					"data-uid": "src/components/dashboard/AchievementsGallery.tsx:152:11",
 					"data-prohibitions": "[]",
 					className: "text-2xl font-black text-slate-800 tracking-tight",
 					children: "Galeria de Conquistas"
 				})]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:156:9",
+				"data-uid": "src/components/dashboard/AchievementsGallery.tsx:157:9",
 				"data-prohibitions": "[editContent]",
 				className: "relative pl-6 sm:pl-8 border-l-[3px] border-slate-200 ml-2 space-y-12 pb-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:157:11",
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:158:11",
 						"data-prohibitions": "[editContent]",
 						className: "relative animate-in fade-in slide-in-from-left-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:158:13",
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:159:13",
 							"data-prohibitions": "[]",
 							className: "absolute -left-[35px] sm:-left-[43px] bg-slate-200 p-1.5 rounded-full border-4 border-white shadow-sm",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
-								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:159:15",
+								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:160:15",
 								"data-prohibitions": "[editContent]",
 								className: "w-4 h-4 sm:w-5 sm:h-5 text-slate-500"
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:161:13",
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:162:13",
 							"data-prohibitions": "[editContent]",
 							className: "bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm max-w-sm",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:162:15",
+								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:163:15",
 								"data-prohibitions": "[]",
 								variant: "secondary",
 								className: "mb-2 bg-slate-100 text-slate-600",
 								children: "Faixa Atual"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:165:15",
+								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:166:15",
 								"data-prohibitions": "[editContent]",
 								className: "text-xl font-bold text-slate-800",
 								children: user.belt
@@ -34234,90 +34235,90 @@ function AchievementsGallery() {
 						})]
 					}),
 					activeExam && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:170:13",
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:171:13",
 						"data-prohibitions": "[editContent]",
 						className: "relative animate-in fade-in slide-in-from-left-4 duration-500 delay-150 fill-mode-both",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:171:15",
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:172:15",
 							"data-prohibitions": "[]",
 							className: "absolute -left-[35px] sm:-left-[43px] bg-indigo-600 p-1.5 rounded-full border-4 border-white shadow-md z-10",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, {
-								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:172:17",
+								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:173:17",
 								"data-prohibitions": "[editContent]",
 								className: "w-4 h-4 sm:w-5 sm:h-5 text-white animate-pulse"
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:175:15",
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:176:15",
 							"data-prohibitions": "[editContent]",
 							className: "bg-white border-2 border-indigo-100 rounded-2xl p-5 sm:p-8 shadow-md relative overflow-hidden",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:176:17",
+									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:177:17",
 									"data-prohibitions": "[editContent]",
 									className: "absolute top-0 right-0 w-32 h-32 bg-indigo-50/50 rounded-bl-full -z-10"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:178:17",
+									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:179:17",
 									"data-prohibitions": "[]",
 									className: "mb-3 bg-indigo-100 text-indigo-800 hover:bg-indigo-100 border-none px-3 py-1",
 									children: "Missão Ativa"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:181:17",
+									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:182:17",
 									"data-prohibitions": "[editContent]",
 									className: "text-2xl sm:text-3xl font-black text-slate-800 tracking-tight mb-2",
 									children: ["Faixa ", activeExam.targetBelt]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:184:17",
+									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:185:17",
 									"data-prohibitions": "[]",
 									className: "text-slate-500 text-sm font-medium mb-8",
 									children: "Acompanhe as validações técnicas e desbloqueie as etapas finais."
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:188:17",
+									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:189:17",
 									"data-prohibitions": "[editContent]",
 									className: "grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-6 mb-10",
 									children: AREAS.map((area) => {
 										const isUnlocked = !!evaluations[area.id] || activeExam.status === "theory_unlocked" || activeExam.status === "theory_done" || activeExam.status === "payment_under_review" || activeExam.status === "authorized_for_payment";
 										const Icon = area.icon;
 										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tooltip$1, {
-											"data-uid": "src/components/dashboard/AchievementsGallery.tsx:199:23",
+											"data-uid": "src/components/dashboard/AchievementsGallery.tsx:200:23",
 											"data-prohibitions": "[editContent]",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipTrigger, {
-												"data-uid": "src/components/dashboard/AchievementsGallery.tsx:200:25",
+												"data-uid": "src/components/dashboard/AchievementsGallery.tsx:201:25",
 												"data-prohibitions": "[editContent]",
 												asChild: true,
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													"data-uid": "src/components/dashboard/AchievementsGallery.tsx:201:27",
+													"data-uid": "src/components/dashboard/AchievementsGallery.tsx:202:27",
 													"data-prohibitions": "[editContent]",
 													className: `flex flex-col items-center gap-2 transition-all duration-500 ${isUnlocked ? "hover:-translate-y-1" : "grayscale opacity-40"}`,
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														"data-uid": "src/components/dashboard/AchievementsGallery.tsx:204:29",
+														"data-uid": "src/components/dashboard/AchievementsGallery.tsx:205:29",
 														"data-prohibitions": "[editContent]",
 														className: `w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center border-4 shadow-sm transition-colors duration-500 ${isUnlocked ? area.bg : "bg-slate-100 border-slate-200"}`,
 														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
-															"data-uid": "src/components/dashboard/AchievementsGallery.tsx:207:31",
+															"data-uid": "src/components/dashboard/AchievementsGallery.tsx:208:31",
 															"data-prohibitions": "[editContent]",
 															className: `w-6 h-6 sm:w-7 sm:h-7 ${isUnlocked ? area.color : "text-slate-400"}`
 														})
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-														"data-uid": "src/components/dashboard/AchievementsGallery.tsx:211:29",
+														"data-uid": "src/components/dashboard/AchievementsGallery.tsx:212:29",
 														"data-prohibitions": "[editContent]",
 														className: `text-[10px] sm:text-xs font-bold text-center leading-tight ${isUnlocked ? "text-slate-800" : "text-slate-500"}`,
 														children: area.label
 													})]
 												})
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TooltipContent, {
-												"data-uid": "src/components/dashboard/AchievementsGallery.tsx:218:25",
+												"data-uid": "src/components/dashboard/AchievementsGallery.tsx:219:25",
 												"data-prohibitions": "[editContent]",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													"data-uid": "src/components/dashboard/AchievementsGallery.tsx:219:27",
+													"data-uid": "src/components/dashboard/AchievementsGallery.tsx:220:27",
 													"data-prohibitions": "[editContent]",
 													className: "font-bold",
 													children: area.label
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													"data-uid": "src/components/dashboard/AchievementsGallery.tsx:220:27",
+													"data-uid": "src/components/dashboard/AchievementsGallery.tsx:221:27",
 													"data-prohibitions": "[editContent]",
 													className: "text-xs",
 													children: isUnlocked ? "Validado pelo Professor" : "Aguardando Avaliação"
@@ -34327,7 +34328,7 @@ function AchievementsGallery() {
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:229:17",
+									"data-uid": "src/components/dashboard/AchievementsGallery.tsx:230:17",
 									"data-prohibitions": "[editContent]",
 									className: "mt-4",
 									children: renderStatusContent()
@@ -34336,20 +34337,20 @@ function AchievementsGallery() {
 						})]
 					}),
 					!activeExam && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:235:13",
+						"data-uid": "src/components/dashboard/AchievementsGallery.tsx:236:13",
 						"data-prohibitions": "[]",
 						className: "relative animate-in fade-in slide-in-from-left-4 duration-500 delay-150 fill-mode-both",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:236:15",
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:237:15",
 							"data-prohibitions": "[]",
 							className: "absolute -left-[35px] sm:-left-[43px] bg-slate-100 p-1.5 rounded-full border-4 border-white z-10",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:237:17",
+								"data-uid": "src/components/dashboard/AchievementsGallery.tsx:238:17",
 								"data-prohibitions": "[editContent]",
 								className: "w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-slate-300"
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:239:15",
+							"data-uid": "src/components/dashboard/AchievementsGallery.tsx:240:15",
 							"data-prohibitions": "[]",
 							className: "bg-slate-50 border border-slate-200 border-dashed rounded-xl p-6 text-center text-slate-500 max-w-sm",
 							children: "Nenhuma avaliação em andamento no momento."
@@ -68579,4 +68580,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppProvider, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-fbKqgqw0.js.map
+//# sourceMappingURL=index-DGpB8XOG.js.map
