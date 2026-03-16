@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -33,12 +33,9 @@ const academies = [
   'Centro Educacional Agostiniano (Centro, Vitória)',
 ]
 
-const belts = [
-  'Kids branca',
-  'Kids amarela',
-  'Kids verde',
-  'Kids azul',
-  'Kids vermelha',
+const kidsBelts = ['Kids Branca', 'Kids Amarela', 'Kids Verde', 'Kids Azul', 'Kids Vermelha']
+
+const regularBelts = [
   'Faixa branca',
   'Faixa amarela',
   'Faixa Amarela ponta verde',
@@ -77,6 +74,7 @@ export default function Register() {
     profile: '',
     cpf: '',
     rg: '',
+    birthDate: '',
     address: '',
     addressNumber: '',
     neighborhood: '',
@@ -87,18 +85,43 @@ export default function Register() {
     belt: '',
   })
 
+  const age = useMemo(() => {
+    if (!f.birthDate) return null
+    const [year, month, day] = f.birthDate.split('-').map(Number)
+    if (!year || !month || !day) return null
+    const dob = new Date(year, month - 1, day)
+    const today = new Date()
+    let a = today.getFullYear() - dob.getFullYear()
+    const m = today.getMonth() - dob.getMonth()
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+      a--
+    }
+    return a
+  }, [f.birthDate])
+
+  const availableBelts = useMemo(() => {
+    if (age === null) return []
+    if (age >= 3 && age <= 6) return kidsBelts
+    if (age >= 7) return regularBelts
+    return []
+  }, [age])
+
   const handleChange = (field: string, value: string) => {
-    setF((prev) => ({ ...prev, [field]: value }))
+    setF((prev) => {
+      const next = { ...prev, [field]: value }
+      if (field === 'birthDate') next.belt = ''
+      return next
+    })
   }
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!f.profile || !f.mentor || !f.team || !f.belt) {
+    if (!f.profile || !f.mentor || !f.team || !f.belt || !f.birthDate) {
       toast({
         title: 'Atenção',
         description:
-          'Por favor, preencha todos os campos de seleção (Perfil, Professor, Academia e Faixa Atual).',
+          'Por favor, preencha todos os campos obrigatórios e seleções (Data de Nascimento, Perfil, Professor, Academia e Faixa Atual).',
         variant: 'destructive',
       })
       return
@@ -169,6 +192,14 @@ export default function Register() {
                     type="email"
                     value={f.email}
                     onChange={(e: any) => handleChange('email', e.target.value)}
+                    required
+                  />
+                  <InputField
+                    label="Data de Nascimento"
+                    id="birthDate"
+                    type="date"
+                    value={f.birthDate}
+                    onChange={(e: any) => handleChange('birthDate', e.target.value)}
                     required
                   />
                   <InputField
@@ -288,13 +319,25 @@ export default function Register() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="belt">Faixa Atual</Label>
-                    <Select value={f.belt} onValueChange={(v) => handleChange('belt', v)}>
+                    <Label htmlFor="belt">Graduação / Faixa Atual</Label>
+                    <Select
+                      disabled={availableBelts.length === 0}
+                      value={f.belt}
+                      onValueChange={(v) => handleChange('belt', v)}
+                    >
                       <SelectTrigger id="belt">
-                        <SelectValue placeholder="Selecione..." />
+                        <SelectValue
+                          placeholder={
+                            age === null
+                              ? 'Informe a Data de Nascimento'
+                              : age < 3
+                                ? 'Idade mínima: 3 anos'
+                                : 'Selecione a Faixa...'
+                          }
+                        />
                       </SelectTrigger>
                       <SelectContent>
-                        {belts.map((b) => (
+                        {availableBelts.map((b) => (
                           <SelectItem key={b} value={b}>
                             {b}
                           </SelectItem>
