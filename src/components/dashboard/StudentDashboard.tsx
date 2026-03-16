@@ -16,7 +16,7 @@ import { toast } from '@/hooks/use-toast'
 import { GamificationOverview } from './GamificationOverview'
 import { AnnouncementBoard } from './AnnouncementBoard'
 import { AttendanceGamification } from './AttendanceGamification'
-import { EvaluationAreas } from './EvaluationAreas'
+import { AchievementsGallery } from './AchievementsGallery'
 import { TaekwondoQuiz } from './TaekwondoQuiz'
 import { Ranking } from './Ranking'
 import { KnowledgeBattles } from './KnowledgeBattles'
@@ -124,10 +124,8 @@ export function StudentDashboard() {
           <div className="grid gap-6 md:grid-cols-12">
             <div className="md:col-span-8 space-y-6">
               <GamificationOverview />
-              <div className="grid gap-6 md:grid-cols-2">
-                <EvaluationAreas />
-                <TaekwondoQuiz />
-              </div>
+              <AchievementsGallery />
+              <TaekwondoQuiz />
               <KnowledgeBattles />
             </div>
             <div className="md:col-span-4 space-y-6">
