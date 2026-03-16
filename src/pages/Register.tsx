@@ -17,6 +17,27 @@ import {
 import { Role, Belt } from '@/types'
 import { validateCPF, formatCPF } from '@/lib/utils'
 
+const TRAINING_LOCATIONS = [
+  'Manuela Feliz - Academia de Taekwondo (Centro, Vitória)',
+  'WS Taekwondo (Santo Antônio, Vitória)',
+  'Espaço Combate (Presidente Médici, Cariacica)',
+  'CT Pantera Negra (Jardim Carapina, Serra)',
+  'Centro Educacional Agostiniano (Centro, Vitória)',
+]
+
+const INSTRUCTORS = [
+  'Mestra Manuela Feliz',
+  'Mestre Weverson Silva',
+  'Prof. Lucas Reboli',
+  'Prof. Cálita Bicalho',
+  'Prof. Andreza Lube',
+  'Prof. João Coutinho',
+  'Prof. Mateus Frinhani',
+  'Prof. Nicolas Magalhães',
+  'Instrutora Emilly dos Santos',
+  'Prof. Thiago Silva',
+]
+
 const KIDS_BELTS = ['Kids Branca', 'Kids Amarela', 'Kids Azul', 'Kids Vermelha']
 const STANDARD_BELTS = [
   'Branca',
@@ -29,6 +50,7 @@ const STANDARD_BELTS = [
   'Vermelha',
   'Vermelha Ponta Preta',
   'Candidato a Faixa Preta',
+  'Preta',
 ]
 
 interface InputRowProps {
@@ -109,6 +131,7 @@ export default function Register() {
         'cpf',
         'phone',
         'belt',
+        'team',
         'mentor',
         'gender',
         'placeOfBirth',
@@ -119,7 +142,6 @@ export default function Register() {
         'maritalStatus',
         'address',
         'addressNumber',
-        'addressComplement',
         'neighborhood',
         'city',
         'state',
@@ -139,16 +161,14 @@ export default function Register() {
         if (!validateCPF(data.responsibleCpf)) return setError('CPF do responsável inválido.')
       }
 
-      if (!data.termsAccepted) return setError('Aceite os Termos de Responsabilidade.')
       if (!data.imageTermsAccepted) return setError('Aceite o Termo de Autorização de Imagem.')
     }
 
-    const { approvalKey, ...userData } = data
+    const { approvalKey, stateSelect, ...userData } = data
 
     const ok = registerUser({
       ...userData,
       role: userData.role as Role,
-      team: userData.role !== 'admin' ? 'Equipe Padrão' : undefined,
       status: 'active',
       belt:
         userData.role === 'student'
@@ -324,6 +344,46 @@ export default function Register() {
                     <div className="space-y-4 border-t pt-4">
                       <h3 className="font-semibold text-lg text-slate-800">Dados do Aluno</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="space-y-1 lg:col-span-3">
+                          <Label>Equipe/Local de Treinamento *</Label>
+                          <Select
+                            onValueChange={(v) => update('team', v)}
+                            value={data.team || ''}
+                            required
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecione..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {TRAINING_LOCATIONS.map((l) => (
+                                <SelectItem key={l} value={l}>
+                                  {l}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-1 lg:col-span-3">
+                          <Label>Professor / Mestre *</Label>
+                          <Select
+                            onValueChange={(v) => update('mentor', v)}
+                            value={data.mentor || ''}
+                            required
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecione..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {INSTRUCTORS.map((i) => (
+                                <SelectItem key={i} value={i}>
+                                  {i}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
                         <InputRow
                           f="birthDate"
                           l="Data de Nascimento"
@@ -357,13 +417,24 @@ export default function Register() {
                           value={data.issuingBody}
                           onChange={update}
                         />
-                        <InputRow
-                          f="nationality"
-                          l="Nacionalidade"
-                          r
-                          value={data.nationality}
-                          onChange={update}
-                        />
+
+                        <div className="space-y-1">
+                          <Label>Nacionalidade *</Label>
+                          <Select
+                            onValueChange={(v) => update('nationality', v)}
+                            value={data.nationality || ''}
+                            required
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecione..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="brasileira">Brasileira</SelectItem>
+                              <SelectItem value="estrangeira">Estrangeira</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
                         <InputRow
                           f="placeOfBirth"
                           l="Naturalidade"
@@ -417,24 +488,6 @@ export default function Register() {
                         </div>
 
                         <div className="space-y-1">
-                          <Label>Professor / Mentor *</Label>
-                          <Select
-                            onValueChange={(v) => update('mentor', v)}
-                            value={data.mentor || ''}
-                            required
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Selecione..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="Mestra Manuela">Mestra Manuela</SelectItem>
-                              <SelectItem value="Mestre Weverson">Mestre Weverson</SelectItem>
-                              <SelectItem value="Professora Andreza">Professora Andreza</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-
-                        <div className="space-y-1">
                           <Label>Graduação *</Label>
                           <Select
                             disabled={age === null}
@@ -482,7 +535,6 @@ export default function Register() {
                         <InputRow
                           f="addressComplement"
                           l="Complemento"
-                          r
                           value={data.addressComplement}
                           onChange={update}
                         />
@@ -494,35 +546,45 @@ export default function Register() {
                           onChange={update}
                         />
                         <InputRow f="city" l="Cidade" r value={data.city} onChange={update} />
-                        <InputRow f="state" l="UF" r value={data.state} onChange={update} />
+
+                        <div className="space-y-1">
+                          <Label>Estado (UF) *</Label>
+                          <Select
+                            onValueChange={(v) => {
+                              update('stateSelect', v)
+                              if (v !== 'Outros') update('state', v)
+                              else update('state', '')
+                            }}
+                            value={data.stateSelect || ''}
+                            required
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecione..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Espírito Santo">Espírito Santo</SelectItem>
+                              <SelectItem value="Outros">Outros</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        {data.stateSelect === 'Outros' && (
+                          <div className="md:col-span-2">
+                            <InputRow
+                              f="state"
+                              l="Qual estado?"
+                              r
+                              value={data.state}
+                              onChange={update}
+                            />
+                          </div>
+                        )}
                       </div>
 
                       <h3 className="font-semibold text-lg text-slate-800 pt-4 border-t mt-4">
-                        Termos e Autorizações
+                        Termo de Autorização de Imagem e Voz
                       </h3>
 
-                      <div className="mt-2 p-4 border rounded-md bg-slate-50 text-sm text-slate-600">
-                        <p className="font-semibold mb-1 text-slate-800">
-                          Termo de Responsabilidade
-                        </p>
-                        Declaro estar apto para a prática desportiva e isento a Associação de
-                        responsabilidade por eventuais lesões.
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox
-                          id="terms"
-                          checked={!!data.termsAccepted}
-                          onCheckedChange={(c) => update('termsAccepted', c as boolean)}
-                        />
-                        <label htmlFor="terms" className="text-sm font-medium cursor-pointer">
-                          Li e aceito os termos de responsabilidade *
-                        </label>
-                      </div>
-
-                      <div className="mt-6 space-y-3">
-                        <p className="font-semibold text-slate-800">
-                          Termo de Autorização de Imagem e Voz
-                        </p>
+                      <div className="mt-4 space-y-3">
                         <div
                           className="h-40 overflow-y-auto p-4 border border-slate-300 rounded-md bg-white text-sm text-slate-600 shadow-inner"
                           onScroll={handleScroll}

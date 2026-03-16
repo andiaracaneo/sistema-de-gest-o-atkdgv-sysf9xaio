@@ -47,6 +47,7 @@ export interface GamificationData {
   evaluations: Partial<Record<EvaluationArea, string>>
   quizStreak: number
   incorrectQuizzes?: number[]
+  kidsQuizDate?: string
 }
 
 export interface Message {

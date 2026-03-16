@@ -2537,6 +2537,10 @@ body{
   fill: #f97316;
 }
 
+.fill-purple-500{
+  fill: #a855f7;
+}
+
 .fill-slate-100{
   fill: #f1f5f9;
 }
@@ -3034,6 +3038,11 @@ body{
 .text-green-400{
   --tw-text-opacity: 1;
   color: rgb(74 222 128 / var(--tw-text-opacity, 1));
+}
+
+.text-green-500{
+  --tw-text-opacity: 1;
+  color: rgb(34 197 94 / var(--tw-text-opacity, 1));
 }
 
 .text-green-600{
@@ -5079,6 +5088,10 @@ body{
 }
 
 @media (min-width: 1024px){
+
+  .lg\:col-span-3{
+    grid-column: span 3 / span 3;
+  }
 
   .lg\:grid-cols-3{
     grid-template-columns: repeat(3, minmax(0, 1fr));

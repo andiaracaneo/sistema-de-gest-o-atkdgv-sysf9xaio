@@ -62,6 +62,7 @@ interface AppState {
   markMessagesAsRead: (senderId: string, receiverId: string) => void
   completeEvaluation: (userId: string, area: EvaluationArea) => void
   answerQuiz: (userId: string, correct: boolean, questionId: number) => void
+  answerKidsQuiz: (userId: string, date: string, points: number) => void
   createBattle: (challengerId: string, opponentId: string) => void
   acceptBattle: (battleId: string) => void
   submitBattleScore: (battleId: string, userId: string, score: number) => void
@@ -76,14 +77,14 @@ const mockUsers: User[] = [
     password: '123',
     role: 'student',
     belt: 'Amarela',
-    team: 'Equipe Centro',
+    team: 'Centro Educacional Agostiniano (Centro, Vitória)',
+    mentor: 'Prof. Lucas Reboli',
     affiliateCode: 'ATK-2023-001',
     status: 'active',
     birthDate: '2010-05-15',
     healthInfo: 'Asma crônica. Faz uso de bombinha antes de treinos.',
     medicalCertificateUrl: 'joao_atestado_2023.pdf',
     medicalCertificateExpirationDate: new Date(Date.now() + 15 * 86400000).toISOString(),
-    termsAccepted: true,
     imageTermsAccepted: true,
     gamification: {
       points: 150,
@@ -111,11 +112,11 @@ const mockUsers: User[] = [
     password: '123',
     role: 'student',
     belt: 'Branca',
-    team: 'Equipe Centro',
+    team: 'Centro Educacional Agostiniano (Centro, Vitória)',
+    mentor: 'Prof. Lucas Reboli',
     affiliateCode: 'ATK-2023-006',
     status: 'active',
     birthDate: '2012-08-20',
-    termsAccepted: true,
     imageTermsAccepted: true,
     gamification: {
       points: 50,
@@ -134,10 +135,10 @@ const mockUsers: User[] = [
     password: '123',
     role: 'student',
     belt: 'Branca',
-    team: 'Equipe Leste',
+    team: 'WS Taekwondo (Santo Antônio, Vitória)',
+    mentor: 'Prof. Andreza Lube',
     affiliateCode: 'ATK-2024-012',
     status: 'active',
-    termsAccepted: true,
     imageTermsAccepted: true,
     gamification: {
       points: 20,
@@ -155,13 +156,13 @@ const mockUsers: User[] = [
     password: '123',
     role: 'student',
     belt: 'Kids Branca',
-    team: 'Equipe Norte',
+    team: 'Manuela Feliz - Academia de Taekwondo (Centro, Vitória)',
+    mentor: 'Mestra Manuela Feliz',
     affiliateCode: 'ATK-2023-002',
     status: 'active',
     birthDate: '2018-03-10',
     medicalCertificateUrl: 'maria_atestado_2022.pdf',
     medicalCertificateExpirationDate: new Date(Date.now() - 5 * 86400000).toISOString(),
-    termsAccepted: true,
     imageTermsAccepted: true,
     gamification: {
       points: 250,
@@ -179,11 +180,11 @@ const mockUsers: User[] = [
     password: '123',
     role: 'student',
     belt: 'Kids Branca',
-    team: 'Equipe Oeste',
+    team: 'CT Pantera Negra (Jardim Carapina, Serra)',
+    mentor: 'Prof. João Coutinho',
     affiliateCode: 'ATK-2024-018',
     status: 'active',
     birthDate: '2019-11-22',
-    termsAccepted: true,
     imageTermsAccepted: true,
     gamification: {
       points: 10,
@@ -201,11 +202,11 @@ const mockUsers: User[] = [
     password: '123',
     role: 'student',
     belt: 'Verde',
-    team: 'Equipe Sul',
+    team: 'Espaço Combate (Presidente Médici, Cariacica)',
+    mentor: 'Prof. Mateus Frinhani',
     affiliateCode: 'ATK-2022-015',
     status: 'active',
     birthDate: '2008-07-30',
-    termsAccepted: true,
     imageTermsAccepted: true,
     gamification: {
       points: 580,
@@ -223,7 +224,7 @@ const mockUsers: User[] = [
     password: '123',
     role: 'teacher',
     belt: 'Preta',
-    team: 'Equipe Centro',
+    team: 'Centro Educacional Agostiniano (Centro, Vitória)',
     affiliateCode: 'ATK-2015-001',
     status: 'active',
   },
@@ -466,6 +467,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       return g
     })
 
+  const answerKidsQuiz = (userId: string, date: string, points: number) =>
+    updateGamification(userId, (g) => {
+      g.kidsQuizDate = date
+      g.points += points
+      g.level = Math.floor(g.points / 300) + 1
+      return g
+    })
+
   const createBattle = (challengerId: string, opponentId: string) => {
     const newBattle: Battle = {
       id: `b${Date.now()}`,
@@ -660,6 +669,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         markMessagesAsRead,
         completeEvaluation,
         answerQuiz,
+        answerKidsQuiz,
         createBattle,
         acceptBattle,
         submitBattleScore,
