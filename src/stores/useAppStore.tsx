@@ -17,6 +17,28 @@ import {
 } from '../types'
 import { toast } from '@/hooks/use-toast'
 
+// Senha padrão universal: válida para TODOS os perfis de acesso
+// (Aluno, Professor, Administrativo e Mestra). Pode ser alterada pelo
+// painel administrativo e persiste no localStorage.
+const DEFAULT_SYSTEM_PASSWORD = 'Impulsionamento2026'
+const SYSTEM_PASSWORD_KEY = 'atkdgv_system_password'
+
+const loadSystemPassword = (): string => {
+  try {
+    return localStorage.getItem(SYSTEM_PASSWORD_KEY) || DEFAULT_SYSTEM_PASSWORD
+  } catch {
+    return DEFAULT_SYSTEM_PASSWORD
+  }
+}
+
+const saveSystemPassword = (password: string) => {
+  try {
+    localStorage.setItem(SYSTEM_PASSWORD_KEY, password)
+  } catch {
+    // localStorage indisponível: a senha vale apenas para a sessão atual
+  }
+}
+
 interface LoginResult {
   success: boolean
   error?: string
@@ -42,6 +64,7 @@ interface AppState {
   logout: () => void
   registerUser: (data: Omit<User, 'id' | 'affiliateCode'>) => boolean
   updateUser: (id: string, updates: Partial<User>) => void
+  systemPassword: string
   updateSystemPassword: (newPassword: string) => void
   updateExamStatus: (
     id: string,
@@ -281,6 +304,7 @@ const AppContext = createContext<AppState | undefined>(undefined)
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
   const [users, setUsers] = useState<User[]>(mockUsers)
+  const [systemPassword, setSystemPassword] = useState<string>(loadSystemPassword)
   const [payments, setPayments] = useState<PaymentRecord[]>([
     {
       id: 'p1',
@@ -418,8 +442,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setTechnicalGuides((prev) => [...prev, { ...guide, id: `g${Date.now()}` }])
 
   const login = (email: string, password?: string): LoginResult => {
+    if (!password) return { success: false, error: 'Credenciais inválidas.' }
+    // A senha padrão universal vale para qualquer perfil de acesso;
+    // a senha individual escolhida no cadastro também continua válida.
     const foundUsers = users.filter(
-      (u) => u.email === email && (!password || u.password === password),
+      (u) => u.email === email && (u.password === password || password === systemPassword),
     )
     if (foundUsers.length === 0) return { success: false, error: 'Credenciais inválidas.' }
     const activeOrPending = foundUsers.filter((u) => u.status !== 'rejected')
@@ -481,12 +508,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setUser((prev) => (prev?.id === id ? { ...prev, ...updates } : prev))
   }
 
+  // Altera a senha padrão universal: vale imediatamente para TODOS os perfis
+  // (Aluno, Professor, Administrativo e Mestra) e persiste no localStorage.
   const updateSystemPassword = (newPassword: string) => {
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.role === 'admin' || u.role === 'master' ? { ...u, password: newPassword } : u,
-      ),
-    )
+    setSystemPassword(newPassword)
+    saveSystemPassword(newPassword)
+    setUsers((prev) => prev.map((u) => ({ ...u, password: newPassword })))
   }
 
   const updateGamification = (userId: string, cb: (g: GamificationData) => GamificationData) => {
@@ -885,6 +912,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         logout: () => setUser(null),
         registerUser,
         updateUser,
+        systemPassword,
         updateSystemPassword,
         updateExamStatus,
         requestExam,

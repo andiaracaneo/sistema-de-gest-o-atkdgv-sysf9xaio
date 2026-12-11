@@ -13,8 +13,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Select,
   SelectContent,
@@ -30,15 +28,17 @@ export default function Index() {
   const { login } = useAppStore()
   const { toast } = useToast()
 
-  const [mode, setMode] = useState('standard')
+  const [profile, setProfile] = useState('student')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [internalRole, setInternalRole] = useState('admin')
   const [isLoading, setIsLoading] = useState(false)
 
-  const handleModeChange = (newMode: string) => {
-    setMode(newMode)
+  const isInternal = profile === 'admin' || profile === 'master'
+
+  const handleProfileChange = (newProfile: string) => {
+    setProfile(newProfile)
     setPassword('')
+    setEmail('')
   }
 
   const handleLogin = (e: React.FormEvent) => {
@@ -46,12 +46,11 @@ export default function Index() {
     setIsLoading(true)
 
     setTimeout(() => {
-      const loginEmail =
-        mode === 'standard'
-          ? email
-          : internalRole === 'admin'
-            ? 'admin@atkdgv.com'
-            : 'manuela@atkdgv.com'
+      const loginEmail = isInternal
+        ? profile === 'admin'
+          ? 'admin@atkdgv.com'
+          : 'manuela@atkdgv.com'
+        : email
 
       const result = login(loginEmail, password)
       setIsLoading(false)
@@ -102,84 +101,80 @@ export default function Index() {
 
           <form onSubmit={handleLogin}>
             <CardContent className="pt-6">
-              <Tabs value={mode} onValueChange={handleModeChange} className="w-full">
-                <TabsList className="grid w-full grid-cols-2 mb-6 bg-slate-100">
-                  <TabsTrigger value="standard">Alunos & Profs</TabsTrigger>
-                  <TabsTrigger value="internal">Gestão Interna</TabsTrigger>
-                </TabsList>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="profile">Perfil de Acesso</Label>
+                  <Select value={profile} onValueChange={handleProfileChange}>
+                    <SelectTrigger id="profile" className="bg-slate-50 h-11">
+                      <SelectValue placeholder="Selecione o seu perfil" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="student">Aluno</SelectItem>
+                      <SelectItem value="teacher">Professor</SelectItem>
+                      <SelectItem value="admin">Administrativo</SelectItem>
+                      <SelectItem value="master">Mestra</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-                <TabsContent value="standard" className="space-y-4 mt-0">
+                {!isInternal && (
                   <div className="space-y-2">
                     <Label htmlFor="email">E-mail de Acesso</Label>
                     <Input
                       id="email"
                       type="email"
+                      autoComplete="email"
                       placeholder="seu@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      required={mode === 'standard'}
+                      required
                       className="bg-slate-50 focus-visible:bg-white"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="password">Senha</Label>
-                      <Link to="#" className="text-xs font-medium text-indigo-600 hover:underline">
-                        Esqueceu a senha?
-                      </Link>
-                    </div>
-                    <Input
-                      id="password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required={mode === 'standard'}
-                      className="bg-slate-50 focus-visible:bg-white"
-                    />
-                  </div>
-                  <div className="flex items-center space-x-2 pt-2">
-                    <Checkbox id="remember" />
-                    <Label
-                      htmlFor="remember"
-                      className="text-sm font-medium leading-none text-slate-600"
-                    >
-                      Lembrar-me neste dispositivo
-                    </Label>
-                  </div>
-                </TabsContent>
+                )}
 
-                <TabsContent value="internal" className="space-y-4 mt-0">
-                  <div className="space-y-2">
-                    <Label htmlFor="internalRole">Perfil Institucional</Label>
-                    <Select value={internalRole} onValueChange={setInternalRole}>
-                      <SelectTrigger id="internalRole" className="bg-slate-50">
-                        <SelectValue placeholder="Selecione o perfil interno" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="admin">Administrativo</SelectItem>
-                        <SelectItem value="master">Painel da Mestra (Manoela Feliz)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="password">Senha</Label>
+                    <Link to="#" className="text-xs font-medium text-indigo-600 hover:underline">
+                      Esqueceu a senha?
+                    </Link>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="internalPassword">Senha Mestre (Institucional)</Label>
-                    <Input
-                      id="internalPassword"
-                      type="password"
-                      placeholder="••••••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required={mode === 'internal'}
-                      className="bg-slate-50 focus-visible:bg-white font-mono"
-                    />
-                  </div>
-                  <div className="bg-amber-50 p-3 rounded-md border border-amber-200 mt-2">
+                  <Input
+                    id="password"
+                    type="password"
+                    autoComplete="current-password"
+                    placeholder="••••••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="bg-slate-50 focus-visible:bg-white"
+                  />
+                </div>
+
+                <div className="flex items-center space-x-2 pt-1">
+                  <Checkbox id="remember" />
+                  <Label
+                    htmlFor="remember"
+                    className="text-sm font-medium leading-none text-slate-600"
+                  >
+                    Lembrar-me neste dispositivo
+                  </Label>
+                </div>
+
+                {isInternal && (
+                  <div className="bg-amber-50 p-3 rounded-md border border-amber-200">
                     <p className="text-xs text-amber-800 font-medium">
                       Acesso restrito e exclusivo para membros da diretoria e Mestra Manoela Feliz.
                     </p>
                   </div>
-                </TabsContent>
-              </Tabs>
+                )}
+
+                <p className="text-xs text-muted-foreground">
+                  Aluno, Professor, Administrativo e Mestra utilizam a mesma senha padrão de acesso
+                  definida pela administração.
+                </p>
+              </div>
             </CardContent>
 
             <CardFooter className="flex flex-col space-y-4 pt-4 border-t border-slate-100 bg-slate-50/50 rounded-b-xl">
@@ -196,14 +191,12 @@ export default function Index() {
                   </>
                 )}
               </Button>
-              {mode === 'standard' && (
-                <div className="text-center text-sm text-slate-600">
-                  Não tem uma conta?{' '}
-                  <Link to="/register" className="font-bold text-indigo-600 hover:underline">
-                    Cadastre-se aqui
-                  </Link>
-                </div>
-              )}
+              <div className="text-center text-sm text-slate-600">
+                Não tem uma conta?{' '}
+                <Link to="/register" className="font-bold text-indigo-600 hover:underline">
+                  Cadastre-se aqui
+                </Link>
+              </div>
             </CardFooter>
           </form>
         </Card>

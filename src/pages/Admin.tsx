@@ -141,7 +141,8 @@ export default function Admin() {
     setMasterPassword('')
     toast({
       title: 'Senha Atualizada',
-      description: 'A senha institucional dos painéis (Admin/Mestra) foi alterada com sucesso.',
+      description:
+        'A senha padrão universal foi alterada com sucesso e já vale para todos os perfis de acesso.',
       className: 'bg-green-50 text-green-800 border-green-200',
     })
   }
@@ -447,17 +448,17 @@ export default function Admin() {
           <Card className="border-indigo-200 shadow-sm overflow-hidden">
             <CardHeader className="bg-indigo-50/50 border-b border-indigo-100 pb-5">
               <CardTitle className="flex items-center gap-2 text-indigo-900">
-                <KeyRound className="w-5 h-5 text-indigo-600" /> Senha Mestre Institucional
+                <KeyRound className="w-5 h-5 text-indigo-600" /> Senha Padrão Universal
               </CardTitle>
               <CardDescription className="text-indigo-700/80">
-                Atualize a senha de acesso unificada para os perfis de Administrativo e da Mestra
-                (Manoela Feliz). Esta senha será usada na aba "Gestão Interna" do Login.
+                Atualize a senha padrão de acesso. Esta alteração vale imediatamente para TODOS os
+                perfis: Aluno, Professor, Administrativo e Mestra.
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
               <div className="max-w-md space-y-5">
                 <div className="space-y-2">
-                  <Label className="text-slate-700 font-bold">Nova Senha Mestre</Label>
+                  <Label className="text-slate-700 font-bold">Nova Senha Padrão</Label>
                   <Input
                     type="password"
                     value={masterPassword}
