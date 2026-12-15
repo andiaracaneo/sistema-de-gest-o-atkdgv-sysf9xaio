@@ -30,7 +30,6 @@ export default function Index() {
   const { toast } = useToast()
 
   const [profile, setProfile] = useState('student')
-  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
@@ -39,7 +38,6 @@ export default function Index() {
   const handleProfileChange = (newProfile: string) => {
     setProfile(newProfile)
     setPassword('')
-    setEmail('')
   }
 
   const handleLogin = (e: React.FormEvent) => {
@@ -47,18 +45,14 @@ export default function Index() {
     setIsLoading(true)
 
     setTimeout(() => {
-      const loginEmail = isInternal
-        ? profile === 'admin'
-          ? 'admin@atkdgv.com'
-          : 'manuela@atkdgv.com'
-        : email
-
-      const result = login(loginEmail, password)
+      const result = login(profile, password)
       setIsLoading(false)
 
       if (result.success) {
         if (result.multiple) {
-          navigate('/select-profile', { state: { email: loginEmail } })
+          navigate('/select-profile', {
+            state: { accountIds: result.accounts?.map((a) => a.id) ?? [] },
+          })
         } else {
           navigate('/dashboard')
         }
@@ -117,23 +111,6 @@ export default function Index() {
                     </SelectContent>
                   </Select>
                 </div>
-
-                {!isInternal && (
-                  <div className="space-y-2">
-                    <Label htmlFor="email">E-mail de Acesso</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      autoComplete="email"
-                      placeholder="seu@email.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      className="bg-slate-50 focus-visible:bg-white"
-                    />
-                  </div>
-                )}
-
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="password">Senha</Label>

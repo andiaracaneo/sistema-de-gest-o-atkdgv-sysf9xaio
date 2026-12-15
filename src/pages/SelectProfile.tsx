@@ -11,13 +11,9 @@ export default function SelectProfile() {
   const navigate = useNavigate()
   const { users, loginWithId, user, logout } = useAppStore()
 
-  const email = state?.email || user?.email
-
-  if (!email) {
-    return <Navigate to="/" replace />
-  }
-
-  const accounts = users.filter((u) => u.email === email)
+  // Contas vindas do login por perfil; sem lista, mostra apenas a sessão atual.
+  const accountIds: string[] | undefined = state?.accountIds
+  const accounts = accountIds ? users.filter((u) => accountIds.includes(u.id)) : user ? [user] : []
 
   if (accounts.length === 0) {
     return <Navigate to="/" replace />

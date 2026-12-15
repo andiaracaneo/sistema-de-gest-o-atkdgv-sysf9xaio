@@ -59,7 +59,7 @@ interface AppState {
   addInstructor: (name: string) => void
   removeInstructor: (name: string) => void
   addTechnicalGuide: (guide: Omit<TechnicalGuide, 'id'>) => void
-  login: (email: string, password?: string) => LoginResult
+  login: (profile: string, password?: string) => LoginResult
   loginWithId: (id: string) => LoginResult
   logout: () => void
   registerUser: (data: Omit<User, 'id' | 'affiliateCode'>) => boolean
@@ -441,12 +441,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const addTechnicalGuide = (guide: Omit<TechnicalGuide, 'id'>) =>
     setTechnicalGuides((prev) => [...prev, { ...guide, id: `g${Date.now()}` }])
 
-  const login = (email: string, password?: string): LoginResult => {
+  // Login sem e-mail: perfil (Aluno, Professor, Administrativo, Mestra) + senha.
+  // A senha padrão universal vale para qualquer conta do perfil; a senha individual
+  // escolhida no cadastro também continua válida para a própria conta.
+  const login = (profile: string, password?: string): LoginResult => {
     if (!password) return { success: false, error: 'Credenciais inválidas.' }
-    // A senha padrão universal vale para qualquer perfil de acesso;
-    // a senha individual escolhida no cadastro também continua válida.
     const foundUsers = users.filter(
-      (u) => u.email === email && (u.password === password || password === systemPassword),
+      (u) => u.role === profile && (u.password === password || password === systemPassword),
     )
     if (foundUsers.length === 0) return { success: false, error: 'Credenciais inválidas.' }
     const activeOrPending = foundUsers.filter((u) => u.status !== 'rejected')
@@ -470,9 +471,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const registerUser = (data: Omit<User, 'id' | 'affiliateCode'>) => {
     const isDuplicate = users.some(
       (u) =>
-        u.email === data.email &&
         u.name.trim().toLowerCase() === data.name.trim().toLowerCase() &&
-        u.role === data.role,
+        u.role === data.role &&
+        !!data.cpf &&
+        u.cpf === data.cpf,
     )
     if (isDuplicate) return false
 

@@ -13,7 +13,10 @@ export default function FamilyDashboard() {
 
   if (!user) return null
 
-  const familyMembers = users.filter((u) => u.email === user.email && u.role === 'student')
+  // Painel familiar agrupa alunos pelo e-mail compartilhado; contas sem e-mail não formam família.
+  const familyMembers = user.email
+    ? users.filter((u) => u.email === user.email && u.role === 'student')
+    : []
 
   if (familyMembers.length <= 1) {
     return (

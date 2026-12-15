@@ -166,7 +166,7 @@ export function Layout() {
             </div>
             <div className="flex-1 overflow-hidden">
               <p className="text-sm font-bold text-slate-800 truncate">{user.name}</p>
-              <p className="text-xs text-slate-500 truncate">{user.email}</p>
+              {user.email && <p className="text-xs text-slate-500 truncate">{user.email}</p>}
             </div>
           </div>
           <Button

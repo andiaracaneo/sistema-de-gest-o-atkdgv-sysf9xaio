@@ -24,7 +24,6 @@ export function RegisterForm() {
   const [isLoading, setIsLoading] = useState(false)
   const [f, setF] = useState({
     name: '',
-    email: '',
     password: '',
     profile: '',
     cpf: '',
@@ -79,7 +78,7 @@ export function RegisterForm() {
         description: 'Por favor, selecione o Perfil de Usuário.',
         variant: 'destructive',
       })
-    if (!f.name || !f.birthDate || !f.email || !f.cpf || !f.rg || !f.password)
+    if (!f.name || !f.birthDate || !f.cpf || !f.rg || !f.password)
       return toast({
         title: 'Atenção',
         description: 'Por favor, preencha todos os campos obrigatórios (Dados Pessoais e Senha).',
@@ -194,14 +193,6 @@ export function RegisterForm() {
                 placeholder={!f.profile ? 'Selecione o perfil primeiro' : ''}
               />
             )}
-            <InputField
-              label="E-mail"
-              id="email"
-              type="email"
-              value={f.email}
-              onChange={(e: any) => handleChange('email', e.target.value)}
-              required
-            />
             <InputField
               label="Data de Nascimento"
               id="birthDate"
