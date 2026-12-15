@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Checkbox } from '@/components/ui/checkbox'
 import { LogIn } from 'lucide-react'
 import logoImg from '../assets/logo-atkdgv_2022-ed746.png'
 
