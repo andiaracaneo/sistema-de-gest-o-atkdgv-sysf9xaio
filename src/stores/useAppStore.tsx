@@ -42,8 +42,6 @@ const saveSystemPassword = (password: string) => {
 interface LoginResult {
   success: boolean
   error?: string
-  multiple?: boolean
-  accounts?: User[]
 }
 
 interface AppState {
@@ -60,9 +58,7 @@ interface AppState {
   removeInstructor: (name: string) => void
   addTechnicalGuide: (guide: Omit<TechnicalGuide, 'id'>) => void
   login: (profile: string, password?: string) => LoginResult
-  loginWithId: (id: string) => LoginResult
   logout: () => void
-  registerUser: (data: Omit<User, 'id' | 'affiliateCode'>) => boolean
   updateUser: (id: string, updates: Partial<User>) => void
   systemPassword: string
   updateSystemPassword: (newPassword: string) => void
@@ -441,54 +437,34 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const addTechnicalGuide = (guide: Omit<TechnicalGuide, 'id'>) =>
     setTechnicalGuides((prev) => [...prev, { ...guide, id: `g${Date.now()}` }])
 
-  // Login sem e-mail: perfil (Aluno, Professor, Administrativo, Mestra) + senha.
-  // A senha padrão universal vale para qualquer conta do perfil; a senha individual
-  // escolhida no cadastro também continua válida para a própria conta.
+  // Login direto ao painel: apenas perfil + senha universal. Sem lista de contas
+  // e sem cadastro — a sessão usa uma identidade genérica do perfil escolhido.
+  // A senha padrão universal (atualizável no painel administrativo) vale para
+  // todos os perfis.
   const login = (profile: string, password?: string): LoginResult => {
     if (!password) return { success: false, error: 'Credenciais inválidas.' }
-    const foundUsers = users.filter(
-      (u) => u.role === profile && (u.password === password || password === systemPassword),
-    )
-    if (foundUsers.length === 0) return { success: false, error: 'Credenciais inválidas.' }
-    const activeOrPending = foundUsers.filter((u) => u.status !== 'rejected')
-    if (activeOrPending.length === 0) return { success: false, error: 'Solicitação recusada.' }
-    if (foundUsers.length > 1) return { success: true, multiple: true, accounts: foundUsers }
-    const found = foundUsers[0]
-    if (found.status === 'pending') return { success: false, error: 'Aguarde a aprovação.' }
-    setUser(found)
-    return { success: true }
-  }
+    if (password !== systemPassword) return { success: false, error: 'Senha incorreta.' }
 
-  const loginWithId = (id: string): LoginResult => {
-    const found = users.find((u) => u.id === id)
-    if (!found) return { success: false, error: 'Usuário não encontrado.' }
-    if (found.status === 'pending') return { success: false, error: 'Aguarde a aprovação.' }
-    if (found.status === 'rejected') return { success: false, error: 'Solicitação recusada.' }
-    setUser(found)
-    return { success: true }
-  }
+    const isProfile = (r: string) =>
+      r === 'student' || r === 'teacher' || r === 'admin' || r === 'master'
+    if (!isProfile(profile)) return { success: false, error: 'Credenciais inválidas.' }
 
-  const registerUser = (data: Omit<User, 'id' | 'affiliateCode'>) => {
-    const isDuplicate = users.some(
-      (u) =>
-        u.name.trim().toLowerCase() === data.name.trim().toLowerCase() &&
-        u.role === data.role &&
-        !!data.cpf &&
-        u.cpf === data.cpf,
-    )
-    if (isDuplicate) return false
-
-    const affiliateCode = `ATK-${new Date().getFullYear()}-${String(users.length + 1).padStart(3, '0')}`
-    const isPendingAdmin = data.role === 'admin' || data.role === 'master'
-    const finalStatus = data.status || (isPendingAdmin ? 'pending' : 'active')
-
-    const newUser: User = {
-      ...data,
-      id: String(Date.now()),
-      affiliateCode,
-      status: finalStatus,
+    const genericProfileName: Record<string, string> = {
+      student: 'Aluno',
+      teacher: 'Professor',
+      admin: 'Administrativo',
+      master: 'Mestra',
+    }
+    // Sessão genérica do perfil — painéis usam user.role, belt, name e id.
+    const genericUser: User = {
+      id: `session-${profile}`,
+      name: `Acesso ${genericProfileName[profile]}`,
+      email: '',
+      password: '',
+      role: profile,
+      status: 'active',
+      affiliateCode: '',
       createdAt: new Date().toISOString(),
-      notificationPreferences: { progressUpdates: true, evaluationStatus: true },
       gamification: {
         points: 0,
         level: 1,
@@ -498,11 +474,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         incorrectQuizzes: [],
       },
     }
-    setUsers((prev) => [...prev, newUser])
-    if (finalStatus === 'pending')
-      toast({ title: 'Notificação do Sistema', description: 'Aguarde aprovação.', duration: 6000 })
-    else setUser(newUser)
-    return true
+
+    // Perfis internos (Mestra/Administrativo) usam a conta de exemplo quando houver,
+    // para que recursos vinculados a um usuário específico continuem funcionando.
+    const existing = users.find((u) => u.role === profile && u.status === 'active')
+    setUser(existing ?? genericUser)
+    return { success: true }
   }
 
   const updateUser = (id: string, updates: Partial<User>) => {
@@ -910,9 +887,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         removeInstructor,
         addTechnicalGuide,
         login,
-        loginWithId,
         logout: () => setUser(null),
-        registerUser,
         updateUser,
         systemPassword,
         updateSystemPassword,

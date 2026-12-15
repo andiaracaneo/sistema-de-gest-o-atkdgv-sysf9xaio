@@ -5,8 +5,6 @@ import { Layout } from '@/components/Layout'
 import { AppProvider } from '@/stores/useAppStore'
 import Index from '@/pages/Index'
 
-const Register = lazy(() => import('@/pages/Register'))
-const SelectProfile = lazy(() => import('@/pages/SelectProfile'))
 const Dashboard = lazy(() => import('@/pages/Dashboard'))
 const Financeiro = lazy(() => import('@/pages/Financeiro'))
 const Exames = lazy(() => import('@/pages/Exames'))
@@ -36,8 +34,6 @@ export default function App() {
         <Suspense fallback={<GlobalLoader />}>
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/select-profile" element={<SelectProfile />} />
 
             <Route element={<Layout />}>
               <Route path="/dashboard" element={<Dashboard />} />

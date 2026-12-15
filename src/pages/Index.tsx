@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '@/stores/useAppStore'
 import { useToast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
@@ -20,9 +20,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Checkbox } from '@/components/ui/checkbox'
-import { LogIn } from 'lucide-react'
+import { GraduationCap, Users, ShieldCheck, Crown, LogIn } from 'lucide-react'
 import logoImg from '../assets/logo-atkdgv_2022-ed746.png'
+
+const PROFILE_OPTIONS = [
+  { value: 'student', label: 'Aluno', icon: GraduationCap },
+  { value: 'teacher', label: 'Professor', icon: Users },
+  { value: 'admin', label: 'Administrativo', icon: ShieldCheck },
+  { value: 'master', label: 'Mestra', icon: Crown },
+]
 
 export default function Index() {
   const navigate = useNavigate()
@@ -49,13 +55,7 @@ export default function Index() {
       setIsLoading(false)
 
       if (result.success) {
-        if (result.multiple) {
-          navigate('/select-profile', {
-            state: { accountIds: result.accounts?.map((a) => a.id) ?? [] },
-          })
-        } else {
-          navigate('/dashboard')
-        }
+        navigate('/dashboard')
       } else {
         toast({
           title: 'Acesso Negado',
@@ -63,11 +63,11 @@ export default function Index() {
           variant: 'destructive',
         })
       }
-    }, 800)
+    }, 400)
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50/50 p-4 relative overflow-hidden">
+    <div className="min-h-dvh flex flex-col items-center justify-center bg-slate-50/50 p-4 relative overflow-hidden">
       <div className="absolute inset-0 bg-grid-slate-100/[0.04] bg-[size:20px_20px]" />
       <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 relative z-10">
         <div className="flex flex-col items-center space-y-4">
@@ -87,10 +87,10 @@ export default function Index() {
         <Card className="border-2 shadow-xl bg-white/95 backdrop-blur">
           <CardHeader className="space-y-1 pb-4 border-b border-slate-100">
             <CardTitle className="text-2xl text-center font-bold text-slate-800">
-              Acessar Conta
+              Acesso ao Sistema
             </CardTitle>
             <CardDescription className="text-center">
-              Selecione o seu perfil e insira suas credenciais
+              Escolha o perfil e insira a senha para ir direto ao painel
             </CardDescription>
           </CardHeader>
 
@@ -104,20 +104,19 @@ export default function Index() {
                       <SelectValue placeholder="Selecione o seu perfil" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="student">Aluno</SelectItem>
-                      <SelectItem value="teacher">Professor</SelectItem>
-                      <SelectItem value="admin">Administrativo</SelectItem>
-                      <SelectItem value="master">Mestra</SelectItem>
+                      {PROFILE_OPTIONS.map(({ value, label, icon: Icon }) => (
+                        <SelectItem key={value} value={value}>
+                          <span className="flex items-center gap-2">
+                            <Icon className="h-4 w-4 text-slate-500" />
+                            {label}
+                          </span>
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="password">Senha</Label>
-                    <Link to="#" className="text-xs font-medium text-indigo-600 hover:underline">
-                      Esqueceu a senha?
-                    </Link>
-                  </div>
+                  <Label htmlFor="password">Senha</Label>
                   <Input
                     id="password"
                     type="password"
@@ -130,16 +129,6 @@ export default function Index() {
                   />
                 </div>
 
-                <div className="flex items-center space-x-2 pt-1">
-                  <Checkbox id="remember" />
-                  <Label
-                    htmlFor="remember"
-                    className="text-sm font-medium leading-none text-slate-600"
-                  >
-                    Lembrar-me neste dispositivo
-                  </Label>
-                </div>
-
                 {isInternal && (
                   <div className="bg-amber-50 p-3 rounded-md border border-amber-200">
                     <p className="text-xs text-amber-800 font-medium">
@@ -150,12 +139,12 @@ export default function Index() {
 
                 <p className="text-xs text-muted-foreground">
                   Aluno, Professor, Administrativo e Mestra utilizam a mesma senha padrão de acesso
-                  definida pela administração.
+                  definida pela administração. Ao entrar, você vai direto ao painel do perfil.
                 </p>
               </div>
             </CardContent>
 
-            <CardFooter className="flex flex-col space-y-4 pt-4 border-t border-slate-100 bg-slate-50/50 rounded-b-xl">
+            <CardFooter className="pt-4 border-t border-slate-100 bg-slate-50/50 rounded-b-xl">
               <Button
                 type="submit"
                 className="w-full h-12 text-base font-bold bg-indigo-600 hover:bg-indigo-700"
@@ -165,16 +154,10 @@ export default function Index() {
                   'Autenticando...'
                 ) : (
                   <>
-                    <LogIn className="mr-2 h-5 w-5" /> Entrar no Sistema
+                    <LogIn className="mr-2 h-5 w-5" /> Entrar no Painel
                   </>
                 )}
               </Button>
-              <div className="text-center text-sm text-slate-600">
-                Não tem uma conta?{' '}
-                <Link to="/register" className="font-bold text-indigo-600 hover:underline">
-                  Cadastre-se aqui
-                </Link>
-              </div>
             </CardFooter>
           </form>
         </Card>

@@ -8,7 +8,7 @@ import { Users as UsersIcon, ChevronRight, LayoutDashboard } from 'lucide-react'
 import { EvaluationArea } from '@/types'
 
 export default function FamilyDashboard() {
-  const { user, users, loginWithId } = useAppStore()
+  const { user, users, login, systemPassword } = useAppStore()
   const navigate = useNavigate()
 
   if (!user) return null
@@ -34,8 +34,8 @@ export default function FamilyDashboard() {
     )
   }
 
-  const handleAccessProfile = (id: string) => {
-    loginWithId(id)
+  const handleAccessProfile = () => {
+    login('student', systemPassword)
     navigate('/dashboard')
   }
 
@@ -99,7 +99,7 @@ export default function FamilyDashboard() {
                 <Button
                   className="w-full mt-6 gap-2"
                   variant={user.id === member.id ? 'secondary' : 'default'}
-                  onClick={() => handleAccessProfile(member.id)}
+                  onClick={handleAccessProfile}
                   disabled={user.id === member.id}
                 >
                   {user.id === member.id ? 'Perfil Ativo' : 'Acessar Perfil Completo'}
